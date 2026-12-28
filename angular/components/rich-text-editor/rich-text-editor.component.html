@@ -1,0 +1,20 @@
+<div class="sds-rte">
+  <div class="sds-rte__toolbar" role="toolbar" aria-label="Formatting">
+    <ng-container *ngFor="let t of tools; let i = index">
+      <span class="sds-rte__sep" *ngIf="i === 3 || i === 5"></span>
+      <button type="button" class="sds-rte__btn"
+              [title]="t.title" [attr.aria-label]="t.title"
+              (mousedown)="run(t.cmd, $event)">{{ t.label }}</button>
+    </ng-container>
+  </div>
+
+  <div #surface class="sds-rte__surface" contenteditable="true"
+       role="textbox" aria-multiline="true" aria-label="Description"
+       [attr.data-placeholder]="placeholder"
+       (input)="emit()" (blur)="emit()"></div>
+
+  <div class="sds-rte__foot">
+    <span>{{ footNote }}</span>
+    <span>{{ charCount }} character{{ charCount === 1 ? '' : 's' }}</span>
+  </div>
+</div>

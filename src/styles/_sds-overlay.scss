@@ -1,0 +1,24 @@
+// =============================================================================
+// Overlay placement helper
+// -----------------------------------------------------------------------------
+// Any menu or dropdown opened from inside a scrolling table must be positioned
+// against the VIEWPORT, not its cell.
+//
+// Why: `GLB-01`'s scroll region sets `overflow-x: auto` for the horizontal
+// column scroll. Per spec, once one axis is not `visible` the other resolves to
+// `auto` too — so `overflow-y` clips as well, and there is no way to have
+// horizontal scrolling with vertical overflow visible. An absolutely-positioned
+// menu is therefore clipped by the table on the lower rows.
+//
+// It is also painted over: sticky action cells each create a stacking context
+// at the same z-index, so later rows cover an earlier row's overflowing menu
+// regardless of the menu's own z-index.
+//
+// Fixed positioning escapes both. Coordinates are set by the component on open
+// (see `positionOverlay` in overlay-position.ts).
+// =============================================================================
+
+@mixin sds-overlay-fixed {
+  position: fixed;
+  z-index: 600;
+}

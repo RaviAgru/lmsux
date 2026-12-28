@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPC-01 · Content Spaces — SDS preview</title>
+
+<link rel="stylesheet" href="../src/styles/sds-tokens.css">
+<link rel="stylesheet" href="../src/styles/sds-tokens-supplement.css">
+<link rel="stylesheet" href="lms-preview.css">
+</head>
+<!-- `spc-page`: `SPC-01` stands on WHITE (owner call 2026-09-25: *"make the
+     background white"*, the third page to take it after `ILT-02` and `ASM-02.C`).
+     The preview's grey is the surface a white card sits ON, and this page stopped
+     having white cards when its spaces became tinted folders — grey behind them
+     was a second background competing with six pale ones. -->
+<body class="spc-page">
+
+<!-- [SDS: Global Header — node-id=14919-151837] -->
+<header class="sds-global-header" role="banner">
+  <div class="sds-app-switcher" role="button" tabindex="0" aria-label="App switcher">
+    <img src="../src/assets/img/globalmenu.png" alt="" class="sds-app-switcher-img">
+  </div>
+  <div class="sds-brand"><img src="../src/assets/img/dblogo.png" alt="darwinbox" class="sds-brand-img"></div>
+  <div class="sds-global-search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" placeholder="Search" aria-label="Global search">
+  </div>
+  <div class="sds-header-actions">
+    <button class="sds-icon-btn" aria-label="Recent activity"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+    <button class="sds-icon-btn" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span class="sds-count-badge">3</span></button>
+    <button class="sds-icon-btn" data-ai-toggle type="button" aria-label="Assistant" aria-expanded="false" aria-controls="lmsAiPanel">
+      <img src="../src/assets/img/sds-icon-darwin-ai.svg" width="20" height="20" alt=""></button>
+    <div class="sds-avatar" aria-label="Account menu" role="button" tabindex="0"></div>
+  </div>
+</header>
+
+<!-- `GLB-15` · the four-module strip. Dashboard · Content Library · Catalogue ·
+     Assignments `[Figma qQgKJmYhSgDt0UUZdRoMWW 351-27061]`. -->
+<nav class="sub-nav" id="subNav" data-active="library" aria-label="Learning module"></nav>
+
+<!-- ===========================================================================
+     `SPC-01` · Content spaces
+     ---------------------------------------------------------------------------
+     A space is the ACCESS boundary of the content library, holding every kind of
+     content — objects, assessments, ILT events, courses and learning paths — and
+     the access settings that govern all of them.
+
+     Two views of one list, per the owner's two designs: cards `[351-27061]` and
+     a table `[350-24315]`. The choice is remembered, because it is a preference
+     about how you read a library rather than a filter on what is in it.
+     =========================================================================== -->
+<section class="course-listing" id="spcShell">
+  <!-- No header strip. It is `sds-page-header-strip`'s white bar, and with the
+       count in the heading (screen-reader only) and Create moved into the toolbar
+       row, there was nothing left in it to draw — an empty bar above the content
+       reads as a loading state. The `<h1>` stays as the page's heading and keeps
+       the count for a screen reader; it just no longer needs a bar to sit in. -->
+  <h1 class="course-listing__title sds-sr-only" id="totalLabel">0 Spaces</h1>
+
+  <div class="lc-full">
+    <!-- NO WHITE BOX, in either view (owner call 2026-09-09). The toolbar, the
+         card grid and the table all sit on the page's own grey: a space card is
+         already a white card, and the table already draws white rows, so the box
+         behind them was a second white surface doing nothing.
+
+         `--plain` is on in BOTH views on purpose. It was briefly card-view-only,
+         which moved the search box, the view toggle and the content's left edge
+         every time you switched and flipped the background under them — four
+         changes to answer a question about row shape. Whatever this box does, it
+         has to do the same thing in both. -->
+    <div class="lc-with-panel__main spc-main--plain" id="spcMain">
+      <div class="course-listing__toolbar">
+        <div class="course-listing__filters">
+          <div class="search-wrap search-wrap--always">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14" stroke-linecap="round"/></svg>
+            <input class="sds-input" id="searchInput" type="search" placeholder="Search spaces by name"
+                   aria-label="Search spaces" autocomplete="off">
+            <button class="search-clear" id="searchClear" aria-label="Clear search" hidden>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="course-listing__tools">
+          <!-- *How spaces work* leads the tools group (owner call 2026-10-01).
+               It lived inside the create TILE, which only card view draws — so
+               the one explanation of what a space is disappeared the moment you
+               switched to the list. First in the row so it reads the same in
+               both views: in card view it is followed by the toggle, in list view
+               by Create and then the toggle, and in neither does it move. An
+               explainer that changed position with the view would be the second
+               thing you had to find. -->
+          <button class="spc-howbtn" type="button" data-spc-act="how">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+            How spaces work
+          </button>
+          <!-- 🚩 *SHOW ARCHIVED* WAS DELETED HERE (owner call 2026-10-26). It
+               was a toolbar toggle from 2026-10-05, added so that archiving was
+               not a one-way disappearance, and it was the only route back. The
+               Status facet in `DOM-75` is that route now — *"by default only
+               active are shown and that filter is selected in the panel, user
+               can go to filter panel and enable archived to see archived spaces
+               as well"* — so keeping both would be two controls for one
+               dimension, and worse, two that can CONTRADICT: the toggle saying
+               show and the facet saying Active only. One dimension, one control.
+               See `spaces.js`'s `DEFAULT_FILTERS`. -->
+          <!-- Create sits IN the toolbar row in list view, left of the view
+               toggle — `[350-24315]`. In card view it is the grid's last cell
+               instead, so this slot is empty; see `render()`. -->
+          <span id="spcHeadActions"></span>
+          <!-- The view toggle, right of the search — `[351-27061]` draws it as a
+               pressed/default pair of Secondary Medium buttons. -->
+          <div class="tb-seg" id="spcView" role="group" aria-label="View">
+            <button class="course-listing__icon-btn" id="viewCards" aria-pressed="true" data-tooltip="Cards">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </button>
+            <button class="course-listing__icon-btn" id="viewList" aria-pressed="false" data-tooltip="List">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+            </button>
+          </div>
+          <!-- `DOM-75`, and it is the LAST thing in the row (owner call
+               2026-10-26, moving it off the toggle's left).
+               -------------------------------------------------------------
+               Same button, same panel, same classes as `OBJ-01` and `CRS-01` —
+               the registry's *every `TPL-01` list* consumer arriving, not a
+               sixth filter control.
+
+               🚩 NOT INSIDE `#spcView`. On the other listings Filter joins
+               `.tb-seg` because its neighbours there are Settings and Saved
+               views — controls of the same kind, which is what the joined
+               segment says. Here the segment is a pressed/default PAIR naming
+               the two view modes, and a third button welded to its right end
+               would read as a third view. Standalone, on the tools row's own
+               12px gap, which is what holds the two apart. -->
+          <button class="course-listing__icon-btn" id="filterToggle" type="button"
+                  aria-label="Filter spaces" data-tooltip="Filter">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- THE RESULT COUNT, under the search box (owner call 2026-10-05: *"when i
+           am searching show a small text below the search box saying 2 of 3
+           search results or a common pattern used across platforms as a
+           pattern"*).
+           -----------------------------------------------------------------
+           Only while a query is live — with the box empty the grid IS the
+           answer, and a line reading *12 of 12* under an unfiltered list is
+           furniture. `aria-live="polite"` because the thing it reports happens
+           as you type: a sighted user watches the grid shrink, and this is how
+           the same event reaches somebody who cannot.
+           🚩 It sits OUTSIDE the toolbar rather than inside `.search-wrap`,
+           which is `position: relative` and holds the icon and the clear button
+           — a line in there would have to be absolutely positioned over the grid
+           below it. One row under the toolbar aligns to the search field anyway,
+           because the field is the first thing in the toolbar's left group. -->
+      <p class="search-count" id="searchCount" role="status" aria-live="polite" hidden></p>
+
+      <div class="course-listing__shell" id="spcBody"></div>
+
+    </div>
+  </div>
+</section>
+
+<!-- `DOM-75` · Filter panel. Markup and classes verbatim from `OBJ-01` —
+     `.overlay-panel`, `.filter-panel__*`, `.btn-clear-filters` and the
+     draft-then-apply footer all style themselves from `lms-preview.css`, so a
+     sixth consumer costs no CSS. The ids are the page's; the shell is the
+     component's. -->
+<div class="csp-backdrop" id="spcBackdrop"></div>
+<aside class="overlay-panel" id="filterPanel" aria-label="Filter spaces" aria-hidden="true">
+  <div class="filter-panel__head">
+    <div class="filter-panel__title">Filters</div>
+    <button class="course-listing__icon-btn" id="filterClose" aria-label="Close filter" style="border:none;background:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div class="filter-panel__body" id="filterPanelBody"></div>
+  <div class="filter-panel__footer">
+    <button class="btn-clear-filters" type="button" id="filterClear">Clear all</button>
+    <div class="filter-panel__footer-actions">
+      <button class="cf-btn cf-btn--primary" type="button" id="filterApply">Apply filters</button>
+    </div>
+  </div>
+</aside>
+
+<div class="sds-tip" id="sdsTip" role="tooltip"></div>
+
+<script src="lms-ai-panel.js"></script>
+<script src="_objects.seed.js"></script>
+<script src="_assessments.seed.js"></script>
+<script src="_questions.seed.js"></script>
+<script src="_ilt.seed.js"></script>
+<script src="_course-folders.seed.js"></script>
+<script src="_courses.seed.js"></script>
+<!-- `GLB-17`, so a space's object count reflects objects created this session
+     rather than only what shipped in the seed. -->
+<script src="_content-folders.seed.js"></script>
+<script src="lms-content-folders.js"></script>
+<script src="_object-folders.seed.js"></script>
+<script src="lms-object-store.js"></script>
+<!-- `LMS_SEGMENTS` — a space's access list grants to AUDIENCES as well as people,
+     and they are the same segment objects `ASG-01` assigns to. -->
+<script src="_segments.seed.js"></script>
+<script src="_spaces.seed.js"></script>
+<script src="lms-space-store.js"></script>
+<script src="lms-nav.js"></script>
+<script src="lms-toast.js"></script>
+<script src="lms-menu.js"></script>
+<script src="lms-confirm.js"></script>
+<!-- `DOM-132`, for the no-match state when a search narrows to nothing. -->
+<script src="lms-empty-state.js"></script>
+<!-- `GLB-40` · the first-run empty state and its switch in the global header.
+     After `lms-empty-state.js`, which draws the illustration and the words, and
+     after `lms-nav.js` so the header rail it injects into exists. No call site —
+     the module finds the page by filename and does nothing on the ones it does
+     not know. -->
+<script src="lms-first-run.js"></script>
+<!-- `GLB-33`. The contributor cell opens a hover CARD, which is fixed-positioned
+     inside the table's scroller and has to be placed by hand. -->
+<script src="lms-hover-card.js"></script>
+<!-- `GLB-34`, which now draws this page's contributor stacks (extracted from
+     `avatarsHtml` when `ILT-02` needed the same one). -->
+<script src="lms-people.js"></script>
+<script src="lms-tooltip.js"></script>
+<!-- `GLB-23`, for the per-member permission dropdown in the space panel. -->
+<script src="lms-dropdown.js"></script>
+<!-- `SPC-02` / `SPC-03` · the create-and-access panel. -->
+<script src="lms-space-panel.js"></script>
+<!-- `GLB-39` · the space marks. Before `spaces.js`, which calls it while
+     rendering its cards. -->
+<script src="lms-space-mark.js"></script>
+<script src="lms-pager.js"></script>
+<script src="spaces.js"></script>
+</body>
+</html>

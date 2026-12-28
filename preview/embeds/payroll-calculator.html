@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Take-home pay calculator — Darwinbox Labs</title>
+<!--
+  A stand-in for a third-party embed, served locally.
+
+  Why it exists: the `iframe` learning objects in _objects.seed.js need something
+  that genuinely frames, so OBJ-02 and OBJ-06 can be reviewed without depending on
+  a live third-party site being up, reachable, and still allowing framing. The
+  other seeded embed (obj_109) points at a real external URL, so the cross-origin
+  case is covered too.
+
+  It is NOT part of the product. Nothing imports it; only the seed references it.
+-->
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 24px;
+    font: 300 14px/20px system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #202020; background: #fff;
+  }
+  h1 { font-size: 17px; font-weight: 500; margin: 0 0 2px; }
+  .sub { font-size: 12px; color: #6b6b6b; margin: 0 0 22px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; max-width: 620px; }
+  label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 6px; }
+  input, select {
+    width: 100%; padding: 8px 10px; font: inherit; color: inherit;
+    border: 1px solid #d4d4d4; border-radius: 6px; background: #fff;
+  }
+  input:focus, select:focus { outline: 2px solid #0183ff; outline-offset: -1px; border-color: #0183ff; }
+  .out {
+    grid-column: 1 / -1; margin-top: 6px; padding: 16px 18px;
+    border: 1px solid #e6e6e6; border-radius: 8px; background: #fafafa;
+  }
+  .row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13px; }
+  .row + .row { border-top: 1px solid #ededed; }
+  .row strong { font-weight: 500; }
+  .total { margin-top: 6px; padding-top: 10px; border-top: 2px solid #202020; font-size: 15px; }
+  .total strong { font-weight: 600; }
+  .note { grid-column: 1 / -1; font-size: 11px; color: #8a8a8a; margin: 0; }
+</style>
+</head>
+<body>
+  <h1>Take-home pay calculator</h1>
+  <p class="sub">Darwinbox Labs · illustrative figures, FY 2026–27</p>
+
+  <div class="grid">
+    <div>
+      <label for="ctc">Annual CTC (₹)</label>
+      <input id="ctc" type="number" min="0" step="10000" value="1800000">
+    </div>
+    <div>
+      <label for="regime">Tax regime</label>
+      <select id="regime">
+        <option value="new" selected>New regime</option>
+        <option value="old">Old regime</option>
+      </select>
+    </div>
+    <div>
+      <label for="basicPct">Basic as % of CTC</label>
+      <input id="basicPct" type="number" min="20" max="60" step="1" value="40">
+    </div>
+    <div>
+      <label for="metro">City</label>
+      <select id="metro">
+        <option value="1" selected>Metro</option>
+        <option value="0">Non-metro</option>
+      </select>
+    </div>
+
+    <div class="out" id="out"></div>
+    <p class="note">A worked example for training purposes. Not payroll advice.</p>
+  </div>
+
+<script>
+  const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+
+  function slabTax(income, regime) {
+    // Illustrative slabs only — the point is a calculator that reacts, not accuracy.
+    const slabs = regime === 'new'
+      ? [[400000, 0], [800000, .05], [1200000, .10], [1600000, .15], [2000000, .20], [Infinity, .30]]
+      : [[250000, 0], [500000, .05], [1000000, .20], [Infinity, .30]];
+    let tax = 0, last = 0;
+    for (const [cap, rate] of slabs) {
+      if (income > last) { tax += (Math.min(income, cap) - last) * rate; last = cap; }
+    }
+    return tax;
+  }
+
+  function recalc() {
+    const ctc = +document.getElementById('ctc').value || 0;
+    const regime = document.getElementById('regime').value;
+    const basic = ctc * ((+document.getElementById('basicPct').value || 40) / 100);
+    const hra = basic * (document.getElementById('metro').value === '1' ? 0.5 : 0.4);
+    const pf = Math.min(basic, 1800000) * 0.12;
+    const standard = regime === 'new' ? 75000 : 50000;
+    const taxable = Math.max(0, ctc - standard - pf - (regime === 'old' ? hra * 0.6 : 0));
+    const tax = slabTax(taxable, regime);
+    const cess = tax * 0.04;
+    const take = ctc - pf - tax - cess;
+
+    document.getElementById('out').innerHTML = `
+      <div class="row"><span>Gross CTC</span><strong>${inr(ctc)}</strong></div>
+      <div class="row"><span>Basic</span><strong>${inr(basic)}</strong></div>
+      <div class="row"><span>HRA</span><strong>${inr(hra)}</strong></div>
+      <div class="row"><span>Provident fund (employee)</span><strong>−${inr(pf)}</strong></div>
+      <div class="row"><span>Income tax + 4% cess</span><strong>−${inr(tax + cess)}</strong></div>
+      <div class="row total"><span>Annual take-home</span><strong>${inr(take)}</strong></div>
+      <div class="row"><span>Monthly</span><strong>${inr(take / 12)}</strong></div>`;
+  }
+
+  document.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('input', recalc);
+    el.addEventListener('change', recalc);
+  });
+  recalc();
+</script>
+</body>
+</html>

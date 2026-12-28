@@ -1,0 +1,158 @@
+@use '../../../src/styles/sds-typography' as sds;
+
+// Ported from calibration-sds. The bar is absolutely positioned so it OVERLAYS
+// the pagination row rather than pushing it — the table never changes height
+// when a selection starts or ends.
+//
+// NOTE: white-alpha values below are rgba() literals. SDS has no white-alpha
+// token scale, so these carry over from the calibration implementation rather
+// than being invented. 🚩 raise with SDS.
+
+:host { display: contents; }
+
+.bulk-action-bar {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sds-gap-12);
+  padding: var(--sds-padding-12) var(--sds-padding-20, 20px);
+  background: var(--sds-bg-primary-active);
+  color: var(--sds-bg-neutralWhite-default);
+  z-index: 5;
+  font-family: inherit;
+  animation: bulkBarSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes bulkBarSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.bab-count {
+  white-space: nowrap;
+  color: var(--sds-bg-neutralWhite-default);
+  @include sds.sds-body-m-medium;
+
+  strong { font-weight: 700; }
+}
+
+.bab-spacer { flex: 1; }
+
+.bab-selectall {
+  padding: 0 var(--sds-padding-4);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.sds-btn-tertiary {
+  height: var(--sds-size-32);
+  padding: 0 var(--sds-padding-10);
+  background: transparent;
+  border: none;
+  border-radius: var(--sds-border-radius-4);
+  color: var(--sds-bg-neutralWhite-default);
+  cursor: pointer;
+  font-family: inherit;
+  @include sds.sds-body-m-medium;
+
+  &:hover { background: rgba(255, 255, 255, 0.12); }
+}
+
+.sds-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sds-gap-6);
+  height: var(--sds-size-32);
+  padding: 0 var(--sds-padding-16);
+  background: transparent;
+  border: var(--sds-border-weight-small) solid rgba(255, 255, 255, 0.55);
+  border-radius: var(--sds-border-radius-4);
+  color: var(--sds-bg-neutralWhite-default);
+  cursor: pointer;
+  font-family: inherit;
+  @include sds.sds-body-m-medium;
+
+  &:hover { background: var(--lms-on-dark-faint); border-color: var(--lms-on-dark-strong); }
+}
+
+// Inside the dark strip the primary button inverts: white fill, dark label.
+.sds-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sds-gap-6);
+  height: var(--sds-size-32);
+  padding: 0 var(--sds-padding-16);
+  background: var(--sds-bg-neutralWhite-default);
+  border: none;
+  border-radius: var(--sds-border-radius-4);
+  color: var(--sds-text-neutral-title);
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+  @include sds.sds-body-m-medium;
+  font-weight: 600;
+
+  &:hover { background: rgba(255, 255, 255, 0.92); }
+
+  .chev { color: var(--lms-on-light-muted); }
+}
+
+.bab-kebab {
+  width: var(--sds-size-32);
+  height: var(--sds-size-32);
+  padding: 0;
+  margin-left: var(--sds-gap-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: var(--sds-border-radius-4);
+  color: var(--sds-bg-neutralWhite-default);
+  cursor: pointer;
+  opacity: 0.9;
+
+  &:hover { background: rgba(255, 255, 255, 0.12); opacity: 1; }
+}
+
+.hdr-menu-wrap { position: relative; }
+
+// Menus anchor ABOVE the dark bar and right-align, so they never dip into it.
+.bab-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 50;
+  min-width: 200px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: var(--sds-padding-4) 0;
+  background: var(--sds-bg-neutralWhite-default);
+  border: var(--sds-border-weight-small) solid var(--sds-border-neutralGrey-light2);
+  border-radius: var(--sds-border-radius-8);
+  box-shadow: var(--sds-boxShadow-level1);
+}
+
+.bab-menu-item {
+  display: block;
+  width: 100%;
+  padding: var(--sds-padding-6) var(--sds-padding-12);
+  background: none;
+  border: none;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--sds-text-neutral-body);
+  cursor: pointer;
+  font-family: inherit;
+  @include sds.sds-body-m-book;
+
+  &:hover { background: var(--sds-bg-neutralBlue-light1); }
+  &--accent { color: var(--sds-text-link-default); @include sds.sds-body-m-medium; }
+}
+
+.bab-menu-divider {
+  height: var(--sds-border-weight-small);
+  margin: var(--sds-padding-4) 0;
+  background: var(--sds-border-neutralGrey-light2);
+}

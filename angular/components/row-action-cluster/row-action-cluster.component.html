@@ -1,0 +1,57 @@
+<div class="row-actions" [class.row-actions--disabled]="disabled">
+  <!-- [SDS: Button/Icon] — user assignment → side panel (built later) -->
+  <button type="button" class="row-actions__btn" [disabled]="disabled"
+          [attr.data-tooltip]="disabled ? null : 'Assign users'" data-tooltip-placement="top" data-tooltip-compact
+          [attr.aria-label]="'Assign users to ' + courseTitle"
+          (click)="emit('assign_users')">
+    <svg class="row-actions__icon" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+         stroke-linejoin="round" aria-hidden="true">
+      <circle cx="9" cy="8" r="3.2"/>
+      <path d="M3.5 19a5.5 5.5 0 0 1 11 0"/>
+      <path d="M18 8.5v5M20.5 11h-5"/>
+    </svg>
+  </button>
+
+  <!-- [SDS: Button/Icon] — course settings → side panel (built later) -->
+  <button type="button" class="row-actions__btn" [disabled]="disabled"
+          [attr.data-tooltip]="disabled ? null : 'Course settings'" data-tooltip-placement="top" data-tooltip-compact
+          [attr.aria-label]="'Course settings for ' + courseTitle"
+          (click)="emit('course_settings')">
+    <!-- [SDS: Gear] -->
+    <!-- Padded viewBox + proportional stroke: the gear artwork fills 92% of a
+         24-unit box where its siblings fill ~71%, so at an identical 20px box it
+         reads noticeably larger. 31 units brings the ink to 22/31 = 0.71 and
+         stroke 2.3 keeps the rendered weight at ~1.5px. Optical, not metric. -->
+    <svg class="row-actions__icon" viewBox="-3.5 -3.5 31 31" fill="none"
+         stroke="currentColor" stroke-width="2.3" stroke-linecap="round"
+         stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+  </button>
+
+  <!-- [SDS: Contextual Menu — node-id=6673-116087 family] -->
+  <div class="row-actions__kebab-wrap">
+    <button type="button" #kebabTrigger class="row-actions__btn" [disabled]="disabled"
+            [attr.data-tooltip]="disabled ? null : 'More actions'" data-tooltip-placement="top" data-tooltip-compact
+            [class.row-actions__btn--active]="kebabOpen"
+            [attr.aria-expanded]="kebabOpen"
+            aria-haspopup="menu"
+            [attr.aria-label]="'More actions for ' + courseTitle"
+            (click)="toggleKebab()">
+      <!-- Padded viewBox + smaller dots so the ink matches its 1.5px-stroke
+           siblings; a solid fill reads heavier than a stroke at equal size. -->
+      <svg class="row-actions__icon" viewBox="-0.25 -0.25 24.5 24.5" fill="currentColor" aria-hidden="true">
+        <circle cx="12" cy="5" r="1.55"/><circle cx="12" cy="12" r="1.55"/><circle cx="12" cy="19" r="1.55"/>
+      </svg>
+    </button>
+
+    <div #kebabMenu class="row-actions__menu" role="menu" *ngIf="kebabOpen">
+      <button type="button" role="menuitem" class="row-actions__menu-item"
+              *ngFor="let item of kebabItems; trackBy: trackByAction"
+              [class.row-actions__menu-item--destructive]="item.destructive"
+              (click)="emit(item.action)">{{ item.label }}</button>
+    </div>
+  </div>
+</div>

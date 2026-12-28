@@ -1,0 +1,31 @@
+<nav class="sub-nav" aria-label="Learning module">
+  <span class="sub-nav-brand" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 5.5A1.5 1.5 0 0 1 4.5 4H9a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.5-2.5H3z" />
+      <path d="M21 5.5A1.5 1.5 0 0 0 19.5 4H15a3 3 0 0 0-3 3v12a2.5 2.5 0 0 1 2.5-2.5H21z" />
+    </svg>
+  </span>
+
+  <ng-container *ngFor="let item of items; trackBy: trackByKey">
+    <!-- Active: a span, not a link. There is nowhere to navigate to. -->
+    <span *ngIf="isActive(item)" class="sub-nav-link is-active" aria-current="page">
+      {{ item.label }}
+    </span>
+
+    <a *ngIf="isAvailable(item)"
+       class="sub-nav-link"
+       [attr.href]="item.route"
+       (click)="onNavigate(item, $event)">
+      {{ item.label }}
+    </a>
+
+    <!-- Not built yet: a span, so it cannot read as broken navigation. -->
+    <span *ngIf="isUnavailable(item)"
+          class="sub-nav-link is-unavailable"
+          [attr.title]="item.page + ' — not built yet'"
+          aria-disabled="true">
+      {{ item.label }}
+    </span>
+  </ng-container>
+</nav>

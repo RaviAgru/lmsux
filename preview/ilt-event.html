@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ILT-02 · ILT Event — SDS preview</title>
+
+<link rel="stylesheet" href="../src/styles/sds-tokens.css">
+<link rel="stylesheet" href="../src/styles/sds-tokens-supplement.css">
+<!-- No page-local CSS, same rule as every other page: this surface's rules live
+     in lms-preview.css beside the components they style, because the course
+     builder will host the same structure once this flow is agreed. -->
+<link rel="stylesheet" href="lms-preview.css">
+</head>
+<body>
+
+<!-- [SDS: Global Header — node-id=14919-151837] -->
+<header class="sds-global-header" role="banner">
+  <div class="sds-app-switcher" role="button" tabindex="0" aria-label="App switcher">
+    <img src="../src/assets/img/globalmenu.png" alt="" class="sds-app-switcher-img">
+  </div>
+  <div class="sds-brand"><img src="../src/assets/img/dblogo.png" alt="darwinbox" class="sds-brand-img"></div>
+  <div class="sds-global-search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" placeholder="Search" aria-label="Global search">
+  </div>
+  <div class="sds-header-actions">
+    <button class="sds-icon-btn" aria-label="Recent activity"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+    <button class="sds-icon-btn" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span class="sds-count-badge">3</span></button>
+    <button class="sds-icon-btn" data-ai-toggle type="button" aria-label="Assistant" aria-expanded="false" aria-controls="lmsAiPanel">
+      <img src="../src/assets/img/sds-icon-darwin-ai.svg" width="20" height="20" alt=""></button>
+    <div class="sds-avatar" aria-label="Account menu" role="button" tabindex="0"></div>
+  </div>
+</header>
+
+<!-- `GLB-15`, builder variant — the same charcoal strip `CRS-03` and `OBJ-02`
+     use. Rendered by LMSNav.builder() in ilt-event.js. -->
+<nav class="sub-nav sub-nav--builder" id="subNav" aria-label="ILT event"></nav>
+
+<!-- ===========================================================================
+     `ILT-02` · ILT event builder, on `TPL-13`
+     ---------------------------------------------------------------------------
+     THREE LEVELS ON ONE PAGE, which is the whole point of the surface. B6.1 of
+     the build map: an Event is what is offered, a Session is a bookable batch of
+     it, a Time Slot is one occurrence within a batch. Most ILT confusion comes
+     from collapsing them, and three separate pages would collapse them a
+     different way — you cannot see that a session has no slots from a page that
+     only shows sessions.
+
+     So: the event's name is the page (owner call 2026-09-09), sessions are its
+     content, and slots are the content of a session. Each level carries a
+     settings icon opening that level's own panel, so the page stays the
+     STRUCTURE and the fields live where they belong.
+     =========================================================================== -->
+<main class="epg epg--plain" id="ievPage">
+  <!-- `--body`: this page writes its own content into the card rather than
+       mounting an editor that brings its own inset — see the class's note. -->
+  <div class="epg__card epg__card--body" id="ievCard"></div>
+  <!-- THE RECORD'S OWN COLUMN (owner call 2026-11-11: *"for ILT also, follow the
+       same layout that we recently updated for standalone assessment builder …
+       keep the main form container width as 8 columns with 2 2 columns gap on
+       left and right and put the illustration in the right 2 empty columns"*).
+       The same move `ASM-02.C` made on 2026-11-10 — the kind line and the
+       illustration leave the 268px gradient masthead and take the two grid
+       columns this page was already leaving bare on its right.
+
+       EMPTY IN THE MARKUP ON PURPOSE, exactly as `#abvAside` is. `DOM-145` fills
+       it on every render, because the kind line and the artwork are the
+       component's; the page owns only WHERE the column sits (one `grid-column`
+       in `lms-preview.css`). -->
+  <aside class="rec-aside" id="ievAside" aria-hidden="true"></aside>
+</main>
+
+<!-- The settings panel — one shell for all three levels (`DOM-135`'s pattern,
+     which `CRS-03` already proved: the levels differ by title and body, so three
+     asides would be three copies kept in step by hand). -->
+<!-- The settings and preview panels are `DOM-145`'s own DOM now — the builder
+     appends them on mount, so neither host carries markup for a component's
+     chrome (and the two hosts cannot end up with slightly different copies). -->
+
+
+<div class="sds-tip" id="sdsTip" role="tooltip"></div>
+
+<script src="lms-ai-panel.js"></script>
+<script src="_ilt.seed.js"></script>
+<!-- SET-06 stand-in: the ILT globals a new session copies at creation. -->
+<script src="_ilt-defaults.seed.js"></script>
+<!-- The other Content Library tabs' seeds, for their count badges — this page's
+     breadcrumb is the library's, and `lms-nav.js` reads every tab's count as it
+     renders. Absent seeds omit the badge rather than showing a zero. -->
+<script src="_objects.seed.js"></script>
+<script src="_assessments.seed.js"></script>
+<script src="_questions.seed.js"></script>
+<!-- `GLB-32` · spaces. The record's Space field reads and writes through it,
+     and the nav becomes the space breadcrumb when `?space=` is present. -->
+<script src="_spaces.seed.js"></script>
+<script src="lms-space-store.js"></script>
+<script src="lms-nav.js"></script>
+<script src="lms-toast.js"></script>
+<!-- `DOM-99` · the kebab menus at all three levels. -->
+<script src="lms-menu.js"></script>
+<!-- `GLB-19` · deleting a session or a slot confirms. -->
+<script src="lms-confirm.js"></script>
+<!-- `GLB-23` · the dropdown. The split rail's Provider is one (2026-09-22); the
+     three settings panels still draw `GLB-26`'s private copy of the same anatomy,
+     which is the migration that component was extracted for. -->
+<script src="lms-dropdown.js"></script>
+<script src="lms-context-strip.js"></script>
+<!-- `GLB-26` · the settings-field vocabulary all three panels are built from. -->
+<!-- `DOM-132`, the illustrated empty state — the Sessions list uses it when the
+     event has no batches yet (`[Figma 379-26713]`). -->
+<script src="lms-empty-state.js"></script>
+<script src="lms-settings-fields.js"></script>
+<!-- The shared GLB-28 category shelf: the event settings panel files an event
+     into it, so this page needs the seed, the store and the tree module. -->
+<script src="_content-folders.seed.js"></script>
+<script src="lms-content-folders.js"></script>
+<script src="lms-folders.js"></script>
+<!-- GLB-49 · Space and Space Reusability, shared with the assessment panel. -->
+<!-- GLB-50 · the SDS multi people-search, shared by the evaluator and ILT instructors. -->
+<script src="lms-people-search.js"></script>
+<script src="lms-lo-identity.js"></script>
+<!-- `GLB-16` · tooltip portal, before the page script. -->
+<script src="lms-tooltip.js"></script>
+<!-- `GLB-34` (avatar + name · avatar group · list on hover) and `GLB-33`, which
+     places that list. Safe to load `GLB-33` here: §12.91's warning is about pages
+     that also load `learning-objects.js` and its private `placeSideCard`, and
+     this page loads neither. -->
+<script src="lms-hover-card.js"></script>
+<script src="lms-people.js"></script>
+<!-- `GLB-38`. The material list `DOM-145`'s event settings draws; also
+     `DOM-132`, which its empty state calls. -->
+<!-- `DOM-98`, for the format badge `GLB-38` draws on a material row. -->
+<script src="lms-lo-preview.js"></script>
+<script src="lms-materials.js"></script>
+<!-- `DOM-128` · the audit log, which `GLB-52`'s *Copy link / Audit log* pair
+     opens from this bar's kebab. Seed before module. -->
+<script src="_audit.seed.js"></script>
+<script src="lms-audit-log.js"></script>
+<!-- `GLB-51` · the ILT event store, and `GLB-52` · the event's record actions.
+     The store FIRST: `LMSIltBuilder.fromSeed` reads through it, so it has to be
+     initialised before the record is loaded. -->
+<script src="lms-ilt-store.js"></script>
+<script src="lms-ilt-actions.js"></script>
+<!-- `GLB-55` beside session names in the session table (2026-12-02). -->
+<script src="lms-change-mark.js"></script>
+<script src="lms-ilt-builder.js"></script>
+<!-- `GLB-45` — its change cards draw `DOM-163`, the ILT publish summary (2026-11-27). -->
+<script src="lms-unpublished.js"></script>
+<!-- `GLB-57` maker/checker — which records may only be submitted (2026-11-27). -->
+<script src="_approval.seed.js"></script>
+<script src="lms-approval.js"></script>
+<script src="ilt-event.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<section class="course-listing">
+
+  <!-- Page title strip — white, full-bleed, matching the calibration listing -->
+  <header class="course-listing__header sds-page-header-strip">
+    <h1 class="course-listing__title">{{ totalLabel }}</h1>
+    <!-- [SDS: Button / Primary] — charcoal, never blue -->
+    <button type="button" class="course-listing__create">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
+           stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M8 3.5v9M3.5 8h9" stroke-linecap="round"/>
+      </svg>
+      Create New
+    </button>
+  </header>
+
+  <!-- Toolbar -->
+  <div class="course-listing__toolbar">
+    <div class="course-listing__filters">
+      <!-- DOM-67 -->
+      <lms-folder-filter [folders]="folders"
+                         [selectedFolderId]="selectedFolderId"
+                         (folderSelected)="onFolderSelected($event)"
+                         (createFolderRequested)="openCreateFolder()">
+      </lms-folder-filter>
+
+      <!-- [SDS: Static Search] -->
+      <button type="button" class="course-listing__icon-btn" aria-label="Search courses">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
+             stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="course-listing__tools">
+      <button type="button" class="course-listing__icon-btn" aria-label="Filter courses">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
+             stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M2 4h12M4.5 8h7M6.5 12h3" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button type="button" class="course-listing__icon-btn" aria-label="Table settings">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
+             stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="8" cy="8" r="2"/>
+          <path d="M8 2v1.5M8 12.5V14M14 8h-1.5M3.5 8H2M12.2 3.8l-1 1M4.8 11.2l-1 1M12.2 12.2l-1-1M4.8 4.8l-1-1"
+                stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Table shell: owns the border/radius and the positioning context the
+       bulk bar overlays into. -->
+  <div class="course-listing__shell">
+    <lms-course-table [columns]="columns"
+                      [rows]="pagedCourses"
+                      [folders]="folders"
+                      [loading]="loading"
+                      [hasActiveFilters]="hasActiveFilters"
+                      [sort]="sort"
+                      (rowOpened)="onRowOpened($event)"
+                      (selectionChanged)="onSelectionChanged($event)"
+                      (folderChanged)="onFolderChanged($event)"
+                      (sortChanged)="onSortChanged($event)"
+                      (rowAction)="onRowAction($event)">
+    </lms-course-table>
+
+    <!-- DOM-71 -->
+    <lms-table-pagination [totalRecords]="totalFiltered"
+                          [currentPage]="currentPage"
+                          [pageSize]="pageSize"
+                          (pageChange)="onPageChange($event)"
+                          (pageSizeChange)="onPageSizeChange($event)">
+    </lms-table-pagination>
+
+    <!-- DOM-72 · absolutely positioned over the pagination row -->
+    <lms-bulk-action-bar *ngIf="selectedCount > 0"
+                         [selectedCount]="selectedCount"
+                         [totalRecords]="totalFiltered"
+                         [folders]="folders"
+                         [allPagesSelected]="allPagesSelected"
+                         (moveTo)="onBulkMoveTo($event)"
+                         (createFolderRequested)="onBulkCreateFolder()"
+                         (selectAllPages)="selectAllPages()"
+                         (cancelled)="clearSelection()">
+    </lms-bulk-action-bar>
+  </div>
+
+  <!-- DOM-68 -->
+  <lms-create-folder-modal [open]="createFolderOpen"
+                           [saving]="savingFolder"
+                           [existingNames]="folderNames"
+                           [folders]="folders"
+                           (saved)="onFolderCreated($event)"
+                           (cancelled)="createFolderOpen = false">
+  </lms-create-folder-modal>
+</section>

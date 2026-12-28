@@ -1,0 +1,68 @@
+<div class="folder-cell" [class.folder-cell--editing]="isEditing">
+
+  <!-- Read state -->
+  <ng-container *ngIf="!isEditing">
+    <span class="folder-cell__name" [class.folder-cell__name--unfiled]="isNo folder">
+      {{ folderName }}
+    </span>
+    <button type="button"
+            class="folder-cell__edit"
+            *ngIf="!readOnly"
+            [disabled]="saving"
+            [attr.aria-label]="'Change folder for ' + courseTitle"
+            (click)="startEdit()">
+      <!-- [SDS: Edit] — the same icon calibration uses for every edit affordance -->
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2" stroke-linecap="round"
+           stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 20h9"/>
+        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+      </svg>
+    </button>
+  </ng-container>
+
+  <!-- Edit state — dropdown replaces the cell contents in place -->
+  <div class="folder-cell__editor" *ngIf="isEditing">
+    <!-- [SDS: Dropdown — node-id=6673-124174] -->
+    <!-- The trigger becomes the search field while editing. -->
+    <div #editTrigger class="folder-cell__trigger folder-cell__trigger--open">
+      <input class="folder-cell__search" type="text" [(ngModel)]="query"
+             placeholder="Search folders" aria-label="Search folders" autocomplete="off">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
+           stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div #editList class="folder-cell__list" role="tree">
+      <button type="button" role="treeitem" class="folder-cell__option"
+              *ngIf="!isSearching"
+              [class.folder-cell__option--selected]="folderId === null"
+              [attr.aria-selected]="folderId === null"
+              (click)="select(null)">No folder</button>
+
+      <button type="button" role="treeitem" class="folder-cell__option"
+              *ngFor="let folder of visibleRows; trackBy: trackById"
+              [class.folder-cell__option--selected]="folderId === folder.id"
+              [attr.aria-selected]="folderId === folder.id"
+              [attr.aria-level]="folder.depth + 1"
+              [style.padding-left.px]="8 + folder.depth * 16"
+              (click)="select(folder.id)">
+        <span class="fld-label">
+          <span class="fld-chev" *ngIf="hasChildren(folder) && !isSearching; else cellChevSpacer"
+                role="button" tabindex="0"
+                [class.fld-chev--open]="isExpanded(folder)"
+                (click)="toggleExpanded(folder, $event)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </span>
+          <ng-template #cellChevSpacer><span class="fld-chev fld-chev--leaf" aria-hidden="true"></span></ng-template>
+          {{ folder.name }}
+        </span>
+      </button>
+      <div class="folder-cell__empty" *ngIf="!visibleRows.length">No folders match</div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,90 @@
+/* DOM-81 · Rich text editor
+   🚩 Composed from verified primitives, NOT transcribed from an SDS artefact —
+   the SDS Rich Text Editor page (8015-3169) is empty in the readable library.
+   See master reference §12.10. Mirrors .sds-rte in preview/lms-preview.css. */
+
+:host { display: block; }
+
+.sds-rte {
+  border: 1px solid var(--sds-border-neutralGrey-light3);
+  border-radius: var(--sds-border-radius-4);
+  background: var(--sds-bg-neutralWhite-default);
+
+  &:focus-within {
+    border-color: var(--sds-border-neutralBlue-active);
+    box-shadow: 0 0 0 1px var(--sds-border-neutralBlue-active);
+  }
+}
+
+.sds-rte__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+  padding: var(--sds-padding-4) var(--sds-padding-8);
+  border-bottom: 1px solid var(--sds-border-neutralGrey-light2);
+}
+
+.sds-rte__btn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  border-radius: var(--sds-border-radius-4);
+  cursor: pointer;
+  color: var(--sds-icon-neutral-label);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+
+  &:hover {
+    background: var(--sds-bg-neutralGrey-light3);
+    color: var(--sds-icon-neutral-hover);
+  }
+}
+
+.sds-rte__sep {
+  width: 1px;
+  height: 16px;
+  background: var(--sds-border-neutralGrey-light2);
+  margin: 0 var(--sds-gap-4);
+}
+
+.sds-rte__surface {
+  min-height: 120px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: var(--sds-padding-12);
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 20px;
+  color: var(--sds-text-neutral-title);
+
+  &:focus { outline: none; }
+
+  /* Placeholder only while genuinely empty — :empty is false once a <br> or a
+     wrapping <p> lands, which is exactly when the placeholder should go. */
+  &:empty::before {
+    content: attr(data-placeholder);
+    /* /disabled, not /label: at label grey a placeholder reads as a real value. */
+    color: var(--sds-text-neutral-disabled);
+  }
+
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0 0 8px; padding-left: 20px; }
+  a { color: var(--sds-text-link-default); }
+}
+
+.sds-rte__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--sds-padding-4) var(--sds-padding-8);
+  border-top: 1px solid var(--sds-border-neutralGrey-light2);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--sds-text-neutral-ghost);
+}

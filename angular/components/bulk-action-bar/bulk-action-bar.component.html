@@ -1,0 +1,56 @@
+<!-- Overlays the pagination row when ≥1 row is selected — anatomy ported from
+     calibration-sds (.bulk-action-bar / .bab-*). -->
+<div class="bulk-action-bar" role="region" aria-live="polite">
+  <span class="bab-count"><strong>{{ selectedCount }}</strong>/{{ totalRecords }} Records</span>
+
+  <!-- Tertiary: selects every record across ALL pages, not just this one -->
+  <button type="button" class="sds-btn-tertiary bab-selectall"
+          *ngIf="!allPagesSelected"
+          (click)="selectAllPages.emit()">Select all</button>
+  <button type="button" class="sds-btn-tertiary bab-selectall"
+          *ngIf="allPagesSelected"
+          (click)="cancelled.emit()">Clear selection</button>
+
+  <span class="bab-spacer"></span>
+
+  <!-- Move to ▾ (primary) — folder picker -->
+  <div class="hdr-menu-wrap">
+    <button type="button" class="sds-btn-primary"
+            [attr.aria-expanded]="moveOpen" aria-haspopup="listbox"
+            (click)="toggleMove($event)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.5h9A1.5 1.5 0 0 1 21 10v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/>
+      </svg>
+      Move to <span class="chev" aria-hidden="true">▾</span>
+    </button>
+
+    <div class="bab-menu" role="listbox" *ngIf="moveOpen">
+      <button type="button" role="option" class="bab-menu-item"
+              (click)="chooseFolder(null)">No folder</button>
+      <button type="button" role="option" class="bab-menu-item"
+              *ngFor="let folder of folders; trackBy: trackById"
+              (click)="chooseFolder(folder.id)">{{ folder.name }}</button>
+      <div class="bab-menu-divider" role="separator"></div>
+      <button type="button" class="bab-menu-item bab-menu-item--accent"
+              (click)="onCreateFolder()">Create new folder</button>
+    </div>
+  </div>
+
+  <!-- ⋮ More -->
+  <div class="hdr-menu-wrap">
+    <button type="button" class="bab-kebab"
+            aria-label="More bulk actions" aria-haspopup="true"
+            [attr.aria-expanded]="kebabOpen"
+            (click)="toggleKebab($event)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/>
+      </svg>
+    </button>
+
+    <div class="bab-menu bab-more-menu" role="menu" *ngIf="kebabOpen">
+      <button type="button" role="menuitem" class="bab-menu-item"
+              (click)="onCancel()">Cancel</button>
+    </div>
+  </div>
+</div>

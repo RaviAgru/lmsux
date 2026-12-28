@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OBJ-02 · Learning Object — SDS preview</title>
+
+<link rel="stylesheet" href="../src/styles/sds-tokens.css">
+<link rel="stylesheet" href="../src/styles/sds-tokens-supplement.css">
+<!-- No page-local CSS. The editor page's rules live in lms-preview.css beside
+     the components they style, because the classic course builder hosts the same
+     editor in its right pane and both frames read from one place. -->
+<link rel="stylesheet" href="lms-preview.css">
+</head>
+<body>
+
+<!-- [SDS: Global Header — node-id=14919-151837] -->
+<header class="sds-global-header" role="banner">
+  <div class="sds-app-switcher" role="button" tabindex="0" aria-label="App switcher">
+    <img src="../src/assets/img/globalmenu.png" alt="" class="sds-app-switcher-img">
+  </div>
+  <div class="sds-brand"><img src="../src/assets/img/dblogo.png" alt="darwinbox" class="sds-brand-img"></div>
+  <div class="sds-global-search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" placeholder="Search" aria-label="Global search">
+  </div>
+  <div class="sds-header-actions">
+    <button class="sds-icon-btn" aria-label="Recent activity"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+    <button class="sds-icon-btn" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span class="sds-count-badge">3</span></button>
+    <button class="sds-icon-btn" data-ai-toggle type="button" aria-label="Assistant" aria-expanded="false" aria-controls="lmsAiPanel"><!-- Darwin AI, the suite's AI mark [Figma qQgKJmYhSgDt0UUZdRoMWW node 276-14068].
+         An exported asset rather than an inline glyph: it is a two-part sparkle with
+         a gradient fill, which `currentColor` cannot express — and it should NOT
+         inherit the icon rail's colour, because it is a brand mark. 20px to match
+         its siblings in the rail; the 32:24 outer-to-leaf ratio is preserved by
+         scaling the whole composed box through its viewBox. -->
+      <img src="../src/assets/img/sds-icon-darwin-ai.svg" width="20" height="20" alt=""></button>
+    <div class="sds-avatar" aria-label="Account menu" role="button" tabindex="0"></div>
+  </div>
+</header>
+<!-- `GLB-15`, builder variant. Same charcoal strip the course builder uses, and
+     for the same reason: opening a record should not look like changing app.
+     Rendered by LMSNav.builder() in learning-object-page.js, not written here. -->
+<nav class="sub-nav sub-nav--builder" id="subNav" aria-label="Learning object"></nav>
+
+<!-- ===========================================================================
+     `TPL-13` · single-card editor page
+     ---------------------------------------------------------------------------
+     A grey field with one white card centred in it, per [Figma
+     qQgKJmYhSgDt0UUZdRoMWW node 280-17259]. It was deliberately NOT the course
+     builder's `.cb2__stage`/`.cb2__card` pair — those were grid children of
+     `CRS-03.V2`'s two-panel shell, positioned by its columns, and this page has
+     no rail, so it is one column and a sibling rather than a copy. That shell was
+     removed on 2026-09-28, which leaves this the only "grey field, white card"
+     template; registered so the next single-surface editor inherits it instead of
+     inventing a second.
+     =========================================================================== -->
+<main class="epg" id="loePage">
+  <div class="epg__card" id="loeCard">
+    <!-- The editor mounts its own pane here — see `LOAuthoringPanel.open({host})`.
+         Nothing is written into this card by the page: the name field, the media
+         stage and the description are the editor's, and the classic builder's
+         pane renders the identical markup from the same function. -->
+  </div>
+</main>
+
+<div class="sds-tip" id="sdsTip" role="tooltip"></div>
+
+<script src="lms-ai-panel.js"></script>
+<script src="_objects.seed.js"></script>
+<!-- DOM-114 · Add to course. A right panel, not a modal: the list can run to
+     every course in the library, and it is a place you browse rather than a
+     question you answer.
+
+     Its footer is asymmetric on purpose — **Create new course** sits on the LEFT,
+     away from Cancel/Add. It is not a third option in the same series: the other
+     two act on a course you picked from the list, and this one leaves for a
+     different surface entirely with the selection in hand. -->
+<!-- `DOM-114`'s panel moved into `GLB-30` (`lms-add-to-course.js`) on
+     2026-09-07. The module builds its own backdrop and panel on first open and
+     appends them to <body>, for the same reason `GLB-29` does: `ASM-01` needs
+     the same panel and these preview pages have no partials, so a second copy of
+     this markup would be the no-fork rule broken in HTML. -->
+
+<script src="_scorm.seed.js"></script>
+<script src="_skills.seed.js"></script>
+<!-- The competency taxonomy, for the Details tab's Competencies field
+     (owner call 2026-09-07). Behaviours, and no free text here either. -->
+<script src="_competencies.seed.js"></script>
+<script src="_media.seed.js"></script>
+<!-- GLB-28 · the SHARED content shelf. Before the per-module folder seeds,
+     which are now aliases of it (owner call 2026-09-04): one tree for objects
+     and assessments, so one folder-access rule covers both. -->
+<script src="_content-folders.seed.js"></script>
+<script src="lms-content-folders.js"></script>
+<script src="_object-folders.seed.js"></script>
+<script src="lms-object-store.js"></script>
+<!-- DOM-115 · version history, shared with CRS-01 and CRS-03. -->
+<script src="_versions.seed.js"></script>
+<script src="lms-version-history.js"></script>
+<!-- `DOM-114` lists real courses and writes real outlines, so it needs the course
+     seed and `GLB-20` — the same pair `CRS-01` reads through. -->
+<script src="_course-folders.seed.js"></script>
+<!-- The full course list `DOM-114` picks from — 23 rows, not just the three with
+     seeded outlines. Must follow the folder seed, which it reads ids from. -->
+<script src="_courses.seed.js"></script>
+<script src="_course-outlines.seed.js"></script>
+<script src="lms-course-store.js"></script>
+<script src="lms-toast.js"></script>
+<script src="lms-folders.js"></script>
+<!-- GLB-29 · move-to dialog. After `lms-folders.js`, whose tree it reads, and
+     before the page script that opens it. -->
+<script src="lms-move-to.js"></script>
+<!-- GLB-30 · add-to-course panel. Before the page script, which registers
+     what "add" writes. -->
+<script src="lms-add-to-course.js"></script>
+<script src="lms-folder-panel.js"></script>
+<script src="lms-doc-viewer.js"></script>
+<script src="lms-lo-preview.js"></script>
+<script src="lms-page-composer.js"></script>
+<!-- Counts for the Content Library tabs: this page renders the other two
+     tabs' badges, so it needs their seeds. Loaded before `lms-nav.js`,
+     which reads them as it renders the row. -->
+<script src="_assessments.seed.js"></script>
+<script src="_questions.seed.js"></script>
+<!-- `DOM-122` restricts a folder to named audiences. -->
+<script src="_segments.seed.js"></script>
+<!-- DOM-99 · the Add menu's one level of submenu. -->
+<script src="lms-menu.js"></script>
+<script src="lms-zip.js"></script>
+<!-- `GLB-32` · spaces. The record's Space field reads and writes through it,
+     and the nav becomes the space breadcrumb when `?space=` is present. -->
+<script src="_spaces.seed.js"></script>
+<script src="lms-space-store.js"></script>
+<script src="lms-nav.js"></script>
+<script src="lms-scorm-player.js"></script>
+<script src="lms-file-read.js"></script>
+<!-- `GLB-37`. The audio bar `DOM-78`'s stage draws; before `DOM-78`, which
+     calls it on mount. -->
+<!-- `GLB-38`. The material list `CRS-03` and `DOM-145` both draw. -->
+<script src="lms-materials.js"></script>
+<!-- `DOM-132`, and `GLB-38` needs it: that module's empty state is an
+     ILLUSTRATION above a dropzone, and it draws only the dropzone when this is
+     absent — `window.LMSEmptyState && o.illus !== false` is the guard. So the
+     Resources panel added here on 2026-09-30 came up as a bare dashed box while
+     the identical panel in `CRS-03` had the picture, and nothing errored: a
+     missing script read as a design difference between two hosts of one
+     component. Loaded before the editor, which is what opens that panel. -->
+<script src="lms-empty-state.js"></script>
+<script src="lms-audio-player.js"></script>
+<script src="lms-rte.js"></script>
+    <script src="_audit.seed.js"></script>
+<script src="lms-audit-log.js"></script>
+<script src="lms-unpublished.js"></script>
+<script src="lo-authoring-panel.js"></script>
+<script src="lms-dropdown.js"></script>
+<script src="lms-context-strip.js"></script>
+<!-- DOM-133 · Upload modal. Clicking Add ▸ Upload opens this rather than the OS
+     file dialog straight away (owner call 2026-09-02): the dialog gave no chance
+     to say what the library accepts, so the formats were only discoverable by
+     being refused. Dropping on the TABLE still bypasses this entirely — that
+     gesture is for someone who already knows. -->
+<div class="cf-blanket" id="upBlanket" hidden></div>
+<div class="cf-modal cf-modal--browse" id="upModal" role="dialog" aria-modal="true" aria-labelledby="up-title" hidden>
+  <header class="cf-modal__header">
+    <h2 class="cf-modal__title" id="up-title">Upload Learning Objects</h2>
+    <button class="cf-modal__close" type="button" id="upClose" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </header>
+  <div class="cf-modal__body">
+    <div class="cb-drop cb-drop--lg" id="upDrop" tabindex="0" role="button" aria-label="Upload learning objects">
+      <span class="cb-drop__icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+      <span class="cb-drop__text">Drag and drop to upload or <span class="cb-drop__link">Browse Files</span></span>
+    </div>
+    <!-- The loader replaces the dropzone while a batch runs: two live targets,
+         one of them mid-upload, is an invitation to start a second batch on top
+         of the first. -->
+    <div class="up-progress" id="upProgress" hidden>
+      <p class="up-progress__label" id="upProgressLabel">Uploading…</p>
+      <div class="up-progress__track"><span class="up-progress__bar" id="upProgressBar"></span></div>
+    </div>
+    <div class="up-formats" id="upFormats"></div>
+  </div>
+  <footer class="cf-modal__footer">
+    <button class="cf-btn cf-btn--secondary" type="button" id="upDone">Close</button>
+  </footer>
+</div>
+
+<!-- `GLB-19`. Archiving confirms, from the row and from the bulk bar. -->
+<script src="lms-confirm.js"></script>
+<!-- `DOM-100`. The Languages field picks an existing object as a language's
+     equivalent; `OBJ-05` below is the other route, for a file on disk. -->
+<script src="lms-pill-filter.js"></script>
+<script src="lms-content-picker.js"></script>
+<script src="lms-bulk-upload.js"></script>
+<script src="lms-views.js"></script>
+<!-- GLB-16 · tooltip portal, before the page script: the initial render marks
+     truncated cells through it. -->
+<script src="lms-tooltip.js"></script>
+<!-- DOM-122 · folder access, shared with CRS-01. -->
+<!-- DOM-129 · used-in list. Needs the course seed: the usage export resolves
+     its course ids by title against it. -->
+<script src="_usage.seed.js"></script>
+<script src="lms-used-in.js"></script>
+<script src="lms-folder-access.js"></script>
+<script src="lms-object-actions.js"></script>
+<script src="lms-lo-preview-panel.js"></script>
+<!-- `GLB-57` maker/checker — which records may only be submitted (2026-11-27). -->
+<script src="_approval.seed.js"></script>
+<script src="lms-approval.js"></script>
+<script src="learning-object-page.js"></script>
+</body>
+</html>

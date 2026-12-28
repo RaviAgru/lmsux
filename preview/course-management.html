@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRS-10 · Course Management — SDS preview</title>
+
+<link rel="stylesheet" href="../src/styles/sds-tokens.css">
+<link rel="stylesheet" href="../src/styles/sds-tokens-supplement.css">
+<link rel="stylesheet" href="lms-preview.css">
+</head>
+<!-- 🚩 `crm-page` NO LONGER PAINTS A BACKGROUND (owner call 2026-11-11) — the
+     page takes `body`'s own `neutralGrey/light2` like every other surface in
+     this build. It was white on the *a record's own workspace is not a card on
+     the library's grey* reading, which held while both built tabs filled the
+     body edge to edge; the Sessions tab is a stack of bordered cards, and a
+     white card on a white page has nothing but its hairline to separate it.
+     The class stays — it still carries the shell's layout rules. -->
+<body class="crm-page">
+
+<!-- [SDS: Global Header — node-id=14919-151837] -->
+<header class="sds-global-header" role="banner">
+  <div class="sds-app-switcher" role="button" tabindex="0" aria-label="App switcher">
+    <img src="../src/assets/img/globalmenu.png" alt="" class="sds-app-switcher-img">
+  </div>
+  <div class="sds-brand"><img src="../src/assets/img/dblogo.png" alt="darwinbox" class="sds-brand-img"></div>
+  <div class="sds-global-search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" placeholder="Search" aria-label="Global search">
+  </div>
+  <div class="sds-header-actions">
+    <button class="sds-icon-btn" aria-label="Recent activity"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+    <button class="sds-icon-btn" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span class="sds-count-badge">3</span></button>
+    <button class="sds-icon-btn" data-ai-toggle type="button" aria-label="Assistant" aria-expanded="false" aria-controls="lmsAiPanel"><!-- Darwin AI, the suite's AI mark [Figma qQgKJmYhSgDt0UUZdRoMWW node 276-14068].
+         An exported asset rather than an inline glyph: it is a two-part sparkle with
+         a gradient fill, which `currentColor` cannot express — and it should NOT
+         inherit the icon rail's colour, because it is a brand mark. 20px to match
+         its siblings in the rail; the 32:24 outer-to-leaf ratio is preserved by
+         scaling the whole composed box through its viewBox. -->
+      <img src="../src/assets/img/sds-icon-darwin-ai.svg" width="20" height="20" alt=""></button>
+    <div class="sds-avatar" aria-label="Account menu" role="button" tabindex="0"></div>
+  </div>
+</header>
+
+<!-- `GLB-15`, builder variant — `Courses / <course name>` on the charcoal strip,
+     `[Figma qQgKJmYhSgDt0UUZdRoMWW 474-35237]`. Rendered by
+     `course-management.js`, not written here. NO ACTIONS on this bar: the design
+     puts *Edit Course* in the white tab row below it, beside the tabs, which is
+     where a page-level action belongs when the page has tabs. -->
+<nav class="sub-nav sub-nav--builder" id="subNav" aria-label="Course"></nav>
+
+<!-- ===========================================================================
+     `CRS-10` · Course management
+     ---------------------------------------------------------------------------
+     What an admin does with a course ONCE IT EXISTS — who is on it, how they are
+     doing — as against `CRS-03`, which is what the course IS. Opening a course
+     from a listing lands here; *Edit Course* is the way on to the builder.
+
+     FIVE TABS, TWO BUILT (owner call 2026-09-30: *"we do not need to build other
+     tabs like insights etc right now, they can just be disabled tabs"*). Course
+     Details renders the learner-side page and is a placeholder for now; User
+     Management is the one this pass is for. Insights, Evaluations and ILT
+     Management are drawn and disabled — the same `is-unavailable` treatment the
+     module strip gives a page that does not exist yet, so the row says what is
+     coming without pretending it is here.
+     ======================================================================== -->
+<section class="crm" id="crmShell">
+  <!-- The white bar under the strip: NOTHING BUT TABS. *Edit Course* was here,
+       where `[474-35237]` draws it, and moved onto the charcoal strip by owner
+       call (2026-09-30) — see `renderNav`. Which means this page no longer has
+       the one thing that made it different from every other tabbed surface in
+       the product: a record's actions are on the dark bar, everywhere. -->
+  <header class="crm__bar">
+    <nav class="sds-tabs" id="crmTabs" role="tablist" aria-label="Course management"></nav>
+  </header>
+
+  <div class="crm__body" id="crmBody"></div>
+</section>
+
+<div class="sds-tip" id="sdsTip" role="tooltip"></div>
+
+<script src="lms-ai-panel.js"></script>
+<!-- The library's other seeds, so the space store can derive counts and the
+     breadcrumb can name a space. Order matters: seeds before the stores that
+     read them, stores before `lms-nav.js`. -->
+<script src="_objects.seed.js"></script>
+<script src="_assessments.seed.js"></script>
+<script src="_ilt.seed.js"></script>
+<script src="_course-folders.seed.js"></script>
+<script src="_courses.seed.js"></script>
+<!-- `GLB-20`, so a course renamed in the builder is named correctly here. -->
+<script src="_course-outlines.seed.js"></script>
+<script src="lms-course-store.js"></script>
+<script src="_segments.seed.js"></script>
+<!-- `ASG-01`'s rules: the roster names the rule behind *Rule based*, and
+     *Assign via rule* opens `ASG-02` (2026-12-07). -->
+<script src="_assignment-rules.seed.js"></script>
+<script src="_spaces.seed.js"></script>
+<script src="lms-space-store.js"></script>
+<!-- `DOM-73` and `DOM-74`, the SAME panels `CRS-01` and `OBJ-01` draw (owner call
+     2026-10-01: *"we already have this pattern in other tables, follow same"*).
+     Markup and classes are theirs verbatim — `.overlay-panel`, `.filter-panel__*`,
+     `.col-settings-panel`, `.csp-*` — so the three tables cannot drift into three
+     filter panels. 🚩 Each listing still carries its own COPY of this markup and
+     its own handlers; that is four copies now and the right fix is a module, the
+     way `GLB-38` and `DOM-146` were extracted. Recorded in §12. -->
+<div class="csp-backdrop" id="crmBackdrop"></div>
+<aside class="overlay-panel" id="crmFilterPanel" aria-label="Filter assigned employees" aria-hidden="true">
+  <div class="filter-panel__head">
+    <div class="filter-panel__title">Filters</div>
+    <button class="course-listing__icon-btn" id="crmFilterClose" aria-label="Close filter" style="border:none;background:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div class="filter-panel__body" id="crmFilterBody"></div>
+  <div class="filter-panel__footer">
+    <button class="btn-clear-filters" type="button" id="crmFilterClear">Clear all</button>
+    <div class="filter-panel__footer-actions">
+      <button class="cf-btn cf-btn--primary" type="button" id="crmFilterApply">Apply filters</button>
+    </div>
+  </div>
+</aside>
+
+<!-- `DOM-152` · TAKE ACTION (owner call 2026-10-02, built rough on purpose: *"build
+     it roughly and we will refine it"*). The scenario it serves: a learner has
+     finished their part — submitted an assessment, or sat in the room — and the
+     enrolment is now waiting on somebody HERE. One panel for both, because from
+     the admin's side it is one job: clear what is outstanding on this person.
+     🚩 It is the same `.overlay-panel` shell as the filter beside it; the body is
+     a list of this learner's outstanding CHECKS, each with the one action its
+     kind allows. Nothing is wired to a real grader or register yet. -->
+<aside class="overlay-panel crm-act-panel" id="crmActPanel" aria-label="Take action" aria-hidden="true">
+  <!-- THE HEAD CARRIES THE CONTEXT (owner call 2026-10-02: *"this and assessment
+       name should be in the header with user name in secondary text with a back
+       icon to go back to the list"*). The back LINK was inside the scrolling body
+       — so it scrolled away from the thing it goes back from — and the title said
+       *Take action — Siti Rahayu* while the screen below it was about one
+       assessment. In the head: back · what you are looking at · who it belongs
+       to. `CRS-11`'s import panel is the same three-part head, which is where
+       this shape comes from. -->
+  <div class="filter-panel__head crm-act__head-bar">
+    <button class="course-listing__icon-btn crm-act__backbtn" id="crmActBack" aria-label="Back to all outstanding"
+            data-tooltip="All outstanding" hidden style="border:none;background:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <span class="crm-act__who">
+      <span class="filter-panel__title" id="crmActTitle">Take action</span>
+      <span class="crm-act__sub" id="crmActSub"></span>
+    </span>
+    <button class="course-listing__icon-btn" id="crmActClose" aria-label="Close" style="border:none;background:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div class="filter-panel__body" id="crmActBody"></div>
+  <!-- THE FOOTER HOLDS THE CTA AND NOTHING ELSE (owner call 2026-10-02: *"move the
+       button to the bottom of the panel"*). 🚩 It held a running COUNT earlier the
+       same day and that is what was removed — *2 outstanding on this course* over
+       a list of two was a number restating the length of the list beneath it. The
+       button is a different thing: pinned to the bottom it is where a panel's
+       primary action always is, and it stays reachable without scrolling past a
+       learner's answers to find it. Empty in the list view, where there is no
+       single check to mark; `:empty` hides the bar so the list has no stray rule
+       across its foot. -->
+  <div class="filter-panel__footer crm-act__foot" id="crmActDo"></div>
+</aside>
+
+<!-- `DOM-153` · ENROLMENT REQUEST (owner call 2026-10-02). A learner asked to be
+     let onto this course and wrote a reason; the admin answers yes or no. Its own
+     panel rather than a third view inside `DOM-152`: that one is about work a
+     learner has DONE and this is about whether they start at all, and the two
+     share no content. 🚩 Approve is the primary on the right, Reject beside it —
+     and Reject opens `GLB-19` with a message box, because a refusal somebody has
+     to act on is useless without a reason. -->
+<aside class="overlay-panel crm-req-panel" id="crmReqPanel" aria-label="Enrolment request" aria-hidden="true">
+  <div class="filter-panel__head crm-act__head-bar">
+    <span class="crm-act__who">
+      <span class="filter-panel__title" id="crmReqTitle">Enrolment request</span>
+    </span>
+    <button class="course-listing__icon-btn" id="crmReqClose" aria-label="Close" style="border:none;background:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div class="filter-panel__body" id="crmReqBody"></div>
+  <div class="filter-panel__footer crm-act__foot">
+    <!-- 🚩 A SECONDARY BUTTON, not a quiet link (owner call 2026-10-03: *"make
+         reject a secondary sds button"*). Rejecting an enrolment request is a
+         DECISION — it refuses somebody who asked, and it opens a dialog that
+         makes the admin write them a reason. A link-styled control reads as the
+         way out of the panel rather than one of its two answers, which put the
+         two halves of one question at two different weights.
+         `cf-btn--secondary`, which is `GLB-19`'s own pairing with the
+         `cf-btn--primary` beside it — NOT `.cf-btn--inverse-secondary`, which is the
+         ON-DARK variant (transparent fill, white border) built for the charcoal
+         record strip and invisible on this panel's white footer. -->
+    <button class="cf-btn cf-btn--secondary" type="button" id="crmReqReject">Decline</button>
+    <button class="cf-btn cf-btn--primary" type="button" id="crmReqApprove">Approve</button>
+  </div>
+</aside>
+
+<!-- `DOM-159` (manage registrations) and `DOM-160` (mark attendance) USED TO BE
+     TWO `<aside>` BLOCKS HERE. They moved into `lms-ilt-roster.js` on
+     2026-11-11, with their markup, when `ILT-03` became the second host — a
+     panel whose shell lives in one page's HTML cannot be reused by another
+     without copying it, which is the fork one file further out. The module
+     appends both to `<body>` on `init()` and adopts `#crmBackdrop` below rather
+     than painting a second scrim over this page's four other panels. -->
+
+<aside class="col-settings-panel" id="crmCspPanel" aria-label="Table settings" aria-hidden="true">
+  <div class="csp-header">
+    <span class="csp-title">Settings</span>
+    <button class="course-listing__icon-btn" id="crmCspClose" aria-label="Close" style="border:none;background:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="csp-body">
+    <div class="csp-accordion">
+      <button class="csp-accordion-trigger" data-crm-acc>Display Density
+        <svg class="csp-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="csp-accordion-body"><div class="csp-radio-group" id="crmCspDensity"></div></div>
+    </div>
+    <div class="csp-accordion">
+      <button class="csp-accordion-trigger" data-crm-acc>Column Settings
+        <svg class="csp-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="csp-accordion-body">
+        <div id="crmCspCols"></div>
+        <div class="csp-reset"><button class="cf-btn cf-btn--secondary" id="crmCspResetCols" style="height:28px;padding:0 12px;font-size:12px">Reset to Default</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="csp-footer">
+    <button class="cf-btn cf-btn--secondary" id="crmCspReset">Reset</button>
+    <button class="cf-btn cf-btn--primary" id="crmCspDone">Done</button>
+  </div>
+</aside>
+
+<!-- `CRS-10`'s roster. Fifty-one real `enrollment` rows from `lms.db`, grouped by
+     course — see the file's header. It had NO consumer between `CRS-03.8`'s
+     removal on 2026-09-28 and this page. -->
+<!-- `CRS-10`'s version column needs the course's CURRENT version to mark the
+     rows that are behind it. Without this the page read every enrolment as
+     current and the column said nothing. -->
+<!-- `GLB-?`'s version history, opened from the record kebab (owner call
+     2026-10-01). The PANEL, not a copy of it — `CRS-01`'s row menu and `CRS-03`'s
+     strip open this same module, so the restore rule cannot become three rules. -->
+<script src="lms-version-history.js"></script>
+<script src="_versions.seed.js"></script>
+<!-- `DOM-128`, the panel the record kebab's Audit log opens. `_audit.seed.js`
+     derives from BOTH the version seed above and the roster below it, and builds
+     on first read rather than on load so the order of these three lines cannot
+     quietly empty the log. -->
+<!-- `GLB-29`, the one move-to-space dialog (owner call 2026-10-03). -->
+<script src="lms-move-to.js"></script>
+<!-- `DOM-154`, the duplicate dialog — the same one `CRS-01`'s row kebab opens. -->
+<script src="lms-duplicate-course.js"></script>
+<script src="lms-audit-log.js"></script>
+<script src="_audit.seed.js"></script>
+<script src="_roster.seed.js"></script>
+<!-- `CRS-12`: earlier cycles' archived enrolments, kept out of the roster. -->
+<script src="_archived-enrolments.seed.js"></script>
+<!-- The course→assessment/ILT join, which `lms.db` does not have, plus the
+     per-learner status it derives. AFTER the roster: it stamps onto those rows.
+     `_assessments.seed.js` and `_ilt.seed.js` are already loaded above — the
+     titles come from them. -->
+<!-- `GLB-?`'s per-type icon set. `DOM-152` draws its assessment and ILT marks
+     through `LMSLoPreview.typeMark`, the same source `CRS-03`'s outline uses, so
+     a change to either icon reaches both. -->
+<script src="lms-lo-preview.js"></script>
+<!-- `GLB-?`'s question-type vocabulary. `DOM-152` labels each manually-graded
+     answer through `LMSAssessmentStore.typeLabel`, the same map `QBK-01` and the
+     content picker use, so *Short answer* is one string in one place. -->
+<script src="lms-assessment-store.js"></script>
+<script src="_course-checks.seed.js"></script>
+<script src="lms-nav.js"></script>
+<script src="lms-toast.js"></script>
+<script src="lms-menu.js"></script>
+<script src="lms-confirm.js"></script>
+<!-- `DOM-132`, for the roster's empty state — and required, not optional: see the
+     README on what `file://` does to a missing one. -->
+<script src="lms-empty-state.js"></script>
+<script src="lms-people.js"></script>
+<!-- 🚩 `GLB-33`, AND IT WAS MISSING (2026-11-12). `LMSPeople.cell` renders the
+     hover list with `data-hover-card` and leaves the PLACEMENT to the host —
+     this page loaded neither the module nor a private `placeSideCard`, so every
+     instructor pile fell back to the CSS default (`top: 100% + 14px; left: 0`)
+     with a caret still drawn for SIDE placement: a card below the trigger with
+     an arrow pointing out of its left edge at nothing. The module is
+     self-installing and this page has no private copy, so there is nothing to
+     double-place. -->
+<script src="lms-hover-card.js"></script>
+<script src="lms-tooltip.js"></script>
+<!-- `GLB-23`, for `CRS-11`'s Priority field. The panel is a component and this
+     page is now one of its hosts, so the host has to carry what it draws with —
+     the same contract `DOM-147` has with `GLB-38`. -->
+<script src="lms-dropdown.js"></script>
+<!-- `CRS-10.S` · the Sessions tab (2026-11-11). `GLB-36` resolves an outline's
+     ILT node to the event it names, and `DOM-145` supplies BOTH the B6 record
+     (`fromSeed`) and the session card the tab draws (`sessionCardHtml`, in its
+     `admin` mode). The builder is loaded for its renderer, not to mount one —
+     this page edits no event. `_ilt-defaults.seed.js` comes with it because
+     `fromSeed` copies the tier's five session globals (§12.229). -->
+<script src="_ilt-defaults.seed.js"></script>
+<script src="lms-course-outline.js"></script>
+<!-- `GLB-55` beside session names in the session table (2026-12-02). -->
+<script src="lms-change-mark.js"></script>
+<script src="_approval.seed.js"></script>
+<script src="lms-approval.js"></script>
+<script src="lms-ilt-builder.js"></script>
+<script src="lms-rte.js"></script>
+<script src="lms-nudge.js"></script>
+<!-- `CRS-11` · the assign-users panel. A component, because `CRS-01`'s bulk strip
+     opens the same one with many courses (owner call 2026-10-01). Before the page
+     that opens it. -->
+<!-- `DOM-159` + `DOM-160`, the Sessions tab's two panels. A MODULE since
+     2026-11-11, shared with `ILT-03` — after `lms-ilt-builder.js`, whose record
+     shape it is handed, and before the page that initialises it. -->
+<!-- `DOM-158`, the pill quick-filter. `lms-ilt-roster.js` draws a COURSE pill
+     when its host passes a `scope` — `ILT-03` does, `CRS-10` deliberately does
+     not (owner call 2026-11-11). Loaded on both because the module feature-tests
+     for it, and a host that silently dropped the filter would be a page-level
+     answer to a component-level question. -->
+<script src="lms-pill-filter.js"></script>
+<!-- `DOM-71` (2026-11-26): the registrations and attendance tables page. -->
+<script src="lms-pager.js"></script>
+<script src="lms-ilt-roster.js"></script>
+<script src="_employees.seed.js"></script>
+<script src="lms-settings-fields.js"></script>
+<script src="assignment-rule.js"></script>
+<script src="lms-assign-users.js"></script>
+<script src="lms-assign-session.js"></script>
+<script src="lms-assignments-panel.js"></script>
+<script src="course-management.js"></script>
+</body>
+</html>

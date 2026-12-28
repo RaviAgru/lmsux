@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAT-01 · Catalog — SDS preview</title>
+
+<link rel="stylesheet" href="../src/styles/sds-tokens.css">
+<link rel="stylesheet" href="../src/styles/sds-tokens-supplement.css">
+<link rel="stylesheet" href="lms-preview.css">
+</head>
+<body class="cat-page">
+
+<!-- [SDS: Global Header — node-id=14919-151837] -->
+<header class="sds-global-header" role="banner">
+  <div class="sds-app-switcher" role="button" tabindex="0" aria-label="App switcher">
+    <img src="../src/assets/img/globalmenu.png" alt="" class="sds-app-switcher-img">
+  </div>
+  <div class="sds-brand"><img src="../src/assets/img/dblogo.png" alt="darwinbox" class="sds-brand-img"></div>
+  <div class="sds-global-search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" placeholder="Search" aria-label="Global search">
+  </div>
+  <div class="sds-header-actions">
+    <button class="sds-icon-btn" aria-label="Recent activity"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+    <button class="sds-icon-btn" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span class="sds-count-badge">3</span></button>
+    <button class="sds-icon-btn" data-ai-toggle type="button" aria-label="Assistant" aria-expanded="false" aria-controls="lmsAiPanel"><!-- Darwin AI, the suite's AI mark [Figma qQgKJmYhSgDt0UUZdRoMWW node 276-14068].
+         An exported asset rather than an inline glyph: it is a two-part sparkle with
+         a gradient fill, which `currentColor` cannot express — and it should NOT
+         inherit the icon rail's colour, because it is a brand mark. 20px to match
+         its siblings in the rail; the 32:24 outer-to-leaf ratio is preserved by
+         scaling the whole composed box through its viewBox. -->
+      <img src="../src/assets/img/sds-icon-darwin-ai.svg" width="20" height="20" alt=""></button>
+    <div class="sds-avatar" aria-label="Account menu" role="button" tabindex="0"></div>
+  </div>
+</header>
+
+<nav class="sub-nav" id="subNav" data-active="catalogue" aria-label="Learning module"></nav>
+
+
+<!-- =============================================================================
+     CAT-01 · Catalog — the list of catalogs
+     -----------------------------------------------------------------------------
+     REBUILT 2026-12-08 to `[CAT-PRD]` (master reference §7.8, §12.305): a TABLE
+     only. The card view, the stack drawing and the per-catalog colour are gone
+     with it. `ASG-01`'s page frame and furniture — search left; Create, Filter
+     and Column settings right; the table in its bordered shell with `DOM-71`'s
+     pager; `DOM-75` filters and `DOM-74` column settings as right panels.
+
+     Columns (D-18): Catalog ID · Catalog (name + one-line description) ·
+     Audience · Courses · ⋮, with Created by · Created on · Last modified as
+     optional columns, all off by default. Sorted by name.
+     ============================================================================= -->
+<section class="course-listing" id="catShell">
+  <h1 class="course-listing__title sds-sr-only" id="totalLabel">Catalogs</h1>
+
+  <div class="lc-full">
+    <div class="lc-with-panel__main spc-main--plain asg-main" id="catMain">
+      <div class="course-listing__toolbar">
+        <div class="course-listing__filters">
+          <div class="search-wrap search-wrap--always">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14" stroke-linecap="round"/></svg>
+            <input class="sds-input" id="searchInput" type="search" placeholder="Search by name or catalog ID"
+                   aria-label="Search catalogs" autocomplete="off">
+            <button class="search-clear" id="searchClear" aria-label="Clear search" hidden>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="course-listing__tools">
+          <button class="cf-btn cf-btn--primary course-listing__create" type="button" data-cat-act="create">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3.5v9M3.5 8h9" stroke-linecap="round"/></svg>
+            Create catalog</button>
+          <div class="tb-seg">
+            <button class="course-listing__icon-btn" id="catFilterBtn" type="button" aria-label="Filter catalogs" data-tooltip="Filter">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            </button>
+            <button class="course-listing__icon-btn" id="catSettingsBtn" type="button" aria-label="Table settings" data-tooltip="Column settings">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- `DOM-75` applied filters — the chips row (`[CAT-PRD]` CFG-13). -->
+      <div class="flt-applied" id="catApplied" hidden></div>
+
+      <div class="course-listing__shell" id="catBody"></div>
+    </div>
+  </div>
+</section>
+
+<div class="csp-backdrop" id="catBackdrop"></div>
+
+<!-- `DOM-75` · filters. Two facets as searchable multi-select dropdowns
+     (`kind: 'dropdown'`), not checkbox lists — `[CAT-PRD]` CFG-13. -->
+<aside class="overlay-panel" id="catFilterPanel" aria-label="Filter catalogs" aria-hidden="true">
+  <div class="filter-panel__head">
+    <div class="filter-panel__title">Filters</div>
+    <button class="course-listing__icon-btn" id="catFilterClose" aria-label="Close filter" style="border:none;background:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div class="filter-panel__body" id="catFilterBody"></div>
+  <div class="filter-panel__footer">
+    <button class="btn-clear-filters" type="button" id="catFilterClear">Clear all</button>
+    <div class="filter-panel__footer-actions">
+      <button class="cf-btn cf-btn--primary" type="button" id="catFilterApply">Apply filters</button>
+    </div>
+  </div>
+</aside>
+
+<!-- `DOM-74` · table settings. -->
+<aside class="col-settings-panel" id="catCspPanel" aria-label="Table settings" aria-hidden="true">
+  <div class="csp-header">
+    <span class="csp-title">Settings</span>
+    <button class="course-listing__icon-btn" id="catCspClose" aria-label="Close" style="border:none;background:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="csp-body">
+    <div class="csp-accordion">
+      <button class="csp-accordion-trigger" data-cat-acc>Display Density
+        <svg class="csp-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="csp-accordion-body"><div class="csp-radio-group" id="catCspDensity"></div></div>
+    </div>
+    <div class="csp-accordion">
+      <button class="csp-accordion-trigger" data-cat-acc>Column Settings
+        <svg class="csp-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="csp-accordion-body">
+        <div id="catCspCols"></div>
+        <div class="csp-reset"><button class="cf-btn cf-btn--secondary" id="catCspResetCols" style="height:28px;padding:0 12px;font-size:12px">Reset to Default</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="csp-footer">
+    <button class="cf-btn cf-btn--secondary" id="catCspReset">Reset</button>
+    <button class="cf-btn cf-btn--primary" id="catCspDone">Done</button>
+  </div>
+</aside>
+
+<div class="sds-tip" id="sdsTip" role="tooltip"></div>
+
+<script src="lms-ai-panel.js"></script>
+<script src="_course-folders.seed.js"></script>
+<script src="_courses.seed.js"></script>
+<script src="_course-outlines.seed.js"></script>
+<script src="lms-course-store.js"></script>
+<script src="_segments.seed.js"></script>
+<script src="_roster.seed.js"></script>
+<!-- `DOM-155`'s *Admins with access* searches these two. -->
+<script src="_employees.seed.js"></script>
+<script src="_catalogues.seed.js"></script>
+<script src="lms-catalogue-store.js"></script>
+<!-- Counts for `GLB-15.1`'s module strip. -->
+<script src="_objects.seed.js"></script>
+<script src="_assessments.seed.js"></script>
+<script src="_ilt.seed.js"></script>
+<script src="_spaces.seed.js"></script>
+<script src="lms-space-store.js"></script>
+<script src="lms-nav.js"></script>
+<script src="lms-toast.js"></script>
+<script src="lms-menu.js"></script>
+<script src="lms-confirm.js"></script>
+<script src="lms-dropdown.js"></script>
+<script src="lms-empty-state.js"></script>
+<script src="lms-tooltip.js"></script>
+<!-- `GLB-34` draws Created by and the Admins with access pile; `GLB-33`
+     places that pile's hover card inside the table's scroller. -->
+<script src="lms-hover-card.js"></script>
+<script src="lms-people.js"></script>
+<script src="lms-pager.js"></script>
+<!-- `DOM-155` · the create-and-settings panel, shared with `CAT-02`. -->
+<script src="lms-catalogue-panel.js"></script>
+<script src="catalogue.js"></script>
+</body>
+</html>

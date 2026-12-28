@@ -1,0 +1,59 @@
+// =============================================================================
+// [SDS: Badge — node-id=6673-55779]
+// Ported from calibration-sds. Pill badge with tone variants.
+// =============================================================================
+
+@mixin sds-badge-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--sds-size-24);
+  padding: 0 var(--sds-padding-8);
+  border-radius: var(--sds-border-radius-24);
+  border: var(--sds-border-weight-small) solid transparent;
+  font-size: var(--sds-body-s-book-font-size);
+  font-weight: var(--sds-body-s-book-font-weight);
+  line-height: var(--sds-body-s-book-line-height);
+}
+
+.sds-badge { @include sds-badge-base; }
+
+.sds-badge--neutral {
+  background: var(--sds-bg-neutralGrey-light3);
+  color: var(--sds-text-neutral-label);
+  border-color: var(--sds-border-neutralGrey-light3);
+}
+.sds-badge--success {
+  background: var(--sds-bg-feedback-successLow);
+  color: var(--sds-text-feedback-success);
+  border-color: var(--sds-border-feedback-successMid);
+}
+.sds-badge--warning {
+  background: var(--sds-bg-feedback-warningLow);
+  color: var(--sds-text-feedback-warning);
+  border-color: var(--sds-border-feedback-warningMid);
+}
+.sds-badge--error {
+  background: var(--sds-bg-feedback-errorLow);
+  color: var(--sds-text-feedback-error);
+  border-color: var(--sds-border-feedback-errorMid);
+}
+.sds-badge--info {
+  background: var(--sds-bg-feedback-infoLow);
+  color: var(--sds-text-neutralBlue-active);
+  border-color: var(--sds-border-feedback-infoMid);
+}
+
+// Compact variant for in-cell overflow counters ("+2", "+1").
+.sds-badge--compact {
+  min-height: var(--sds-size-20);
+  padding: 0 var(--sds-padding-6);
+}
+
+// Fill only, no hairline. Every tone above draws a 1px stroke; neutral's is
+// #d2d2d2 against an #f2f2f2 fill, a visible ring. The version badge
+// [Figma qQgKJmYhSgDt0UUZdRoMWW 696-29134] has none — sampled edge to edge it
+// is flat #f2f2f2 — so a quiet in-line mark takes the stroke off while every
+// status pill keeps it. Geometry is unchanged: the base border is already
+// transparent and only tinted per tone.
+.sds-badge--plain { border-color: transparent; }

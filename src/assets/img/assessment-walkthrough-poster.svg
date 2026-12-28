@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="Build an assessment in 2 minutes">
+  <!--
+    GLB-40 · the walkthrough thumbnail on ASM-01's first-run screen.
+    Same frame as course-walkthrough-poster.svg, which is the point: three
+    walkthroughs that look like three different products would be worse than
+    none. 
+
+    THE HEX IS UNAVOIDABLE AND IS COPIED, NOT CHOSEN. An SVG loaded through an
+    img element is an isolated document: it cannot see the page's custom
+    properties and Chrome will not let it fetch anything external. So the two
+    values here are transcriptions of tokens, named so they can be re-synced by
+    hand — sds-bg-neutralBlue-active is #0183ff (the SDS blue) and
+    sds-bg-neutralWhite-default is #ffffff.
+    (Token names are written without their leading dashes on purpose: a double
+    hyphen is not legal inside an XML comment and silently breaks the file.)
+
+    The FONT is the same problem with no workaround. DarwinSans is loaded by the
+    page through @font-face, and an img-SVG cannot load it. The stack below is
+    the product's own fallback chain, so this card renders in the face the UI
+    would itself fall back to, not a third unrelated one.
+
+    Text sits bottom-left rather than centred because the DOM draws a play mark
+    over the middle of this frame; centred words would sit under it.
+  -->
+  <rect width="1280" height="720" fill="#0183ff"/>
+  <text x="72" y="592"
+        font-family="'DarwinSans','Segoe UI',system-ui,-apple-system,sans-serif"
+        font-size="64" font-weight="500" fill="#ffffff">Build an assessment</text>
+  <text x="72" y="664"
+        font-family="'DarwinSans','Segoe UI',system-ui,-apple-system,sans-serif"
+        font-size="64" font-weight="500" fill="#ffffff">in 2 minutes</text>
+</svg>

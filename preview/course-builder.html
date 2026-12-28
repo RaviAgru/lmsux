@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRS-03 · Course Builder — SDS preview</title>
+
+<link rel="stylesheet" href="../src/styles/sds-tokens.css">
+<link rel="stylesheet" href="../src/styles/sds-tokens-supplement.css">
+<!-- Shared with every other preview page. `CRS-03` adds no page-local CSS: the
+     builder's own rules live in lms-preview.css beside the components they style,
+     because a second module will consume this shell. -->
+<link rel="stylesheet" href="lms-preview.css">
+</head>
+<body>
+
+<!-- [SDS: Global Header — node-id=14919-151837] ported from calibration-sds -->
+<header class="sds-global-header" role="banner">
+  <div class="sds-app-switcher" role="button" tabindex="0" aria-label="App switcher">
+    <img src="../src/assets/img/globalmenu.png" alt="" class="sds-app-switcher-img">
+  </div>
+  <div class="sds-brand">
+    <img src="../src/assets/img/dblogo.png" alt="darwinbox" class="sds-brand-img">
+  </div>
+  <div class="sds-global-search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" placeholder="Search" aria-label="Global search">
+  </div>
+  <div class="sds-header-actions">
+    <button class="sds-icon-btn" aria-label="Recent activity">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    </button>
+    <button class="sds-icon-btn" aria-label="Notifications">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+      <span class="sds-count-badge">3</span>
+    </button>
+    <button class="sds-icon-btn" data-ai-toggle type="button" aria-label="Assistant" aria-expanded="false" aria-controls="lmsAiPanel">
+      <!-- Darwin AI, the suite's AI mark [Figma qQgKJmYhSgDt0UUZdRoMWW node 276-14068].
+         An exported asset rather than an inline glyph: it is a two-part sparkle with
+         a gradient fill, which `currentColor` cannot express — and it should NOT
+         inherit the icon rail's colour, because it is a brand mark. 20px to match
+         its siblings in the rail; the 32:24 outer-to-leaf ratio is preserved by
+         scaling the whole composed box through its viewBox. -->
+      <img src="../src/assets/img/sds-icon-darwin-ai.svg" width="20" height="20" alt="">
+    </button>
+    <div class="sds-avatar" aria-label="Account menu" role="button" tabindex="0"></div>
+  </div>
+</header>
+
+<!-- `GLB-15`, builder variant: the module links give way to this record's
+     breadcrumb and actions. Same charcoal strip, same height — rendered by
+     LMSNav.builder() in course-builder.js, not written here. -->
+<nav class="sub-nav sub-nav--builder" id="subNav" aria-label="Course"></nav>
+
+<section class="course-builder cb-shell" id="cbShell">
+
+  <!-- `GLB-45` · the RECORD's banner, above both panels (owner call 2026-10-27).
+       Empty until something differs from the published course; `.cb-unpub-all`
+       is `display: none` while empty, so the shell keeps its own top spacing.
+       Filled by `syncShellBanner()` in course-builder.js. -->
+  <div class="cb-unpub-all" id="cbUnpubAll"></div>
+
+  <!-- Content tab: the 3-9 split, on the same `.lc-with-panel` grid CRS-01,
+       OBJ-01 and ASM-01 stand on — collapse rule included. -->
+  <div class="lc-with-panel cb-grid" id="cbContent">
+    <!-- DOM-97 · course outline. Rendered by lms-structure-panel.js. -->
+    <aside class="fpanel spanel" id="structurePanel" aria-label="Course outline"></aside>
+
+    <div class="lc-with-panel__main cb-main">
+      <div class="cb-pane" id="cbPane">
+        <div class="cb-pane__body sds-scroll" id="cbPaneBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- No full-width tab surface here any more. Settings and Assignments were
+       `#cbFull`, reached from the nav strip; they are `SIDE_PANELS` now, opened
+       from the outline's own icon tiles. -->
+  <!-- ===================================================================
+       The outline tiles' panel — Course material · Publish settings ·
+       User assignments, one shell for all three (`SIDE_PANELS`).
+       -------------------------------------------------------------------
+       INSIDE `#cbShell`, unlike every other overlay panel on this page, and
+       that is the whole reason it works. Eleven delegated listeners are bound
+       to the shell — click, input, change, three keydowns, dragover/drop — and
+       the surfaces in here are FORMS: Publish settings alone is seven sections
+       of toggles, selects and fields, and Course material has the dropzone the
+       drag handlers serve. As a sibling of the shell (which is where it was
+       first built) not one of those events reached it, so the panel rendered
+       correctly and did nothing at all. `.overlay-panel` is `position: fixed`
+       and `.course-builder` makes no stacking context, so the nesting costs it
+       no positioning. -->
+<div class="csp-backdrop" id="cbSideBackdrop"></div>
+<aside class="overlay-panel lo-panel" id="cbSidePanel"
+       aria-label="Course settings" aria-hidden="true">
+  <div class="lo-panel__head">
+    <span class="cb-mat__id">
+      <h2 class="lo-panel__title" id="cbSideTitle">Course material</h2>
+      <span class="cb-mat__meta" id="cbSideMeta"></span>
+    </span>
+    <button class="cb-icon-btn" type="button" id="cbSideClose" aria-label="Close"
+            style="border:none;background:none;flex:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <!-- `--flat`: each of the three surfaces inside brings its own padding, and
+       two of them need to reach the panel's edges — Publish settings' pill bar
+       has a full-width rule under it, and Course material's dropzone spans the
+       body. A 20px inset here charged the same gutter twice. -->
+  <div class="lo-panel__body lo-panel__body--flat sds-scroll" id="cbSideBody"></div>
+</aside>
+
+  <!-- `CRS-03.V2`'s two-panel shell stood here — a left rail of destinations and
+       one stage — selected by `?ui=v2`. Removed 2026-09-28 (owner call): one
+       shell now, the outline panel and its pane. -->
+
+  <!-- No footer bar: Save and Publish live in the nav, and a second pair of the
+       same actions at the bottom is two places to look for one decision. The
+       record's status and the publish-blocked reason moved up there too. -->
+</section>
+
+<div class="sds-tip" id="sdsTip" role="tooltip"></div>
+<!-- Kept out of the render so a re-render never drops a picked file. -->
+<!-- Image or video: the hero slot takes a thumbnail or a short course preview.
+     `application/pdf` was in this list and never made sense — a PDF cannot be a
+     thumbnail, and the change handler would have made a blob URL of it. -->
+<input type="file" id="cbThumbFile"
+       accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm" hidden>
+<input type="file" id="cbMaterialFile" accept="image/jpeg,image/png,image/gif,application/pdf" multiple hidden>
+<!-- The Add menu's `Upload`. A separate input from the material one above: that
+     takes images and PDFs to attach, this takes the file types that BECOME a
+     learning object, and one input with both accept lists would offer a JPEG as
+     a course item. Its `accept` is derived from `GLB-22` in course-builder.js. -->
+<input type="file" id="cbObjectFile" multiple hidden>
+
+<!-- Course material preview · [SDS: Panel-Right — Large], the same shell OBJ-06
+     uses. No footer: a material has nothing to edit, publish or configure, so the
+     viewer runs to the bottom edge. -->
+<!-- The material preview panel moved into `GLB-38` (`lms-materials.js`) on
+     2026-09-23, when `DOM-145` needed the same preview for an event's Resources
+     and, being a mountable component, had no page to put markup in. The module
+     builds it on first open and appends it to the body. -->
+
+<!-- DOM-112 · object attachments. Same `[SDS: Panel-Right — Large]` shell as the
+     training-material preview beside it, but an EDITOR rather than a viewer, so it
+     has two body states — the list, and one file being looked at — and a Back
+     button between them instead of a second stacked panel.
+
+     Writes through `GLB-17`, not into the course: an object's attachments belong
+     to the OBJECT and follow it into every course that uses it. -->
+<!-- `CRS-03.V2`'s object-preview overlay (`#cbLoBackdrop` + `#cbLoPanel`) stood
+     here. It existed because V2's structure view was the whole stage and had no
+     pane to preview INTO; this shell previews in the pane, so the overlay lost
+     its only route when the shell went (2026-09-28). -->
+
+<!-- The three icon tiles' panel (owner call 2026-09-08). ONE shell for Course
+     material, Publish settings and User assignments: they are the same kind of
+     surface — a course-level configuration opened over the outline — and three
+     asides would be three copies of this markup kept in step by hand. What
+     differs per tile is the title and the body, both written by
+     `openSidePanel`. -->
+
+<div class="csp-backdrop" id="cbAttachBackdrop"></div>
+<aside class="overlay-panel lo-panel lo-panel--authoring" id="cbAttachPanel" aria-label="Object resources" aria-hidden="true">
+  <div class="lo-panel__head">
+    <button class="cb-icon-btn cb-attach__back" type="button" id="cbAttachBack"
+            aria-label="Back to resources" data-tooltip="Back" hidden
+            style="border:none;background:none;flex:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <span class="cb-mat__id">
+      <h2 class="lo-panel__title" id="cbAttachTitle">Resources</h2>
+      <span class="cb-mat__meta" id="cbAttachMeta"></span>
+    </span>
+    <button class="cb-icon-btn" type="button" id="cbAttachClose" aria-label="Close resources"
+            style="border:none;background:none;flex:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div class="lo-panel__body cb-attach__body" id="cbAttachBody"></div>
+</aside>
+
+<!-- GLB-27, before the page scripts: pages REGISTER capabilities on it
+     (`LMSAiPanel.register`), so it has to exist when they run. Loading it
+     last silently cost `ASM-02.B` its provider and the canned demo answer
+     came back instead. It self-mounts on first open, so early is free. -->
+<script src="lms-ai-panel.js"></script>
+<script src="_objects.seed.js"></script>
+<!-- GLB-28 · the SHARED content shelf. Before the per-module folder seeds,
+     which are now aliases of it (owner call 2026-09-04): one tree for objects
+     and assessments, so one folder-access rule covers both. -->
+<script src="_content-folders.seed.js"></script>
+<script src="lms-content-folders.js"></script>
+<script src="_object-folders.seed.js"></script>
+<script src="_assessments.seed.js"></script>
+<script src="_assessment-folders.seed.js"></script>
+<script src="_course-outlines.seed.js"></script>
+<!-- DOM-115 · version history. L13 makes every save a version, so this is a log of
+     saves — see the header of the seed for why Restore adds rather than rolls back. -->
+<script src="_versions.seed.js"></script>
+<script src="lms-object-store.js"></script>
+<!-- GLB-20 · course store. Save has to leave the page for CRS-04 to preview it. -->
+<script src="lms-course-store.js"></script>
+<!-- GLB-11 · confirm dialog, built on demand rather than a fourth copy of the shell. -->
+<script src="lms-confirm.js"></script>
+<script src="lms-choice-dialog.js"></script>
+<!-- DOM-115 · version history panel, shared with CRS-01. -->
+<script src="lms-version-history.js"></script>
+<!-- DOM-128 · audit log, shared with CRS-01. -->
+<script src="_audit.seed.js"></script>
+
+<script src="lms-audit-log.js"></script>
+<!-- `GLB-29` and `DOM-154`, the move-to-space dialog and the duplicate dialog —
+     the same two `CRS-01` and `CRS-10` open (2026-10-03). The record kebab here
+     had been toasting both. -->
+<script src="lms-move-to.js"></script>
+<script src="lms-duplicate-course.js"></script>
+<script src="_skills.seed.js"></script>
+<!-- Competency framework · PREVIEW DATA, see the file header and §12.50. -->
+<script src="_competencies.seed.js"></script>
+<!-- DOM-127 · the proficiency card both taxonomies render as. -->
+<script src="lms-proficiency-card.js"></script>
+<!-- TPL-10 · the course-detail layout, shared with `CRS-04`. Loads after the
+     proficiency card, whose scale the skill cards read their level off. -->
+<script src="lms-course-detail.js"></script>
+<script src="_course-folders.seed.js"></script>
+<!-- `CRS-01`'s course list. Loads after the folder seed because
+     `_courses.seed.js` reads folder ids at definition time. `GLB-39`'s space
+     store and `GLB-15`'s nav count both read it.
+     🚩 `_roster.seed.js` came off this page on 2026-09-28: it fed `CRS-03.8`
+     Learners, which was a V2 rail destination and went with the shell. The file
+     is still in the repo and NO page loads it now — kept as the `enrollment`
+     export for whoever needs those rows next. -->
+<script src="_courses.seed.js"></script>
+<script src="_segments.seed.js"></script>
+<script src="_scorm.seed.js"></script>
+<script src="lms-toast.js"></script>
+<script src="lms-folders.js"></script>
+<script src="lms-menu.js"></script>
+<!-- `GLB-30` · the course picker, in PICK mode (2026-09-29). This page did not
+     need it until Publish settings gained Prerequisite courses: the owner asked
+     for "the courses panel that opens in LO table when you click on add to
+     course", and that is this module. It reads `_courses.seed.js` and
+     `lms-course-store.js`, both already above. -->
+<script src="lms-add-to-course.js"></script>
+<script src="lms-pill-filter.js"></script>
+<script src="lms-content-picker.js"></script>
+<script src="lms-doc-viewer.js"></script>
+<script src="lms-scorm-player.js"></script>
+<script src="lms-lo-preview.js"></script>
+<script src="lms-page-composer.js"></script>
+<!-- GLB-19 · deco icons, for the course summary strip DOM-103 shares with CRS-04. -->
+<script src="lms-deco-icons.js"></script>
+<!-- DOM-93 and DOM-95 in course context: an imported assessment previews and
+     edits through the SAME components ASM-01 uses. DOM-93 was built ahead of
+     the builder for exactly this reason — master reference §7. -->
+<!-- `GLB-14`: `DOM-147` reads its type labels from the store. -->
+<script src="lms-assessment-store.js"></script>
+<script src="lms-assessment-player.js"></script>
+<script src="lms-assessment-editor.js"></script>
+<script src="lms-structure-panel.js"></script>
+<!-- `GLB-32` · spaces. The record's Space field reads and writes through it,
+     and the nav becomes the space breadcrumb when `?space=` is present. -->
+<script src="_spaces.seed.js"></script>
+<script src="lms-space-store.js"></script>
+<script src="lms-nav.js"></script>
+<script src="lms-tooltip.js"></script>
+<!-- DOM-78 in course context: Edit and Settings on a course object open the SAME
+     panel OBJ-02 uses, so the two cannot drift apart. -->
+<script src="_media.seed.js"></script>
+<script src="lms-file-read.js"></script>
+<!-- `GLB-37`. The audio bar `DOM-78`'s stage draws; before `DOM-78`, which
+     calls it on mount. -->
+<!-- `GLB-38`. The material list `CRS-03` and `DOM-145` both draw. -->
+<script src="lms-materials.js"></script>
+<script src="lms-audio-player.js"></script>
+<script src="lms-video-player.js"></script>
+<script src="lms-rte.js"></script>
+    <script src="lms-unpublished.js"></script>
+<script src="lo-authoring-panel.js"></script>
+<script src="lms-dropdown.js"></script>
+<script src="lms-context-strip.js"></script>
+<script src="lms-empty-state.js"></script>
+<script src="lms-bulk-upload.js"></script>
+<!-- `GLB-34` (avatar + name) and `DOM-144` (the in-pane ILT editor), both
+     needed by the outline's ILT items — created here, or referenced from the
+     ILT module. -->
+<!-- `GLB-26`. `CRS-03` renders its own settings markup, but `DOM-144` (below)
+     builds its form from the component, so the page that hosts it has to load
+     it. -->
+<script src="lms-settings-fields.js"></script>
+<script src="lms-cert-preview.js"></script>
+<!-- The ILT module's data: the outline can hold an event, and the picker
+     lists them. Before the page script, which resolves those references. -->
+<script src="_ilt.seed.js"></script>
+<!-- SET-06 stand-in: the ILT globals a new session copies at creation. -->
+<script src="_ilt-defaults.seed.js"></script>
+<script src="lms-people.js"></script>
+<!-- 🚩 `GLB-33`, AND IT WAS MISSING (2026-11-12). `LMSPeople.cell` renders the
+     hover list with `data-hover-card` and leaves the PLACEMENT to the host —
+     this page loaded neither the module nor a private `placeSideCard`, so every
+     instructor pile fell back to the CSS default (`top: 100% + 14px; left: 0`)
+     with a caret still drawn for SIDE placement: a card below the trigger with
+     an arrow pointing out of its left edge at nothing. The module is
+     self-installing and this page has no private copy, so there is nothing to
+     double-place. -->
+<script src="lms-hover-card.js"></script>
+<!-- `DOM-145`, the ILT builder itself — the same component `ILT-02` mounts. -->
+<!-- `GLB-55` beside session names in the session table (2026-12-02). -->
+<script src="lms-change-mark.js"></script>
+<script src="lms-ilt-builder.js"></script>
+<!-- `DOM-146` + `DOM-147` · the assessment settings form and the single-panel
+     builder, for Assessment ▸ Create new. The same component `ASM-02.C` mounts. -->
+<!-- `DOM-146`'s Identification section holds the skills picker (`GLB-02`), and
+     `DOM-147`'s add menu can pull from the question bank (`DOM-100` with the
+     `questions` source) — so both seeds and both components load here. -->
+<script src="lms-skill-picker.js"></script>
+<script src="_question-categories.seed.js"></script>
+<script src="_questions.seed.js"></script>
+<script src="_assessment-folders.seed.js"></script>
+<!-- GLB-49 · Space and Space Reusability, shared with the ILT event panel. -->
+<!-- GLB-50 · the SDS multi people-search, shared by the evaluator and ILT instructors. -->
+<script src="lms-people-search.js"></script>
+<script src="lms-lo-identity.js"></script>
+<script src="lms-assessment-settings.js"></script>
+<script src="lms-assessment-authoring.js"></script>
+<!-- `GLB-57` maker/checker — which records may only be submitted (2026-11-27). -->
+<script src="_approval.seed.js"></script>
+<script src="lms-approval.js"></script>
+<script src="course-builder.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!-- [SDS: Pagination — node-id=27598-8536] · anatomy ported from calibration-sds -->
+<div class="pagination">
+  <div class="pagination__count">{{ rangeLabel }}</div>
+
+  <nav class="pages" aria-label="Pagination">
+    <button type="button" class="page-btn page-btn--arrow"
+            aria-label="Previous page" [disabled]="!canPrev" (click)="prev()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+
+    <ng-container *ngFor="let p of pages; trackBy: trackByPage">
+      <span class="page-ellipsis" *ngIf="p === '…'">…</span>
+      <button type="button" class="page-btn"
+              *ngIf="p !== '…'"
+              [class.is-active]="p === currentPage"
+              [attr.aria-current]="p === currentPage ? 'page' : null"
+              (click)="goTo(p)">{{ p }}</button>
+    </ng-container>
+
+    <button type="button" class="page-btn page-btn--arrow"
+            aria-label="Next page" [disabled]="!canNext" (click)="next()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+    </button>
+  </nav>
+
+  <div class="show-per-page">
+    <select aria-label="Rows per page"
+            [value]="pageSize"
+            (change)="onPageSize($any($event.target).value)">
+      <option *ngFor="let opt of pageSizeOptions" [value]="opt">{{ opt }}</option>
+    </select>
+    <span>per page</span>
+  </div>
+</div>

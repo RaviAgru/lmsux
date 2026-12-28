@@ -1,0 +1,420 @@
+<div class="csp-backdrop" [class.is-open]="open" (click)="requestDismiss()"></div>
+
+<aside #panel class="overlay-panel lap-panel" [class.is-open]="open"
+       role="dialog" aria-modal="true" [attr.aria-hidden]="!open" tabindex="-1"
+       aria-labelledby="lapTitle">
+
+  <div class="lap__head">
+    <h2 class="lap__title" id="lapTitle">New Learning Object - {{ typeTitle }}</h2>
+    <!-- Borderless: a dialog dismiss is not a toolbar icon button. -->
+    <button class="lap__close" (click)="requestDismiss()" aria-label="Close">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  </div>
+
+  <!-- [SDS: Tabs 6673-69410] horizontal, medium (48px) -->
+  <div class="sds-tabs" role="tablist">
+    <button class="sds-tab" role="tab" [class.is-active]="tab === 'content'"
+            [attr.aria-selected]="tab === 'content'" (click)="setTab('content')">
+      <span>Content</span>
+      <!-- A dot, not a disabled state: the tab is reachable and its pane says
+           what is missing. -->
+      <span class="sds-tab__dot" *ngIf="phase !== 'ready'" aria-hidden="true"></span>
+    </button>
+    <button class="sds-tab" role="tab" [class.is-active]="tab === 'details'"
+            [attr.aria-selected]="tab === 'details'" (click)="setTab('details')">
+      <span>Details</span>
+      <span class="sds-tab__dot" *ngIf="phase === 'ready' && !skills.length" aria-hidden="true"></span>
+    </button>
+    <button class="sds-tab" role="tab" [class.is-active]="tab === 'settings'"
+            [attr.aria-selected]="tab === 'settings'" (click)="setTab('settings')">
+      <span>Settings</span>
+    </button>
+  </div>
+
+  <div #body class="lap__body">
+
+    <!-- ============ CONTENT ============ -->
+    <ng-container *ngIf="tab === 'content'">
+      <div class="lap-sec" *ngIf="phase === 'empty'">
+        <lms-media-uploader
+          [accept]="accept" [hint]="uploaderHint" [maxBytes]="maxBytes" mimePrefix="video/"
+          urlPlaceholder="https://vimeo.com/… or a direct .mp4 link"
+          (fileChosen)="onFileChosen($event)"
+          (urlChosen)="onUrlChosen($event)"
+          (rejected)="onRejected($event)"></lms-media-uploader>
+        <p class="lap-field__hint">
+          YouTube and Vimeo links play inline. Other platforms are linked out —
+          their duration has to be entered by hand.
+        </p>
+        <p class="lap-field__hint lap-field__hint--error" *ngIf="errorMessage">{{ errorMessage }}</p>
+      </div>
+
+      <div class="lap-sec" *ngIf="phase === 'uploading'">
+        <div class="lap-progress">
+          <div class="lap-progress__row">
+            <span class="lap-progress__name">{{ incoming?.name || 'Uploading…' }}</span>
+            <span class="lap-progress__pct">{{ uploadPct }}%</span>
+          </div>
+          <div class="lap-progress__track">
+            <div class="lap-progress__fill" [style.width.%]="uploadPct"></div>
+          </div>
+        </div>
+        <p class="lap-field__hint">
+          Details are being read from the file — the Details tab fills in as they arrive.
+        </p>
+      </div>
+
+      <div class="lap-sec" *ngIf="phase === 'ready' && source">
+        <div class="lap-media">
+          <div class="lap-media__stage">
+            <iframe *ngIf="source.embedUrl" [src]="source.embedUrl" [title]="source.name"
+                    allow="autoplay; fullscreen; picture-in-picture"></iframe>
+            <video *ngIf="!source.embedUrl && source.playableUrl"
+                   [src]="source.playableUrl" controls preload="metadata"></video>
+            <!-- Hosted somewhere with no public embed: say so and link out rather
+                 than render a player that cannot play. -->
+            <div class="lap-media__placeholder" *ngIf="!source.embedUrl && !source.playableUrl">
+              <div>Hosted on {{ source.provider }}</div>
+              <div class="lap-media__note">
+                Cannot be embedded from here.
+                <a [href]="source.url" target="_blank" rel="noopener">Open in {{ source.provider }}</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Remove sits in the bar, not over the video: as a hover overlay it
+             covered the player's own controls, so scrubbing or going fullscreen
+             meant first moving the mouse away — and on touch there is no hover to
+             move away with. -->
+        <div class="lap-media__bar">
+          <strong>{{ source.name }}</strong>
+          <span>·</span>
+          <span>{{ source.kind === 'file' ? fmtBytes(source.sizeBytes) : source.provider }}</span>
+          <ng-container *ngIf="meta?.durationSeconds != null">
+            <span>·</span><span>{{ durationLabel }}</span>
+          </ng-container>
+          <span class="lap-media__bar-spacer"></span>
+          <button class="lap-media__act lap-media__act--danger" (click)="removeSource()">Remove</button>
+        </div>
+      </div>
+
+      <!-- DOM-81. Description is carried into every course this object joins. -->
+      <div class="lap-sec lap-sec--flush" *ngIf="phase === 'ready'">
+        <p class="lap-sec__title">Description</p>
+        <lms-rich-text-editor
+          [(html)]="descriptionHtml"
+          placeholder="Describe what a learner will take away from this video…"
+          footNote="Carried into every course this video is added to"></lms-rich-text-editor>
+      </div>
+    </ng-container>
+
+    <!-- ============ DETAILS ============ -->
+    <ng-container *ngIf="tab === 'details'">
+      <div class="lap-empty" *ngIf="phase === 'empty'">
+        <span class="lap-empty__title">Attach a video to see its details</span>
+        <span class="lap-empty__sub">
+          Format, resolution and duration are read from the file. Everything else
+          you can edit here once it is attached.
+        </span>
+      </div>
+
+      <div class="lap-fetching" *ngIf="phase !== 'empty' && detailPhase === 'fetching'">
+        <div class="lap-fetching__head"><span class="lap-spinner"></span> Fetching details…</div>
+        <div class="lap-skel" *ngFor="let w of [62, 40, 74, 52, 46, 66]" [style.width.%]="w"></div>
+      </div>
+
+      <ng-container *ngIf="detailPhase === 'ready' && source">
+        <div class="lap-sec">
+          <div class="lap-field">
+            <label class="lap-field__label" for="loTitle">Title</label>
+            <input class="sds-input" id="loTitle" type="text" [(ngModel)]="title"
+                   (ngModelChange)="dirty = true"
+                   placeholder="Name this video as learners will see it">
+          </div>
+          <div class="lap-field">
+            <label class="lap-field__label" for="loProvider">Provider / content source</label>
+            <input class="sds-input" id="loProvider" type="text" [(ngModel)]="source.provider"
+                   (ngModelChange)="dirty = true" placeholder="e.g. Internal L&amp;D">
+            <p class="lap-field__hint">Prefilled from the source. Change it if the content is licensed from someone else.</p>
+          </div>
+
+          <!-- GLB-02. L2: no free-text skills, ever. -->
+          <div class="lap-field">
+            <label class="lap-field__label" for="loSkill">
+              Skills <span class="lap-src">required to publish</span>
+            </label>
+            <div class="sds-pill-group">
+              <span class="sds-pill" *ngFor="let s of skills; trackBy: trackBySkill">
+                {{ s.name }}
+                <button class="lap-skill-x" (click)="removeSkill(s.id)"
+                        [attr.aria-label]="'Remove ' + s.name">×</button>
+              </span>
+            </div>
+            <div class="lap-skill-wrap">
+              <input class="sds-input" id="loSkill" type="text" autocomplete="off" role="combobox"
+                     [(ngModel)]="skillTerm" (focus)="skillListOpen = true"
+                     [attr.aria-expanded]="skillListOpen"
+                     placeholder="Search the skill taxonomy…">
+              <!-- Panel-owned, not the preview page's .lo-add-* classes: those live
+                   in a page <style> block and have no global home in the Angular app. -->
+              <div class="lap-skill-list" *ngIf="skillListOpen">
+                <button class="lap-skill-opt" *ngFor="let s of skillMatches" (click)="addSkill(s)">
+                  <span class="lap-skill-opt__label">{{ s.name }}</span>
+                  <span class="lap-skill-opt__sub">{{ s.category }}</span>
+                </button>
+                <div class="lap-skill-none" *ngIf="!skillMatches.length">
+                  No skill matches “{{ skillTerm }}”. Skills come from the HCM taxonomy
+                  and cannot be created here.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tags: free text, the deliberate opposite of skills. -->
+          <div class="lap-field" data-setting="tags">
+            <label class="lap-field__label" for="loTag">
+              Tags <span class="lap-src">optional</span>
+            </label>
+            <div class="sds-pill-group" *ngIf="tags.length">
+              <span class="sds-pill" *ngFor="let t of tags; let i = index">
+                {{ t }}
+                <button class="lap-skill-x" (click)="removeTag(i)"
+                        [attr.aria-label]="'Remove ' + t">×</button>
+              </span>
+            </div>
+            <input class="sds-input" id="loTag" type="text" autocomplete="off"
+                   [(ngModel)]="tagTerm"
+                   (keydown.enter)="$event.preventDefault(); addTag()"
+                   placeholder="Type a tag and press Enter…">
+            <p class="lap-field__hint">
+              Free-text, for catalogue search and curation. Unlike skills, tags do
+              not write anything to the employee profile.
+            </p>
+          </div>
+        </div>
+
+        <div class="lap-sec">
+          <p class="lap-sec__title">Read from the file</p>
+          <div class="lap-dl">
+            <div class="lap-dl__k">Type</div>
+            <div class="lap-dl__v">Video</div>
+            <div class="lap-dl__k">Source</div>
+            <div class="lap-dl__v">
+              {{ source.kind === 'file' ? 'Uploaded file' : source.provider }}
+              <span class="lap-src">{{ source.kind === 'file' ? source.fileExt : 'URL' }}</span>
+            </div>
+            <div class="lap-dl__k">File size</div>
+            <div class="lap-dl__v" [class.lap-dl__v--muted]="source.kind !== 'file'">
+              {{ source.kind === 'file' ? fmtBytes(source.sizeBytes) : '—' }}
+            </div>
+            <div class="lap-dl__k">Resolution</div>
+            <div class="lap-dl__v" [class.lap-dl__v--muted]="!meta?.width">
+              {{ meta?.width ? meta!.width + ' × ' + meta!.height : 'Not readable' }}
+            </div>
+            <div class="lap-dl__k">Detected duration</div>
+            <div class="lap-dl__v" [class.lap-dl__v--muted]="meta?.durationSeconds == null">
+              {{ meta?.durationSeconds != null ? fmtClock(meta!.durationSeconds) : 'Not readable from this source' }}
+            </div>
+            <div class="lap-dl__k">Version</div>
+            <div class="lap-dl__v">v1 <span class="lap-src">new object</span></div>
+          </div>
+        </div>
+
+        <!-- DOM-82. These belong to Settings; the icon navigates rather than
+             editing, so each setting keeps exactly one home. -->
+        <div class="lap-sec">
+          <p class="lap-sec__title">Configured in Settings</p>
+          <p class="lap-sec__note">These live on the Settings tab. The edit icon takes you straight to them.</p>
+          <div class="lap-dl">
+            <div class="lap-dl__k">Duration</div>
+            <div class="lap-dl__v" [class.lap-dl__v--muted]="settings.durationMinutes == null">
+              {{ settings.durationMinutes != null ? settings.durationMinutes + ' min' : '—' }}
+              <button class="lap-jump" (click)="jumpToSetting('duration')" aria-label="Edit duration in Settings">✎</button>
+            </div>
+            <div class="lap-dl__k">Credits</div>
+            <div class="lap-dl__v" [class.lap-dl__v--muted]="settings.credits == null">
+              {{ settings.credits != null ? settings.credits + ' CPD' : 'None' }}
+              <button class="lap-jump" (click)="jumpToSetting('credits')" aria-label="Edit credits in Settings">✎</button>
+            </div>
+            <div class="lap-dl__k">Autoplay</div>
+            <div class="lap-dl__v">
+              {{ settings.autoplay ? 'On' : 'Off' }}
+              <button class="lap-jump" (click)="jumpToSetting('autoplay')" aria-label="Edit autoplay in Settings">✎</button>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </ng-container>
+
+    <!-- ============ SETTINGS ============ -->
+    <ng-container *ngIf="tab === 'settings'">
+      <div class="lap-empty" *ngIf="phase === 'empty'">
+        <span class="lap-empty__title">Attach a video to configure settings</span>
+        <span class="lap-empty__sub">
+          Playback, credits and catalogue settings apply to the attached video,
+          so they open once one is in place.
+        </span>
+      </div>
+
+      <ng-container *ngIf="phase !== 'empty'">
+        <div class="lap-sec">
+          <p class="lap-sec__title">Playback</p>
+          <div class="lap-field" data-setting="autoplay" [class.is-flash]="flashedSetting === 'autoplay'">
+            <div class="lap-toggle-row">
+              <div>
+                <span class="lap-field__label">Autoplay</span>
+                <p class="lap-field__hint">Starts the video when the learner opens it.</p>
+              </div>
+              <button class="sds-toggle" role="switch" [attr.aria-checked]="settings.autoplay"
+                      (click)="toggle('autoplay')" aria-label="Autoplay"></button>
+            </div>
+          </div>
+          <!-- Fixed by the settings sheet. Shown read-only rather than omitted:
+               an admin coming from Cornerstone reads a missing control as an
+               oversight, not as a decision. -->
+          <div class="lap-field">
+            <span class="lap-field__label">Launch mode</span>
+            <span class="lap-fixed">Inline — fixed for v1</span>
+          </div>
+          <div class="lap-field">
+            <span class="lap-field__label">Player dimensions</span>
+            <span class="lap-fixed">Automatic — fits the container</span>
+          </div>
+        </div>
+
+        <div class="lap-sec">
+          <p class="lap-sec__title">Reporting</p>
+          <div class="lap-grid-2">
+          <div class="lap-field" data-setting="duration" [class.is-flash]="flashedSetting === 'duration'">
+            <label class="lap-field__label" for="loDuration">Total learning duration</label>
+            <div class="lap-field__row">
+              <input class="sds-input lap-input--narrow" id="loDuration" type="number" min="0" step="1"
+                     [(ngModel)]="settings.durationMinutes" (ngModelChange)="dirty = true">
+              <span class="lap-suffix">minutes</span>
+            </div>
+            <p class="lap-field__hint">
+              <ng-container *ngIf="meta?.durationSeconds != null">
+                Prefilled from the media ({{ fmtClock(meta!.durationSeconds) }}). Feeds CPD and transcript reporting.
+              </ng-container>
+              <ng-container *ngIf="meta?.durationSeconds == null">
+                Could not be read from this source — enter it so CPD and transcript reporting are correct.
+              </ng-container>
+            </p>
+          </div>
+          <div class="lap-field" data-setting="credits" [class.is-flash]="flashedSetting === 'credits'">
+            <label class="lap-field__label" for="loCredits">Credits</label>
+            <div class="lap-field__row">
+              <input class="sds-input lap-input--narrow" id="loCredits" type="number" min="0" step="0.5"
+                     [(ngModel)]="settings.credits" (ngModelChange)="dirty = true" placeholder="0">
+              <span class="lap-suffix">CPD / CEU</span>
+            </div>
+            <p class="lap-field__hint">Awarded on completion. Leave empty if this video carries no formal credit.</p>
+          </div>
+          </div>
+        </div>
+
+        <div class="lap-sec">
+          <p class="lap-sec__title">Catalogue</p>
+          <div class="lap-field" data-setting="thumbnail" [class.is-flash]="flashedSetting === 'thumbnail'">
+            <span class="lap-field__label">Thumbnail</span>
+            <div class="lap-thumb">
+              <div class="lap-thumb__preview">
+                <img *ngIf="settings.thumbnailUrl" [src]="settings.thumbnailUrl" alt="">
+              </div>
+              <div class="lap-thumb__opts">
+                <label class="csp-radio-row" *ngFor="let opt of thumbnailOptions">
+                  <span class="csp-radio-input" [class.is-selected]="settings.thumbnailSource === opt.value">
+                    <span class="csp-radio-dot"></span>
+                  </span>
+                  <input type="radio" name="loThumb" class="course-table__sr-only" [value]="opt.value"
+                         [(ngModel)]="settings.thumbnailSource" (ngModelChange)="dirty = true">
+                  <span class="csp-radio-label">{{ opt.label }}</span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="lap-field" data-setting="languages" [class.is-flash]="flashedSetting === 'languages'">
+            <span class="lap-field__label">Available languages</span>
+            <div class="sds-pill-group">
+              <span class="sds-pill" *ngFor="let l of settings.languages">
+                {{ l }}<span class="lap-src" *ngIf="l === settings.defaultLanguage">default</span>
+              </span>
+            </div>
+            <p class="lap-field__hint">
+              🚩 The settings sheet leaves the language remark blank for video, so this
+              follows the object model. Confirm before build — master reference §12.9.
+            </p>
+          </div>
+        </div>
+
+        <!-- Course context only. Show/Hide is a course control; Publish/Unpublish
+             is the repository one. Not the same field. -->
+        <div class="lap-sec" *ngIf="context === 'course'">
+          <p class="lap-sec__title">Visibility in this course</p>
+          <div class="lap-field" data-setting="showInCourse" [class.is-flash]="flashedSetting === 'showInCourse'">
+            <div class="lap-toggle-row">
+              <div>
+                <span class="lap-field__label">Show to learners</span>
+                <p class="lap-field__hint">
+                  Hides the video from learners without removing it — admins keep access.
+                  Separate from repository Publish/Unpublish.
+                </p>
+              </div>
+              <button class="sds-toggle" role="switch" [attr.aria-checked]="settings.showInCourse"
+                      (click)="toggle('showInCourse')" aria-label="Show to learners"></button>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </ng-container>
+  </div>
+
+  <div class="lap__foot">
+    <!-- GLB-05 · L10: everything is born a draft -->
+    <span class="lap-chip"><span class="lap-chip__dot"></span>{{ dirty ? 'Unsaved changes' : 'Draft' }}</span>
+    <span class="lap__foot-spacer"></span>
+    <!-- The tooltip lives on the wrapper, not the button: a disabled button fires
+         no pointer events, so a tooltip on it would never show. -->
+    <span class="lap-gate" [attr.data-tooltip]="publishBlockedReason || null">
+      <button class="lap-btn lap-btn--secondary" [disabled]="!canPublish"
+              (click)="save('published')">Save &amp; publish</button>
+    </span>
+    <button class="lap-btn lap-btn--primary" [disabled]="!canSave" (click)="save('draft')">Save</button>
+  </div>
+</aside>
+
+<!-- GLB-11 · discard confirmation. [SDS: Modal 7727-16658]
+     Reuses the global .cf-modal chrome so this is the same modal the folder and
+     delete dialogs use; only the stacking level and the destructive button differ.
+     .cf-blanket sits at z-index 100, which would put this BEHIND the panel (901). -->
+<ng-container *ngIf="discardDialogOpen">
+  <div class="cf-blanket lap-confirm-blanket" (click)="keepEditing()"></div>
+  <div class="cf-modal lap-confirm" role="dialog" aria-modal="true"
+       aria-labelledby="lapConfirmTitle">
+    <div class="cf-modal__header">
+      <h3 class="cf-modal__title" id="lapConfirmTitle">Discard this learning object?</h3>
+      <button class="cf-modal__close" (click)="keepEditing()" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+      </button>
+    </div>
+    <div class="lap-confirm__body">
+      <p class="lap-confirm__lead">
+        {{ hasSaved
+            ? 'You have changes made since the last save. Closing now will lose them.'
+            : 'Nothing here has been saved yet. Closing now will discard it.' }}
+      </p>
+      <ul class="lap-confirm__list">
+        <li *ngFor="let item of unsavedSummary">{{ item }}</li>
+      </ul>
+    </div>
+    <div class="cf-modal__footer">
+      <button class="cf-btn cf-btn--secondary" (click)="confirmDiscard()">Discard</button>
+      <!-- Only offered when there is something savable — a video with no source
+           cannot be a draft, so this would otherwise be a dead button. -->
+      <button class="cf-btn cf-btn--primary" *ngIf="canSave" (click)="saveFromDialog()">Save as draft</button>
+    </div>
+  </div>
+</ng-container>

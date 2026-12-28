@@ -1,0 +1,63 @@
+<!-- [SDS: Blanket] -->
+<div class="cf-blanket" *ngIf="open" (click)="onCancel()"></div>
+
+<!-- [SDS: Modal] -->
+<div class="cf-modal" *ngIf="open" role="dialog" aria-modal="true"
+     aria-labelledby="cf-title" (keydown.escape)="onCancel()">
+  <header class="cf-modal__header">
+    <h2 class="cf-modal__title" id="cf-title">Create folder</h2>
+    <button type="button" class="cf-modal__close" aria-label="Close" (click)="onCancel()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
+           stroke="currentColor" stroke-width="1.5">
+        <path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="cf-modal__body">
+    <!-- [SDS: Text Field] -->
+    <label class="cf-field">
+      <span class="cf-field__label">
+        Folder name<span class="cf-field__required" aria-hidden="true">*</span>
+      </span>
+      <input class="cf-field__input"
+             type="text"
+             name="folderName"
+             maxlength="60"
+             placeholder="e.g. Compliance 2026"
+             autocomplete="off"
+             [class.cf-field__input--error]="error"
+             [(ngModel)]="folderName"
+             (blur)="touched = true"
+             (keydown.enter)="onSave()"
+             [attr.aria-invalid]="!!error"
+             aria-describedby="cf-hint">
+      <span class="cf-field__hint" id="cf-hint" [class.cf-field__hint--error]="error">
+        {{ error || 'Courses can belong to one folder at a time.' }}
+      </span>
+    </label>
+
+    <!-- [SDS: Dropdown] Parent folder. Folders nest up to three levels, so
+         anything already at the deepest level is not offered here. -->
+    <label class="cf-field cf-field--stacked">
+      <span class="cf-field__label">Parent folder</span>
+      <select class="cf-field__select" name="parentId" [(ngModel)]="parentId">
+        <option [ngValue]="null">None — create at top level</option>
+        <option *ngFor="let f of parentOptions; trackBy: trackById" [ngValue]="f.id">
+          {{ '— '.repeat(f.depth) }}{{ f.name }}
+        </option>
+      </select>
+      <span class="cf-field__hint">Folders can nest up to {{ maxDepth }} levels.</span>
+    </label>
+  </div>
+
+  <footer class="cf-modal__footer">
+    <!-- [SDS: Button / Secondary] -->
+    <button type="button" class="cf-btn cf-btn--secondary" (click)="onCancel()">Cancel</button>
+    <!-- [SDS: Button / Primary] — charcoal, never blue -->
+    <button type="button" class="cf-btn cf-btn--primary"
+            [attr.aria-busy]="saving" (click)="onSave()">
+      {{ saving ? 'Saving…' : 'Save' }}
+    </button>
+  </footer>
+</div>

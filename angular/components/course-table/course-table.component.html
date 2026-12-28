@@ -1,0 +1,194 @@
+<!-- [SDS: Table — node-id=26561-286370] -->
+<div class="course-table" (mouseover)="onHoverCardEnter($event)" (focusin)="onHoverCardEnter($event)">
+  <ng-template #emptyCell><span class="course-table__empty-cell">—</span></ng-template>
+
+  <div class="course-table__scroll">
+    <table class="course-table__table"
+           [style.min-width.px]="scrollWidth"
+           aria-label="Courses">
+      <colgroup>
+        <col *ngFor="let col of columns; trackBy: trackByCol" [style.width.px]="col.width">
+        <col class="course-table__col--actions">
+      </colgroup>
+
+      <thead>
+        <tr>
+          <th *ngFor="let col of columns; trackBy: trackByCol"
+              scope="col"
+              [class.course-table__cell--check]="col.key === 'select'"
+              [class.sortable]="isSortable(col)"
+              [class.is-sorted-asc]="sortStateFor(col) === 'asc'"
+              [class.is-sorted-desc]="sortStateFor(col) === 'desc'"
+              [attr.aria-sort]="isSortable(col) ? ariaSortFor(col) : null"
+              [attr.title]="isSortable(col) ? 'Sort by ' + col.label : null"
+              [style.text-align]="col.align || 'left'"
+              (click)="onSort(col)">
+            <!-- Select-all lives in the first column -->
+            <ng-container *ngIf="col.key === 'select'; else headerLabel">
+              <input type="checkbox"
+                     class="course-table__checkbox"
+                     aria-label="Select all courses"
+                     [checked]="allSelected"
+                     [indeterminate]="someSelected"
+                     (change)="toggleAll($any($event.target).checked)">
+            </ng-container>
+            <ng-template #headerLabel>
+              {{ col.label }}
+              <span class="sort-ico" *ngIf="isSortable(col)" aria-hidden="true">
+                <svg width="10" height="14" viewBox="0 0 10 14" fill="none" stroke="currentColor"
+                     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline class="sort-up" points="2 5.5 5 2.5 8 5.5"/>
+                  <polyline class="sort-down" points="2 8.5 5 11.5 8 8.5"/>
+                </svg>
+              </span>
+            </ng-template>
+          </th>
+          <!-- Pinned: stays put while the columns above scroll underneath -->
+          <th scope="col" class="course-table__cell--actions">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let row of rows; trackBy: trackByRow"
+            [class.course-table__row--selected]="row.selected">
+
+          <td *ngFor="let col of columns; trackBy: trackByCol"
+              [class.course-table__cell--check]="col.key === 'select'"
+              [style.text-align]="col.align || 'left'"
+              [ngSwitch]="col.key">
+
+            <input *ngSwitchCase="'select'"
+                   type="checkbox"
+                   class="course-table__checkbox"
+                   [attr.aria-label]="'Select ' + row.title"
+                   [checked]="row.selected"
+                   (change)="toggleRow(row, $any($event.target).checked)">
+
+            <a *ngSwitchCase="'title'"
+               class="course-table__link"
+               href="javascript:void(0)"
+               (click)="rowOpened.emit(row.id)">{{ row.title }}</a>
+
+            <!-- DOM-69 · edit-in-place folder -->
+            <lms-folder-cell-editor *ngSwitchCase="'folder'"
+                                    [folders]="folders"
+                                    [folderId]="row.folderId"
+                                    [courseTitle]="row.title"
+                                    (folderChanged)="onFolderChanged(row.id, $event)">
+            </lms-folder-cell-editor>
+
+            <div *ngSwitchCase="'contributors'" class="course-table__contributor">
+              <!-- [SDS: Avatar — node-id=6673-135192] 24px -->
+              <span class="course-table__avatar" aria-hidden="true">
+                <img *ngIf="row.contributors[0]?.imageUrl"
+                     [src]="row.contributors[0].imageUrl"
+                     [alt]="''">
+                <span *ngIf="!row.contributors[0]?.imageUrl" class="course-table__avatar-initial">
+                  {{ (row.contributors[0]?.name || '?').charAt(0) }}
+                </span>
+              </span>
+              <span class="course-table__contributor-name">
+                {{ row.contributors[0]?.name }}
+              </span>
+
+              <!-- +N opens a hover card listing every contributor -->
+              <span class="sds-tooltip-wrapper" *ngIf="row.contributors.length > 1"
+                    tabindex="0"
+                    [attr.aria-label]="'All contributors for ' + row.title">
+                <span class="sds-badge sds-badge--neutral sds-badge--compact">
+                  +{{ row.contributors.length - 1 }}
+                </span>
+                <span class="sds-tooltip-card" role="tooltip">
+                  <strong>Contributors</strong>
+                  <span class="tt-row" *ngFor="let c of row.contributors; trackBy: trackByContributor">
+                    <span class="tt-person">
+                      <span class="tt-av"
+                            [style.background-image]="c.imageUrl ? 'url(' + c.imageUrl + ')' : null">
+                        <ng-container *ngIf="!c.imageUrl">{{ c.name.charAt(0) }}</ng-container>
+                      </span>
+                      <span class="name">{{ c.name }}</span>
+                    </span>
+                  </span>
+                </span>
+              </span>
+            </div>
+
+            <!-- [SDS: Badge / Status Tag V2] -->
+            <span *ngSwitchCase="'status'"
+                  class="course-table__status"
+                  [attr.data-tone]="statusMeta[row.status].tone">
+              {{ statusMeta[row.status].label }}
+            </span>
+
+            <span *ngSwitchCase="'language'" class="course-table__language">
+              {{ row.languages[0] }}
+              <span class="sds-tooltip-wrapper" *ngIf="row.languages.length > 1"
+                    tabindex="0"
+                    [attr.aria-label]="'All languages for ' + row.title">
+                <span class="sds-badge sds-badge--neutral sds-badge--compact">
+                  +{{ row.languages.length - 1 }}
+                </span>
+                <span class="sds-tooltip-card" role="tooltip">
+                  <strong>Languages</strong>
+                  <span class="tt-row" *ngFor="let lang of row.languages">
+                    <span class="name">{{ lang }}</span>
+                    <span class="tt-tag" *ngIf="lang === row.languages[0]">Primary</span>
+                  </span>
+                </span>
+              </span>
+            </span>
+
+            <span *ngSwitchCase="'lastModified'">{{ row.lastModified | date:'d/M/y' }}</span>
+
+            <span *ngSwitchCase="'enrolled'">{{ row.enrolledCount }}</span>
+
+            <span *ngSwitchCase="'type'">{{ typeLabel[row.deliveryType] }}</span>
+
+            <span *ngSwitchCase="'difficulty'">
+              <span class="sds-badge sds-badge--neutral sds-badge--compact"
+                    *ngIf="row.difficulty; else emptyCell">
+                {{ difficultyLabel[row.difficulty] }}
+              </span>
+            </span>
+
+            <span *ngSwitchCase="'objective'">
+              <ng-container *ngIf="row.learningObjective; else emptyCell">
+                {{ objectiveLabel[row.learningObjective] }}
+              </ng-container>
+            </span>
+
+            <span *ngSwitchDefault>—</span>
+          </td>
+
+          <!-- DOM-70 · pinned action cluster -->
+          <td class="course-table__cell--actions">
+            <lms-row-action-cluster [courseTitle]="row.title"
+                                    [disabled]="!!row.selected"
+                                    (actionSelected)="onRowAction(row.id, $event)">
+            </lms-row-action-cluster>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Loading: skeleton rows, so the table does not collapse and rebound -->
+  <div class="course-table__state" *ngIf="loading">
+    <div class="course-table__skeleton" *ngFor="let i of [1,2,3,4,5]"></div>
+  </div>
+
+  <!-- Empty: first-run vs filtered are different problems with different fixes -->
+  <div class="course-table__state" *ngIf="isEmpty">
+    <ng-container *ngIf="hasActiveFilters; else firstRun">
+      <p class="course-table__empty-title">No courses match these filters</p>
+      <p class="course-table__empty-body">Try clearing a filter or searching a different term.</p>
+    </ng-container>
+    <ng-template #firstRun>
+      <p class="course-table__empty-title">No courses yet</p>
+      <p class="course-table__empty-body">Create your first course to get started.</p>
+      <button type="button" class="course-table__empty-cta" (click)="createFirstCourse.emit()">
+        Create New
+      </button>
+    </ng-template>
+  </div>
+</div>

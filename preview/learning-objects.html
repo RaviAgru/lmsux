@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OBJ-01 · Learning Objects — SDS preview</title>
+
+<link rel="stylesheet" href="../src/styles/sds-tokens.css">
+<link rel="stylesheet" href="../src/styles/sds-tokens-supplement.css">
+<!-- Shared with course-listing.html — app shell, SDS foundations, every table
+     surface. Page-specific rules only below. -->
+<link rel="stylesheet" href="lms-preview.css">
+
+</head>
+<body data-sds-page="OBJ-01">
+
+<!-- [SDS: Global Header — node-id=14919-151837] -->
+<header class="sds-global-header" role="banner">
+  <div class="sds-app-switcher" role="button" tabindex="0" aria-label="App switcher">
+    <img src="../src/assets/img/globalmenu.png" alt="" class="sds-app-switcher-img">
+  </div>
+  <div class="sds-brand"><img src="../src/assets/img/dblogo.png" alt="darwinbox" class="sds-brand-img"></div>
+  <div class="sds-global-search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" placeholder="Search" aria-label="Global search">
+  </div>
+  <div class="sds-header-actions">
+    <button class="sds-icon-btn" aria-label="Recent activity"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+    <button class="sds-icon-btn" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span class="sds-count-badge">3</span></button>
+    <button class="sds-icon-btn" data-ai-toggle type="button" aria-label="Assistant" aria-expanded="false" aria-controls="lmsAiPanel"><!-- Darwin AI, the suite's AI mark [Figma qQgKJmYhSgDt0UUZdRoMWW node 276-14068].
+         An exported asset rather than an inline glyph: it is a two-part sparkle with
+         a gradient fill, which `currentColor` cannot express — and it should NOT
+         inherit the icon rail's colour, because it is a brand mark. 20px to match
+         its siblings in the rail; the 32:24 outer-to-leaf ratio is preserved by
+         scaling the whole composed box through its viewBox. -->
+      <img src="../src/assets/img/sds-icon-darwin-ai.svg" width="20" height="20" alt=""></button>
+    <div class="sds-avatar" aria-label="Account menu" role="button" tabindex="0"></div>
+  </div>
+</header>
+
+<nav class="sub-nav" id="subNav" data-active="library" aria-label="Learning module"></nav>
+
+<section class="course-listing">
+  <header class="course-listing__header sds-page-header-strip">
+    <!-- The count lives in the tab badge now, per node 224-34250, so the visible
+         title would say it twice. The h1 stays: it is the page's heading for a
+         screen reader, and every page's render writes its count into it. -->
+    <h1 class="course-listing__title sds-sr-only" id="totalLabel">0 Learning Objects</h1>
+    <!-- GLB-15 second variant · Content Library tabs, rendered by lms-nav.js -->
+    <nav class="lib-tabs sds-tabs" id="libraryTabs" data-active="objects"
+         aria-label="Content Spaces"></nav>
+    <!-- `New Folder` + `Upload`, per node 224-34250 and the owner's Drive-model
+         call: files ARRIVE here, they are not authored here. The nine
+         single-type authoring routes are still reached by row Edit and by
+         `CRS-03`'s Add new — see master reference §12.42.
+
+         The menu drops its New Folder row at the depth cap; `MAX_DEPTH` is `DOM-86`'s. -->
+    <!-- ONE header action (owner call 2026-08-31). Everything that puts something
+         new in this listing — uploads, authored objects, folders — is behind
+         `Add`, so the header stops growing a button per new content type. The
+         menu is `DOM-99`; its one level of submenu carries `Create`. -->
+    <!-- One input for both the button and a dropped selection. `webkitdirectory`
+         is NOT set: a directory drop is read through `webkitGetAsEntry`, and an
+         input that can only pick folders would break picking files. -->
+    <input type="file" id="loUploadInput" multiple hidden>
+  </header>
+
+
+  <!-- No `DOM-92` panel any more. Folders are rows in the table, the way Drive,
+       Dropbox and OneDrive all do it: a tree beside a list means the same
+       hierarchy is drawn twice and you can be in two places at once. The box now
+       takes the full width. -->
+  <div class="lc-full">
+    <div class="lc-with-panel__main">
+    <!-- DOM-119 · breadcrumb. Above the search box, per the owner's call, because
+         it says WHERE the search is about to look. -->
+    <nav class="lo-crumbs" id="loCrumbs" aria-label="Folder path"></nav>
+    <!-- The merged space's table-level filter (owner call 2026-10-21) —
+         All · Assessments · ILTs, `[SDS: Segmented Control 27129-69114]`.
+         EMPTY unless this space merges its content tabs; `renderContentSeg`
+         fills it.
+         🚩 ITS OWN ROW, ABOVE THE SEARCH (owner call 2026-10-21, moved the
+         same day it was built). Beside the search it read as one more filter
+         chip in a row of controls that narrow a list. It is doing something
+         else: it says WHICH LIST you are searching, so it has to be read
+         before the search box rather than after it. Still inside the table's
+         own block and not in the tab row above, where it would read as a
+         fourth library tab. -->
+    <div id="contentSeg"></div>
+    <div class="course-listing__toolbar">
+      <div class="course-listing__filters" id="filterGroup">
+        <!-- Always open, not an icon that expands. -->
+        <div class="search-wrap search-wrap--always" id="searchWrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14" stroke-linecap="round"/></svg>
+          <input class="sds-input" id="searchInput" type="search" placeholder="Search learning objects" aria-label="Search learning objects" autocomplete="off">
+          <button class="search-clear" id="searchClear" aria-label="Clear search" hidden>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="course-listing__tools">
+        <!-- THE ADD BUTTON LIVES IN THE TABLE'S TOOLBAR (owner call 2026-09-30:
+             *"move these buttons inside the table on the left of the filter and
+             settings buttons in all tables"*). It was in the page header, above and
+             apart from the table it adds to — so on every listing the primary
+             action sat in one band and everything else that acts on the table sat
+             in another. Now the toolbar reads left to right as search · add ·
+             filter · settings: the thing you do to the LIST, then the things you do
+             to your VIEW of it. Moved on all five listings in one pass, because a
+             control that moves on four of five is worse than one that has not moved
+             at all. -->
+        <button class="cf-btn cf-btn--primary course-listing__create" id="addBtn" type="button"
+        aria-haspopup="menu" aria-expanded="false">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3.5v9M3.5 8h9" stroke-linecap="round"/></svg>
+        Add object
+        <span class="chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="tb-seg" id="tbSeg">
+          <!-- DOM-76 · saved views, first in the segment: it scopes what the other
+               two controls then act on. -->
+          <!-- Hidden for now (owner call 2026-09-02). `hidden`, not deleted: `DOM-76`
+               is built and wired on all five listing pages, and the module is a
+               reader of the host's own capture/apply pair, so nothing is gained by
+               tearing out five call sites to put them back later. Nothing
+               auto-applies a saved view on load, so a hidden button cannot leave a
+               table stuck in a filtered state. -->
+          <button class="course-listing__icon-btn" id="viewsBtn" aria-label="Saved views" data-tooltip="Saved views" aria-haspopup="menu" aria-expanded="false" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <!-- Takes the hidden saved-views slot when you are INSIDE a folder (owner
+               call 2026-09-02). It is `downloadFolder()` — the same export the
+               folder row's kebab runs — surfaced where you actually are: from
+               inside a folder you cannot see its own row, so the kebab route is
+               unreachable exactly when the action makes most sense. Hidden at the
+               root, where "download" has no folder to mean. -->
+          <button class="course-listing__icon-btn" id="dlFolderBtn" aria-label="Download this folder" data-tooltip="Download this folder" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+          </button>
+          <button class="course-listing__icon-btn" id="filterToggle" aria-label="Filter learning objects" data-tooltip="Filter">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          </button>
+          <button class="course-listing__icon-btn" id="settingsToggle" aria-label="Table settings" data-tooltip="Column settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <!-- 4th in the segment (owner call 2026-09-02), moved out of the crumb row.
+               It holds the FOLDER's remaining actions, so like Download it only
+               exists when you are inside one. Beside Settings rather than beside
+               Download because the segment reads left to right as
+               act-on-the-content then act-on-the-view then act-on-the-folder. -->
+          <button class="course-listing__icon-btn" id="folderKebabBtn" aria-haspopup="menu" aria-expanded="false"
+                  aria-label="Folder actions" data-tooltip="Folder actions" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+          </button>
+          <div class="views-menu" id="viewsMenu" role="menu" hidden></div>
+        </div>
+      </div>
+    </div>
+  <div class="course-listing__shell" id="loShell">
+    <!-- DOM-120 · drop target. Covers the shell rather than the table: the drop
+         zone people aim at is "the list", which includes its toolbar and its
+         empty space. -->
+    <div class="lo-drop" id="loDrop" aria-hidden="true">
+      <div class="lo-drop__inner">
+        <span class="lo-drop__icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>
+        </span>
+        <p class="lo-drop__title" id="loDropTitle">Drop to add files</p>
+        <p class="lo-drop__sub" id="loDropSub">Folders keep their structure</p>
+      </div>
+    </div>
+    <div class="course-table">
+      <div class="course-table__scroll">
+        <table class="course-table__table" id="objTable" aria-label="Learning objects">
+          <colgroup id="colgroup"></colgroup>
+          <thead id="thead"></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="pagination">
+      <div id="pgCount">0 records</div>
+      <nav class="pages" id="pgPages" aria-label="Pagination"></nav>
+      <div class="show-per-page">
+        <select id="pgSize" aria-label="Rows per page"><option>10</option><option selected>25</option><option>50</option><option>100</option></select>
+        <span>per page</span>
+      </div>
+    </div>
+
+    <!-- DOM-72 · overlays the pagination row -->
+    <div class="bulk-action-bar" id="bulkBar" role="region" aria-live="polite" hidden>
+      <span class="bab-count"><strong id="babCount">0</strong>/<span id="babTotal">0</span> Records</span>
+      <button class="cf-btn cf-btn--inverse-tertiary bab-selectall" id="babSelectAll" type="button">Select all</button>
+      <span class="bab-spacer"></span>
+      <!-- Move to, where Delete used to be (owner call 2026-09-02). Filing is the
+           thing an admin does to a batch; deleting is the thing they do once and
+           regret. A destructive action sitting a pixel from the bar's other
+           buttons, on a bar that appears the moment you tick a box, is a
+           mis-click waiting to happen — the same reasoning that took Delete off
+           the folder rows.
+           🚩 *Add to course* was the bar's PRIMARY button until 2026-10-26, when
+           the whole repo → course direction came off `OBJ-01` (owner call). A
+           course is composed in `CRS-03`, where the outline is; this bar now
+           does only what belongs to the repository — filing and lifecycle. -->
+      <button class="cf-btn cf-btn--inverse-secondary" id="bulkMoveTo" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h3.5l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        Move to
+      </button>
+      <!-- CHANGE STATUS, THE BAR'S PRIMARY (owner call 2026-10-26).
+           ------------------------------------------------------------------
+           It takes the slot *Add to course* vacated earlier the same day, and it
+           is the right occupant: with the repo → course direction gone, what a
+           selection on this page is FOR is filing it and moving its lifecycle,
+           and lifecycle is the half that changes whether learners can reach the
+           content. A bar whose only button was *Move to* stated the smaller half.
+
+           🚩 AFTER *Move to*, not before — the 2026-10-05 rule (*"primary will
+           be on right"*) that `CRS-01` was realigned to. Secondary → primary →
+           kebab on all five bars; the kebab stays last because it is overflow,
+           not a fourth action.
+
+           🚩 THE ITEMS ARE BUILT BY `renderBulkBar`, not written here. A
+           selection is ONE status (see `selectionStatus`), so which moves exist
+           is a fact about the selection — writing all four and hiding three is
+           how `OBJ-01` used to do it, and it meant the markup claimed four
+           actions that could never all apply. The vocabulary is `CRS-01`'s
+           `data-bulk-status` verbatim, so the two listings cannot grow two names
+           for one transition, and the verbs are the ROW kebab's, so doing it to
+           six objects is called what doing it to one is called.
+
+           🚩 `.cf-btn--inverse-primary`'s white fill is right HERE and wrong on
+           `QBK-01` — see `.bab-lead`'s note. That bar's lead is a secondary
+           because it sits at the START of the strip where a fill reads as
+           floating; at the end, beside the kebab, the fill is what separates the
+           primary from `Move to`. -->
+      <div class="hdr-menu-wrap">
+        <button class="cf-btn cf-btn--inverse-primary" id="bulkStatusBtn" type="button"
+                aria-haspopup="menu" aria-expanded="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+          Change status <span class="chev">▾</span>
+        </button>
+        <div class="bab-menu bab-status-menu" id="bulkStatusMenu" role="menu" hidden></div>
+      </div>
+      <div class="hdr-menu-wrap">
+        <button class="bab-kebab" id="bulkKebabBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More bulk actions">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+        </button>
+        <!-- 🚩 PUBLISH, UNPUBLISH AND ARCHIVE LEFT THIS MENU (2026-10-26) for the
+             primary beside it. They were the only lifecycle on the bar and they
+             were behind an unlabelled kebab; leaving a copy here would be two
+             controls for one dimension on one bar, which is the thing the status
+             rule itself exists to avoid. What stays is what the kebab is for:
+             the rare action and the destructive one. -->
+        <div class="bab-menu bab-more-menu" id="bulkKebabMenu" role="menu" hidden>
+          <!-- *Download*, not *Export* (owner call 2026-10-26). The row kebab has
+               called the same action Download since it existed, and one of the two
+               had to give: an admin picking six rows is doing what they do to one
+               row, six times over. The id stays `bulkExport` — it is the handler's
+               name, not a word anybody reads. -->
+          <button class="bab-menu-item" id="bulkExport" role="menuitem">Download</button>
+          <div class="bab-menu-divider"></div>
+          <button class="bab-menu-item bab-menu-item--danger" id="bulkDelete" role="menuitem">Delete</button>
+          <div class="bab-menu-divider"></div>
+          <button class="bab-menu-item" id="bulkCancel" role="menuitem">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- DOM-75 · Filter panel (same shell and classes as CRS-01) -->
+<aside class="overlay-panel" id="filterPanel" aria-label="Filter learning objects" aria-hidden="true">
+  <div class="filter-panel__head">
+    <div class="filter-panel__title">Filters</div>
+    <button class="course-listing__icon-btn" id="filterClose" aria-label="Close filter" style="border:none;background:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div class="filter-panel__body" id="filterPanelBody"></div>
+  <div class="filter-panel__footer">
+    <button class="btn-clear-filters" type="button" id="filterClear">Clear all</button>
+    <div class="filter-panel__footer-actions">
+      <button class="cf-btn cf-btn--primary" type="button" id="filterApply">Apply filters</button>
+    </div>
+  </div>
+</aside>
+
+<!-- DOM-74 · Settings panel -->
+<aside class="col-settings-panel" id="cspPanel" aria-label="Table settings" aria-hidden="true">
+  <div class="csp-header">
+    <span class="csp-title">Settings</span>
+    <button class="course-listing__icon-btn" id="cspClose" aria-label="Close" style="border:none;background:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="csp-body">
+    <div class="csp-accordion">
+      <button class="csp-accordion-trigger" data-accordion>Display Density
+        <svg class="csp-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="csp-accordion-body"><div class="csp-radio-group" id="cspDensity"></div></div>
+    </div>
+    <div class="csp-accordion">
+      <button class="csp-accordion-trigger" data-accordion>Column Settings
+        <svg class="csp-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="csp-accordion-body">
+        <div id="cspColList"></div>
+        <div class="csp-reset"><button class="cf-btn cf-btn--secondary" id="cspResetCols" style="height:28px;padding:0 12px;font-size:12px">Reset to Default</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="csp-footer">
+    <button class="cf-btn cf-btn--secondary" id="cspReset">Reset</button>
+    <button class="cf-btn cf-btn--primary" id="cspDone">Done</button>
+  </div>
+</aside>
+
+<!-- OBJ-06 · Preview panel [SDS: Panel-Right] -->
+<div class="csp-backdrop" id="loBackdrop"></div>
+<!-- The OBJ-06 panel itself is `LMSLoPreviewPanel` (lms-lo-preview-panel.js)
+     since 2026-11-24 — injected on first open, so OBJ-02 can show the same
+     panel. The backdrop above stays here: the filter and column panels share it. -->
+
+<div class="sds-tip" id="sdsTip" role="tooltip"></div>
+
+<!-- Confirm modal, reusing the DOM-68 shell -->
+<div class="cf-blanket" id="cfBlanket" hidden></div>
+<div class="cf-modal" id="cfModal" role="dialog" aria-modal="true" aria-labelledby="cf-title" hidden>
+  <header class="cf-modal__header">
+    <h2 class="cf-modal__title" id="cf-title">Delete Learning Objects</h2>
+    <button class="cf-modal__close" id="cfClose" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+  <div class="cf-modal__body" id="cfBody"></div>
+  <footer class="cf-modal__footer">
+    <button class="cf-btn cf-btn--secondary" id="cfCancel">Cancel</button>
+    <button class="cf-btn cf-btn--primary" id="cfConfirm">Delete</button>
+  </footer>
+</div>
+
+<!-- DOM-123 · rename folder. A panel, matching Move and Settings — the three
+     folder actions are one family and should not be three different shapes. It
+     replaced an inline cell editor, and before that a `prompt()` (which the
+     embedded preview blocks outright). -->
+<!-- Rename folder — a MODAL, not a side sheet (owner call 2026-09-02).
+     It was `.overlay-panel`, a full-height sheet, for one text field: the field
+     and its hint used the top 90px and the remaining ~1000px was empty white with
+     Cancel/Rename stranded at the bottom of the viewport, a mouse-trip away from
+     the thing being named. Renaming is not a place you go, it is a question with
+     one answer, which is what `.cf-modal` — the SDS Modal this page already uses
+     for Delete and for the failed-upload report — is shaped like.
+
+     Same ids throughout, so the validator, the commit and every listener are
+     untouched; only the shell and the field classes changed. -->
+<div class="cf-blanket" id="rnBlanket" hidden></div>
+<div class="cf-modal" id="rnModal" role="dialog" aria-modal="true" aria-labelledby="rn-title" hidden>
+  <header class="cf-modal__header">
+    <h2 class="cf-modal__title" id="rn-title">Rename Folder</h2>
+    <button class="cf-modal__close" type="button" id="rnClose" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </header>
+  <div class="cf-modal__body">
+    <label class="cf-field__label" for="rnInput" id="rnWhere">Name</label>
+    <input class="cf-field__input" id="rnInput" type="text" autocomplete="off">
+    <p class="cf-field__hint" id="rnHint">Folder names have to be unique inside their parent.</p>
+  </div>
+  <footer class="cf-modal__footer">
+    <button class="cf-btn cf-btn--secondary" type="button" id="rnCancel">Cancel</button>
+    <button class="cf-btn cf-btn--primary" type="button" id="rnSave">Rename</button>
+  </footer>
+</div>
+
+<!-- DOM-122 · manage access. Visibility is the only thing a folder has that an
+     object does not, so the panel is about exactly that: who can see into it —
+     which is why it is named for the job rather than called "settings". -->
+<!-- `DOM-122` injects its own panel — see `lms-folder-access.js`. -->
+
+<!-- DOM-121 · move to folder. A panel, not a modal: it holds a tree that can be
+     three levels deep plus a create affordance, and it is the only place on this
+     page that refiles an object now that the Folder column is gone. -->
+<!-- Move to folder — a MODAL, and a folder BROWSER (owner call 2026-09-02).
+     It was a side sheet showing the whole tree at once as indented rows with
+     drawn elbows: correct, and unreadable past two levels, because picking a
+     destination meant reading eleven rows and working out which indent belonged
+     to which parent. The OneDrive model instead shows one level at a time — the
+     folders in here, click one to go into it, a crumb to come back, and *Move
+     here* commits to wherever you are standing. You navigate to the destination
+     rather than identify it in a diagram. -->
+<!-- `DOM-121`'s markup moved into `GLB-29` (`lms-move-to.js`) on 2026-09-07.
+     The module builds its own blanket and modal on first open and appends them
+     to <body>, because `ASM-01` needs the same dialog and these preview pages
+     have no partials — a second copy of this markup would have been the same
+     fork the no-fork rule is about, just written in HTML. -->
+
+<!-- DOM-120 · failed uploads. A modal rather than a toast (owner call
+     2026-08-31): a toast expires, and the one thing an admin needs after dropping
+     forty files is a list they can read at their own pace of which ones did not
+     make it and why. Close only — there is nothing to decide, and a Retry that
+     cannot re-read the original File handles would be a lie. -->
+<div class="cf-blanket" id="fuBlanket" hidden></div>
+<div class="cf-modal lo-fail" id="fuModal" role="dialog" aria-modal="true" aria-labelledby="fu-title" hidden>
+  <header class="cf-modal__header">
+    <h2 class="cf-modal__title" id="fu-title">Some Files Were Not Added</h2>
+    <button class="cf-modal__close" id="fuClose" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+  <div class="cf-modal__body" id="fuBody"></div>
+  <footer class="cf-modal__footer">
+    <button class="cf-btn cf-btn--primary" id="fuDone">Close</button>
+  </footer>
+</div>
+
+<!-- DOM-68 · Create folder. Distinct ids: #cfModal on this page is the delete
+     confirmation, so `nf*` keeps the two from colliding. -->
+<div class="cf-blanket" id="nfBlanket" hidden></div>
+<div class="cf-modal" id="nfModal" role="dialog" aria-modal="true" aria-labelledby="nf-title" hidden>
+  <header class="cf-modal__header">
+    <h2 class="cf-modal__title" id="nf-title">Create Folder</h2>
+    <button class="cf-modal__close" id="nfClose" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+  <div class="cf-modal__body">
+    <label class="cf-field">
+      <span class="cf-field__label">Folder name<span class="cf-field__required">*</span></span>
+      <input class="cf-field__input" id="nfInput" placeholder="e.g. Compliance" maxlength="60" autocomplete="off">
+      <span class="cf-field__hint" id="nfHint">Learning objects can belong to one folder at a time.</span>
+    </label>
+    <label class="cf-field cf-field--stacked">
+      <span class="cf-field__label">Parent folder</span>
+      <!-- [SDS: Dropdown 6673-124174], not a native select -->
+      <div class="folder-filter cf-parent" id="nfParentDd">
+        <button class="folder-filter__trigger" id="nfParentTrigger" type="button"
+                aria-expanded="false" aria-haspopup="listbox">
+          <span class="folder-filter__value">
+            <span class="folder-filter__label" id="nfParentLabel">None — create at top level</span>
+          </span>
+          <span class="folder-filter__chevron">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </button>
+        <div class="folder-filter__list" id="nfParentList" role="listbox" hidden></div>
+      </div>
+      <span class="cf-field__hint">Folders can nest up to 3 levels.</span>
+    </label>
+  </div>
+  <footer class="cf-modal__footer">
+    <button class="cf-btn cf-btn--secondary" id="nfCancel">Cancel</button>
+    <button class="cf-btn cf-btn--primary" id="nfCreate">Create</button>
+  </footer>
+</div>
+
+<!-- GLB-27, before the page scripts: pages REGISTER capabilities on it
+     (`LMSAiPanel.register`), so it has to exist when they run. Loading it
+     last silently cost `ASM-02.B` its provider and the canned demo answer
+     came back instead. It self-mounts on first open, so early is free. -->
+<script src="lms-ai-panel.js"></script>
+<script src="_objects.seed.js"></script>
+<!-- GLB-30 (`lms-add-to-course.js`), and on THIS page no longer as a panel:
+     `OBJ-01` stopped offering *Add to course* on 2026-10-26 (owner call), so
+     nothing here opens it. It stays loaded because the module also owns the
+     live half of the used-in graph (`courses()`) and the course status
+     vocabulary (`STATUS_META`), which `DOM-129`'s *Used in* list reads. The
+     panel itself is still `ASM-01`'s and `CRS-03`'s. -->
+
+<script src="_scorm.seed.js"></script>
+<script src="_skills.seed.js"></script>
+<!-- The competency taxonomy, for the Details tab's Competencies field
+     (owner call 2026-09-07). Behaviours, and no free text here either. -->
+<script src="_competencies.seed.js"></script>
+<script src="_media.seed.js"></script>
+<!-- GLB-28 · the SHARED content shelf. Before the per-module folder seeds,
+     which are now aliases of it (owner call 2026-09-04): one tree for objects
+     and assessments, so one folder-access rule covers both. -->
+<script src="_content-folders.seed.js"></script>
+<script src="lms-content-folders.js"></script>
+<script src="_object-folders.seed.js"></script>
+<script src="lms-object-store.js"></script>
+<!-- DOM-115 · version history, shared with CRS-01 and CRS-03. -->
+<script src="_versions.seed.js"></script>
+<script src="lms-version-history.js"></script>
+<!-- `DOM-114` lists real courses and writes real outlines, so it needs the course
+     seed and `GLB-20` — the same pair `CRS-01` reads through. -->
+<script src="_course-folders.seed.js"></script>
+<!-- The full course list `DOM-114` picks from — 23 rows, not just the three with
+     seeded outlines. Must follow the folder seed, which it reads ids from. -->
+<script src="_courses.seed.js"></script>
+<script src="_course-outlines.seed.js"></script>
+<script src="lms-course-store.js"></script>
+<script src="lms-toast.js"></script>
+<script src="lms-folders.js"></script>
+<!-- GLB-29 · move-to dialog. After `lms-folders.js`, whose tree it reads, and
+     before the page script that opens it. -->
+<script src="lms-move-to.js"></script>
+<!-- GLB-30 · add-to-course panel. Before the page script, which registers
+     what "add" writes. -->
+<script src="lms-add-to-course.js"></script>
+<script src="lms-folder-panel.js"></script>
+<script src="lms-doc-viewer.js"></script>
+<!-- `GLB-53` · Sapien's own pictograms, by library name. Before the module
+     that uses them. -->
+<script src="lms-icons.js"></script>
+<script src="lms-lo-preview.js"></script>
+<script src="lms-page-composer.js"></script>
+<!-- Counts for the Content Library tabs: this page renders the other two
+     tabs' badges, so it needs their seeds. Loaded before `lms-nav.js`,
+     which reads them as it renders the row. -->
+<script src="_assessments.seed.js"></script>
+<script src="_questions.seed.js"></script>
+<!-- ILTs is a Content Library tab as of 2026-09-09; its badge counts sessions. -->
+<script src="_ilt.seed.js"></script>
+<!-- `DOM-122` restricts a folder to named audiences. -->
+<script src="_segments.seed.js"></script>
+<!-- DOM-99 · the Add menu's one level of submenu. -->
+<script src="lms-menu.js"></script>
+<script src="lms-zip.js"></script>
+<!-- `SPC-01` · spaces. Before `lms-nav.js`, which turns the module strip into
+     the space breadcrumb when `?space=` is present, and before the page script,
+     which scopes its list to the space. -->
+<script src="_spaces.seed.js"></script>
+<script src="lms-space-store.js"></script>
+<!-- `SPC-02.1` / `SPC-03` · the space panel, which also self-installs the
+     `lms:space-action` listener behind the in-space strip's gear and kebab. Its
+     dependencies (`GLB-23` dropdown, confirm, menu, toast, segments) are listed
+     with it so a page gains the whole action rather than half of it. -->
+<!-- `GLB-39` before the panel that reads it (2026-09-29). The space settings
+     panel draws the colour swatches from `LMSSpaceMark.swatches()`, and this
+     module was loaded on `spaces.html` alone — every other host of the panel
+     would have rendered the panel without its colour field. -->
+<script src="lms-space-mark.js"></script>
+<script src="lms-space-panel.js"></script>
+<script src="lms-nav.js"></script>
+<script src="lms-empty-state.js"></script>
+<!-- `GLB-40` · the first-run empty state and its switch in the global header.
+     After `lms-empty-state.js`, which draws the illustration and the words, and
+     after `lms-nav.js` so the header rail it injects into exists. No call site —
+     the module finds the page by filename and does nothing on the ones it does
+     not know. -->
+<script src="lms-first-run.js"></script>
+<script src="lms-scorm-player.js"></script>
+<script src="lms-file-read.js"></script>
+<!-- `GLB-37`. The audio bar `DOM-78`'s stage draws; before `DOM-78`, which
+     calls it on mount. -->
+<!-- `GLB-38`. The material list `CRS-03` and `DOM-145` both draw. -->
+<script src="lms-materials.js"></script>
+<script src="lms-audio-player.js"></script>
+<script src="lms-rte.js"></script>
+    <script src="_audit.seed.js"></script>
+<script src="lms-audit-log.js"></script>
+<script src="lms-unpublished.js"></script>
+<script src="lo-authoring-panel.js"></script>
+<script src="lms-dropdown.js"></script>
+<!-- DOM-133 · Upload modal. Clicking Add ▸ Upload opens this rather than the OS
+     file dialog straight away (owner call 2026-09-02): the dialog gave no chance
+     to say what the library accepts, so the formats were only discoverable by
+     being refused. Dropping on the TABLE still bypasses this entirely — that
+     gesture is for someone who already knows. -->
+<div class="cf-blanket" id="upBlanket" hidden></div>
+<div class="cf-modal cf-modal--browse" id="upModal" role="dialog" aria-modal="true" aria-labelledby="up-title" hidden>
+  <header class="cf-modal__header">
+    <h2 class="cf-modal__title" id="up-title">Upload Learning Objects</h2>
+    <button class="cf-modal__close" type="button" id="upClose" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </header>
+  <div class="cf-modal__body">
+    <div class="cb-drop cb-drop--lg" id="upDrop" tabindex="0" role="button" aria-label="Upload learning objects">
+      <span class="cb-drop__icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+      <span class="cb-drop__text">Drag and drop to upload or <span class="cb-drop__link">Browse Files</span></span>
+    </div>
+    <!-- The loader replaces the dropzone while a batch runs: two live targets,
+         one of them mid-upload, is an invitation to start a second batch on top
+         of the first. -->
+    <!-- `DOM-157`. One row per file, replacing the single batch bar: eight files
+         behind *3 of 8* cannot say which one is the slow one. The same markup is
+         what the background pill's hover card draws, because they are one list.
+         `upProgress` below is the batch line it supersedes — kept for the sinks
+         that still have no item list (a drop on the TABLE reports to a toast). -->
+    <div class="up-list" id="upList" hidden></div>
+    <div class="up-progress" id="upProgress" hidden>
+      <p class="up-progress__label" id="upProgressLabel">Uploading…</p>
+      <div class="up-progress__track"><span class="up-progress__bar" id="upProgressBar"></span></div>
+    </div>
+    <div class="up-formats" id="upFormats"></div>
+  </div>
+  <footer class="cf-modal__footer">
+    <!-- Only while a batch runs, and it is the PRIMARY then: the admin who opened
+         this dialog has already decided to upload, and the question the footer
+         has to answer mid-batch is *do I have to stand here?* — not *do I want to
+         close this?*. Close is disabled during a batch (it always was), so
+         without this the dialog is a wait with no way out. -->
+    <button class="cf-btn cf-btn--primary" type="button" id="upBackground" hidden>Upload in background</button>
+    <button class="cf-btn cf-btn--secondary" type="button" id="upDone">Close</button>
+  </footer>
+</div>
+
+<!-- `GLB-19`. Archiving confirms, from the row and from the bulk bar. -->
+<script src="lms-confirm.js"></script>
+<!-- `DOM-100`. The Languages field picks an existing object as a language's
+     equivalent; `OBJ-05` below is the other route, for a file on disk. -->
+<script src="lms-pill-filter.js"></script>
+<script src="lms-content-picker.js"></script>
+<script src="lms-bulk-upload.js"></script>
+<!-- `DOM-157` · the upload job, and the pill it moves to. Before the page
+     script, which hands it the batch. -->
+<script src="lms-upload-monitor.js"></script>
+<script src="lms-views.js"></script>
+<!-- GLB-16 · tooltip portal, before the page script: the initial render marks
+     truncated cells through it. -->
+<script src="lms-tooltip.js"></script>
+<!-- `DOM-156` · composing a reminder. `OBJ-01`'s pending-approval card nudges
+     the approver through the same panel every other Nudge in the product opens,
+     rather than firing a toast about a message nobody wrote.
+     🚩 `lms-people.js` FIRST, and it is not optional: `DOM-156`'s body calls
+     `LMSPeople` for the recipient block, so loading the panel without it throws
+     inside `open()` — the card closed, nothing appeared, and the only sign was
+     a ReferenceError. `CRS-10` carries the same pair; `lms-rte`, `lms-dropdown`
+     and `lms-confirm`, the panel's other dependencies, this page already had. -->
+<script src="lms-people.js"></script>
+<script src="lms-nudge.js"></script>
+<!-- DOM-122 · folder access, shared with CRS-01. -->
+<!-- DOM-129 · used-in list. Needs the course seed: the usage export resolves
+     its course ids by title against it. -->
+<script src="_usage.seed.js"></script>
+<script src="lms-used-in.js"></script>
+<script src="lms-folder-access.js"></script>
+<script src="lms-object-actions.js"></script>
+<!-- GLB-21 + GLB-47 — a merged space's assessment rows are written through the
+     store and acted on by its record-actions module, the same pair ASM-01 uses. -->
+<script src="lms-assessment-store.js"></script>
+<script src="lms-assessment-actions.js"></script>
+<script src="lms-change-mark.js"></script>
+<script src="lms-lo-preview-panel.js"></script>
+<script src="learning-objects.js"></script>
+</body>
+</html>

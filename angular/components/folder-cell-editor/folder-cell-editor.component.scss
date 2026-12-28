@@ -1,0 +1,149 @@
+@use '../../../src/styles/sds-typography' as sds;
+
+:host { display: block; position: relative; }
+
+.folder-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-gap-4);
+  min-height: var(--sds-size-24);
+}
+
+.folder-cell__name {
+  color: var(--sds-text-neutral-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  @include sds.sds-body-m-book;
+
+  &--no-folder { color: var(--sds-text-neutral-label); }
+}
+
+.folder-cell__edit {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sds-size-20);
+  height: var(--sds-size-20);
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--sds-border-radius-4);
+  color: var(--sds-icon-feedback-active);   // blue: this is an edit affordance
+  cursor: pointer;
+
+  // Revealed on row hover or keyboard focus — kept in the layout at all times
+  // (opacity, not display) so the cell never reflows.
+  opacity: 0;
+  transition: opacity 100ms ease;
+
+  &:hover { background: var(--sds-bg-neutralBlue-light1); }
+  &:focus-visible { opacity: 1; outline: 2px solid var(--sds-border-neutralBlue-active); }
+  &:disabled { cursor: not-allowed; }
+}
+
+// Row hover reveals the affordance. `tr:hover` is owned by the table; this
+// mirror hook lets the cell respond without the table reaching inside it.
+:host-context(tr:hover) .folder-cell__edit,
+:host-context(tr:focus-within) .folder-cell__edit { opacity: 1; }
+
+.folder-cell__editor { position: relative; width: 100%; }
+
+.folder-cell__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sds-gap-4);
+  width: 100%;
+  height: var(--sds-size-32);
+  padding: 0 var(--sds-padding-8);
+  background: var(--sds-bg-neutralWhite-default);
+  border: var(--sds-border-weight-small) solid var(--sds-border-neutralBlue-active);
+  border-radius: var(--sds-border-radius-4);
+  color: var(--sds-text-neutral-body);
+  cursor: pointer;
+  @include sds.sds-body-m-book;
+
+  &--open { border-radius: var(--sds-border-radius-4) var(--sds-border-radius-4) 0 0; }
+}
+
+.folder-cell__trigger-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@use '../../../src/styles/sds-overlay' as overlay;
+
+.folder-cell__list {
+  @include overlay.sds-overlay-fixed;   // see _sds-overlay.scss for why
+  min-width: 180px;
+  overscroll-behavior: contain;   // inner scroll must not chain to the page
+  max-height: 220px;
+  overflow-y: auto;
+  padding: var(--sds-padding-4) 0;
+  background: var(--sds-bg-neutralWhite-default);
+  border: var(--sds-border-weight-small) solid var(--sds-border-neutralBlue-active);
+  border-top: none;
+  border-radius: 0 0 var(--sds-border-radius-8) var(--sds-border-radius-8);
+  box-shadow: var(--sds-boxShadow-level1);
+}
+
+.folder-cell__option {
+  display: block;
+  width: 100%;
+  padding: var(--sds-padding-6) var(--sds-padding-8);
+  background: none;
+  border: none;
+  text-align: left;
+  color: var(--sds-text-neutral-body);
+  cursor: pointer;
+  @include sds.sds-body-m-book;
+
+  &:hover { background: var(--sds-bg-neutralBlue-light1); }
+
+  &--selected {
+    background: var(--sds-bg-neutralBlue-light1);
+    color: var(--sds-text-link-default);
+  }
+}
+
+.folder-cell__search {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  color: var(--sds-text-neutral-body);
+  @include sds.sds-body-m-book;
+
+  &::placeholder { color: var(--sds-text-neutral-label); }
+}
+
+.folder-cell__empty {
+  padding: var(--sds-padding-8);
+  color: var(--sds-text-neutral-label);
+  @include sds.sds-body-m-book;
+}
+
+.fld-label { display: inline-flex; align-items: center; gap: 2px; min-width: 0; }
+
+.fld-chev {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sds-size-16);
+  height: var(--sds-size-16);
+  margin-right: 2px;
+  border-radius: var(--sds-border-radius-2);
+  color: var(--sds-text-neutral-label);
+  cursor: pointer;
+  transition: transform 120ms ease;
+
+  &:hover { background: var(--sds-bg-neutralGrey-light2); }
+  &--open { transform: rotate(90deg); }
+  &--leaf { cursor: default; pointer-events: none; }
+}

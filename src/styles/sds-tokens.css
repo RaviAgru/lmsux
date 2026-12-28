@@ -1,0 +1,179 @@
+/* ============================================================================
+   Sapien Design System — Token Foundation
+   Source of truth: SDS-Reference.md (Figma file EIr5CEfAzgj6zaOS1aDuWV)
+   Every color / spacing / radius / typography value below is an SDS token.
+   No raw hex is used in component CSS — only var(--sds-*) references.
+   ========================================================================== */
+
+/* ---- Darwin Sans font faces (dual-source for portability) -----------------
+   NOTE: drop DarwinSans-*.otf into assets/fonts/ on integration. Falls back to
+   Segoe UI / system sans until then. ---------------------------------------- */
+@font-face {
+  /* 300 400: one registration serving BOTH weights (T-01, §12.248). Book IS 400 in
+     SDS; the 300 stays because D65 says Light renders as Book. Before this range,
+     400 fell through to the Medium file and 600 to Bold — weights nobody chose. */
+  font-family: 'DarwinSans'; font-weight: 300 400; font-style: normal; font-display: swap;
+  src: url('../assets/fonts/DarwinSans-Book.otf') format('opentype');
+}
+@font-face {
+  font-family: 'DarwinSans'; font-weight: 500; font-style: normal; font-display: swap;
+  src: url('../assets/fonts/DarwinSans-Medium.otf') format('opentype');
+}
+@font-face {
+  font-family: 'DarwinSans'; font-weight: 700; font-style: normal; font-display: swap;
+  src: url('../assets/fonts/DarwinSans-Bold.otf') format('opentype');
+}
+
+:root {
+  /* ---- Typography composites (split into 3 vars each, per SDS engineering spec) ---- */
+  --sds-title-l-bold-font-size: 40px;      --sds-title-l-bold-font-weight: 700;   --sds-title-l-bold-line-height: 48px;
+  --sds-title-m-bold-font-size: 32px;      --sds-title-m-bold-font-weight: 700;   --sds-title-m-bold-line-height: 40px;
+  --sds-title-s-bold-font-size: 24px;      --sds-title-s-bold-font-weight: 700;   --sds-title-s-bold-line-height: 32px;
+  --sds-title-s-medium-font-size: 24px;    --sds-title-s-medium-font-weight: 500; --sds-title-s-medium-line-height: 32px;
+  --sds-title-xs-bold-font-size: 20px;     --sds-title-xs-bold-font-weight: 700;  --sds-title-xs-bold-line-height: 24px;
+  --sds-title-xs-medium-font-size: 20px;   --sds-title-xs-medium-font-weight: 500;--sds-title-xs-medium-line-height: 24px;
+  --sds-title-xxs-bold-font-size: 16px;    --sds-title-xxs-bold-font-weight: 700; --sds-title-xxs-bold-line-height: 20px;
+  --sds-title-xxs-medium-font-size: 16px;  --sds-title-xxs-medium-font-weight: 500;--sds-title-xxs-medium-line-height: 20px;
+
+  --sds-body-l-bold-font-size: 16px;       --sds-body-l-bold-font-weight: 700;    --sds-body-l-bold-line-height: 20px;
+  --sds-body-l-medium-font-size: 16px;     --sds-body-l-medium-font-weight: 500;  --sds-body-l-medium-line-height: 20px;
+  --sds-body-l-book-font-size: 16px;       --sds-body-l-book-font-weight: 400;    --sds-body-l-book-line-height: 24px;
+  --sds-body-m-bold-font-size: 14px;       --sds-body-m-bold-font-weight: 700;    --sds-body-m-bold-line-height: 18px;
+  --sds-body-m-medium-font-size: 14px;     --sds-body-m-medium-font-weight: 500;  --sds-body-m-medium-line-height: 18px;
+  --sds-body-m-book-font-size: 14px;       --sds-body-m-book-font-weight: 400;    --sds-body-m-book-line-height: 18px;
+  --sds-body-s-bold-font-size: 12px;       --sds-body-s-bold-font-weight: 700;    --sds-body-s-bold-line-height: 16px;
+  --sds-body-s-medium-font-size: 12px;     --sds-body-s-medium-font-weight: 500;  --sds-body-s-medium-line-height: 16px;
+  --sds-body-s-book-font-size: 12px;       --sds-body-s-book-font-weight: 400;    --sds-body-s-book-line-height: 16px;
+  --sds-caption-bold-font-size: 10px;      --sds-caption-bold-font-weight: 700;   --sds-caption-bold-line-height: 14px;
+  --sds-caption-medium-font-size: 10px;    --sds-caption-medium-font-weight: 500; --sds-caption-medium-line-height: 14px;
+
+  /* ---- Background ---- */
+  --sds-bg-primary-active: #202020;
+  --sds-bg-primary-hover: #4d4d4d;
+  --sds-bg-primary-disabled: #e9e9e9;
+  --sds-bg-primary-full: #131313;
+  --sds-bg-neutralWhite-default: #ffffff;
+  --sds-bg-neutralGrey-light1: #fbfbfb;
+  --sds-bg-neutralGrey-light2: #f6f6f6;
+  --sds-bg-neutralGrey-light3: #f2f2f2;
+  --sds-bg-neutralGrey-light4: #e9e9e9;
+  --sds-bg-neutralGrey-hover: #e9e9e9;
+  --sds-bg-neutralGrey-default: #d2d2d2;
+  --sds-bg-neutralGrey-disabled: #e9e9e9;
+  --sds-bg-neutralBlue-light1: #fafdff; /* Figma's value (T-04, owner call OC-4 2026-11-14): table header band, builder canvases, selected tiles */
+  --sds-bg-neutralBlue-default: #d9efff;
+  --sds-bg-neutralBlue-hover: #aed7ff;
+  --sds-bg-neutralBlue-active: #0183ff;
+  --sds-bg-neutralCharcoal-default: #202020;
+  --sds-bg-overlay-blanket: rgba(32, 32, 32, 0.48);
+  --sds-bg-feedback-successHigh: #00a251;
+  --sds-bg-feedback-successMid: #99dab9;
+  --sds-bg-feedback-successLow: #e5f6ee;
+  --sds-bg-feedback-errorHigh: #ff2323;
+  --sds-bg-feedback-errorMid: #ffa7a7;
+  --sds-bg-feedback-errorLow: #ffe9e9;
+  --sds-bg-feedback-warningHigh: #ffd22c; /* Figma's yellow (T-06); the amber #ffad0d lives on border-feedback-warningHigh and text-feedback-warning */
+  --sds-bg-feedback-warningMid: #ffdf9e;
+  --sds-bg-feedback-warningLow: #fff7e5;
+  --sds-bg-feedback-infoHigh: #0183ff;
+  --sds-bg-feedback-infoMid: #8bc1ff;
+  --sds-bg-feedback-infoLow: #d0ebff;
+
+  /* ---- Border ---- */
+  --sds-border-primary-subtle: var(--sds-border-neutralGrey-light2); /* not a Figma name; alias, T-11 */
+  --sds-border-primary-default: #a6a6a6;
+  --sds-border-primary-disabled: #e9e9e9;
+  --sds-border-primary-full: #202020;
+  --sds-border-neutralGrey-light1: #f6f6f6;
+  --sds-border-neutralGrey-light2: #e9e9e9;
+  /* Figma's light-4 (#d2d2d2) — NOT its light-3 (#e9e9e9). Alias, T-11. */
+  --sds-border-neutralGrey-light3: var(--sds-border-neutralGrey-light-4);
+  --sds-border-neutralGrey-hover: #797979;
+  --sds-border-neutralGrey-default: #a6a6a6;
+  --sds-border-neutralBlue-default: #99cdff;
+  --sds-border-neutralBlue-active: #0183ff;
+  --sds-border-feedback-successMid: #99dab9;
+  --sds-border-feedback-errorHigh: #ff2323;
+  --sds-border-feedback-errorMid: #ffa7a7;
+  --sds-border-feedback-warningMid: #ffdf9e;
+  --sds-border-feedback-infoMid: #8bc1ff;
+
+  /* ---- Text ---- */
+  --sds-text-neutral-title: #131313;
+  --sds-text-neutral-label: #4d4d4d;
+  /* text-neutral-body lives in the supplement (#202020, Figma's value); the #4d4d4d
+     line that used to sit here was dead — overridden there — and misled the audit once. */
+  /* Figma's value (T-03, owner call OC-4 2026-11-14) — placeholder and helper text only;
+     below AA on white (2.43:1), accepted knowingly. Meta text uses labelLight. */
+  --sds-text-neutral-ghost: #a6a6a6;
+  --sds-text-neutral-disabled: #a6a6a6;
+  --sds-text-neutral-negative: #ffffff;
+  --sds-text-feedback-error: #ff2323;
+  --sds-text-feedback-success: #00a251;
+  --sds-text-feedback-warning: #ffad0d;
+  --sds-text-link-default: #0183ff;
+  --sds-text-link-hover: #0052c5;
+
+  /* ---- Icon ---- */
+  /* Local names kept as ALIASES of Figma's icon-neutralGrey-* (T-11, 2026-11-14):
+     value-equal, so nothing moves; rename the uses at leisure, then delete. */
+  --sds-icon-neutral-default: var(--sds-icon-neutralGrey-lighter);
+  --sds-icon-neutral-hover: var(--sds-icon-neutralGrey-hover);
+  --sds-icon-neutral-label: var(--sds-icon-neutralGrey-default);
+  --sds-icon-neutral-negative: var(--sds-icon-neutralGrey-negative);
+  --sds-icon-feedback-active: #0183ff;
+  --sds-icon-feedback-error: #ff2323;
+  --sds-icon-feedback-success: #00a251;
+  --sds-icon-feedback-warning: #ffad0d;
+
+  /* ---- Spacing ---- */
+  --sds-gap-2: 2px;   --sds-gap-4: 4px;   --sds-gap-6: 6px;   --sds-gap-8: 8px;
+  --sds-gap-10: 10px; --sds-gap-12: 12px; --sds-gap-16: 16px; --sds-gap-20: 20px;
+  --sds-gap-24: 24px; --sds-gap-32: 32px;
+  --sds-padding-2: 2px;   --sds-padding-4: 4px;   --sds-padding-6: 6px;   --sds-padding-8: 8px;
+  --sds-padding-10: 10px; --sds-padding-12: 12px; --sds-padding-16: 16px; --sds-padding-20: 20px;
+  --sds-padding-24: 24px; --sds-padding-28: 28px; --sds-padding-32: 32px;
+
+  /* ---- Border radius ---- */
+  --sds-border-radius-2: 2px;
+  --sds-border-radius-4: 4px;
+  --sds-border-radius-8: 8px;
+  --sds-border-radius-12: 12px;
+  --sds-border-radius-24: 24px;
+  --sds-border-radius-full: 999px;
+
+  /* ---- Elevation (panel / dropdown shadows from SDS specs) ---- */
+  --sds-shadow-panel: -4px 0 24px rgba(32, 32, 32, 0.14);
+  --sds-shadow-dropdown: 0 8px 8px rgba(32, 32, 32, 0.16);
+  --sds-shadow-modal: 0 8px 16px rgba(32, 32, 32, 0.08);
+}
+
+/* ---- Reset ---- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+body {
+  font-family: 'DarwinSans', 'Segoe UI', system-ui, sans-serif;
+  background: var(--sds-bg-neutralGrey-light2);
+  color: var(--sds-text-neutral-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button { font-family: inherit; cursor: pointer; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+
+/* ---- Typography helpers (expand composite tokens; SCSS @include equivalent) ---- */
+.sds-title-s-bold   { font-size: var(--sds-title-s-bold-font-size);   font-weight: var(--sds-title-s-bold-font-weight);   line-height: var(--sds-title-s-bold-line-height); }
+.sds-title-xs-bold  { font-size: var(--sds-title-xs-bold-font-size);  font-weight: var(--sds-title-xs-bold-font-weight);  line-height: var(--sds-title-xs-bold-line-height); }
+.sds-title-xxs-bold { font-size: var(--sds-title-xxs-bold-font-size); font-weight: var(--sds-title-xxs-bold-font-weight); line-height: var(--sds-title-xxs-bold-line-height); }
+.sds-title-xxs-medium { font-size: var(--sds-title-xxs-medium-font-size); font-weight: var(--sds-title-xxs-medium-font-weight); line-height: var(--sds-title-xxs-medium-line-height); }
+.sds-body-l-bold    { font-size: var(--sds-body-l-bold-font-size);    font-weight: var(--sds-body-l-bold-font-weight);    line-height: var(--sds-body-l-bold-line-height); }
+.sds-body-l-medium  { font-size: var(--sds-body-l-medium-font-size);  font-weight: var(--sds-body-l-medium-font-weight);  line-height: var(--sds-body-l-medium-line-height); }
+.sds-body-m-bold    { font-size: var(--sds-body-m-bold-font-size);    font-weight: var(--sds-body-m-bold-font-weight);    line-height: var(--sds-body-m-bold-line-height); }
+.sds-body-m-medium  { font-size: var(--sds-body-m-medium-font-size);  font-weight: var(--sds-body-m-medium-font-weight);  line-height: var(--sds-body-m-medium-line-height); }
+.sds-body-m-book    { font-size: var(--sds-body-m-book-font-size);    font-weight: var(--sds-body-m-book-font-weight);    line-height: var(--sds-body-m-book-line-height); }
+.sds-body-s-medium  { font-size: var(--sds-body-s-medium-font-size);  font-weight: var(--sds-body-s-medium-font-weight);  line-height: var(--sds-body-s-medium-line-height); }
+.sds-body-s-book    { font-size: var(--sds-body-s-book-font-size);    font-weight: var(--sds-body-s-book-font-weight);    line-height: var(--sds-body-s-book-line-height); }
+.sds-caption-medium { font-size: var(--sds-caption-medium-font-size); font-weight: var(--sds-caption-medium-font-weight); line-height: var(--sds-caption-medium-line-height); }

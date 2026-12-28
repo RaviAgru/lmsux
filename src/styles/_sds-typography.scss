@@ -1,0 +1,48 @@
+// =============================================================================
+// SDS typography mixins
+// -----------------------------------------------------------------------------
+// Every type style in the product goes through one of these. Never set
+// font-size / weight / line-height directly in a component.
+//
+// Values mirror the SDS type scale as exported in sds-tokens.css; the mixins
+// exist so components read as `@include sds.sds-body-m-medium;` rather than
+// repeating the var triplet. Font family is Darwin Sans throughout.
+// =============================================================================
+
+// Matches the family declared in sds-tokens.css — do not restate it per component.
+$sds-font-stack: 'DarwinSans', 'Segoe UI', system-ui, sans-serif;
+
+@mixin _type($size, $line, $weight) {
+  font-family: $sds-font-stack;
+  font-size: $size;
+  line-height: $line;
+  font-weight: $weight;
+  letter-spacing: 0;
+}
+
+// Titles
+@mixin sds-title-l-bold    { @include _type(24px, 32px, 700); }
+@mixin sds-title-m-bold    { @include _type(20px, 28px, 700); }
+@mixin sds-title-s-bold    { @include _type(18px, 24px, 700); }
+@mixin sds-title-s-medium  { @include _type(18px, 24px, 500); }
+@mixin sds-title-xs-bold   { @include _type(16px, 24px, 700); }
+@mixin sds-title-xs-medium { @include _type(16px, 24px, 500); }
+@mixin sds-title-xxs-bold  { @include _type(14px, 20px, 700); }
+@mixin sds-title-xxs-medium{ @include _type(14px, 20px, 500); }
+
+// Body
+@mixin sds-body-l-bold     { @include _type(16px, 24px, 700); }
+@mixin sds-body-l-medium   { @include _type(16px, 24px, 500); }
+// "Book" is weight 300 in SDS — the DarwinSans-Book face is registered at 300.
+// Using 400 here makes the browser synthesise a face instead of loading the real one.
+@mixin sds-body-l-book     { @include _type(16px, 24px, 300); }
+@mixin sds-body-m-bold     { @include _type(14px, 20px, 700); }
+@mixin sds-body-m-medium   { @include _type(14px, 20px, 500); }
+@mixin sds-body-m-book     { @include _type(14px, 18px, 300); }
+@mixin sds-body-s-bold     { @include _type(12px, 16px, 700); }
+@mixin sds-body-s-medium   { @include _type(12px, 16px, 500); }
+@mixin sds-body-s-book     { @include _type(12px, 16px, 300); }
+
+// Caption
+@mixin sds-caption-bold    { @include _type(10px, 14px, 700); }
+@mixin sds-caption-medium  { @include _type(10px, 14px, 500); }

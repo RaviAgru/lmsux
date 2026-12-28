@@ -1,0 +1,38 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="122.148" height="122.148" viewBox="0 0 122.148 122.148" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 1937254157">
+<g id="Group 1937254156">
+<g id="guide">
+</g>
+<path id="Vector 9596" d="M37.7951 20.707L44.2753 48.7757C44.8061 51.0747 43.3236 52.9384 40.9641 52.9384C38.6047 52.9384 36.2617 51.0747 35.7309 48.7757L27.6822 13.9131C26.293 7.89583 30.1731 3.01789 36.3487 3.01789H58.3609C64.5365 3.01789 70.6689 7.89584 72.0581 13.9131L79.9827 48.2386C80.582 50.8342 78.9082 52.9384 76.2443 52.9384C73.5804 52.9384 70.9351 50.8342 70.3358 48.2386L63.9796 20.707C62.5905 14.6898 56.458 9.81181 50.2825 9.81181H46.4616C40.286 9.81181 36.406 14.6898 37.7951 20.707Z" fill="white" stroke="#141414" stroke-width="0.5" stroke-linecap="round"/>
+<path id="Vector 9595" d="M21.6298 47.065C23.9298 44.5378 28.8762 41.0468 30.8809 39.673C31.2935 39.3903 31.8537 39.6279 31.9459 40.1195L44.7183 108.154C44.7818 108.492 45.0709 108.734 45.4149 108.725C63.8314 108.206 99.3844 108.926 99.0576 110.233C98.7399 111.504 92.9891 115.223 87.5836 118.474C87.1649 118.726 86.6962 118.862 86.2076 118.87C74.0684 119.076 49.1139 119.343 40.6996 118.858C32.1114 118.362 28.7256 111.907 28.1062 108.742C25.0783 93.1203 18.9812 60.5977 18.816 55.4777C18.6509 50.3578 20.692 48.0956 21.6298 47.065Z" fill="#141414" stroke="#141414" stroke-width="0.5" stroke-linecap="round"/>
+<path id="Vector 9594" d="M36.7775 102.962C35.1259 99.6584 30.0335 66.9018 27.6938 50.9363C26.1886 40.6654 31.1001 38.6104 38.0162 38.3429C49.0957 38.2741 73.2778 38.3842 81.3706 39.3752C89.4634 40.3662 93.964 48.5966 95.2027 52.5879C97.4048 63.3921 102.139 87.3953 103.461 96.9745C104.764 106.426 99.4763 111.027 96.5587 112.206C96.4799 112.238 96.4017 112.252 96.3167 112.252H52.2612C43.1775 112.252 38.842 107.091 36.7775 102.962Z" fill="white" stroke="#141414" stroke-width="0.5" stroke-linecap="round"/>
+<g id="Group 1937254042">
+<circle id="Ellipse 3605" cx="18.3657" cy="18.3657" r="18.3657" transform="matrix(1 0 0.104528 0.994522 45.2575 56.8708)" fill="#61ACFF"/>
+<circle id="Ellipse 3606" cx="23.2785" cy="23.2785" r="23.2785" transform="matrix(1 0 0.104528 0.994522 39.8312 51.9849)" stroke="#141414" stroke-width="0.5" stroke-linecap="round" stroke-dasharray="3.01 3.01"/>
+<!-- 🚩 A TICK, NOT AN EXCLAMATION (owner call 2026-10-05: *"for second, remove
+     exclaimation and put a tick instead"*). This is `sds-illus-locked.svg` with
+     the bar and dot of `Group 1937254042`'s mark swapped for a check, and a
+     SEPARATE FILE rather than an edit to that one: the original is `GLB-33`'s
+     *you do not have access* art, where an exclamation is the whole point. Here
+     the lock is illustrating *decides who can reach it* — a boundary working as
+     intended, not a wall somebody has hit.
+     Drawn in the DISC'S OWN transform (`Ellipse 3605`'s matrix) so it inherits
+     the same slight lean every other element of this illustration has, and
+     centred on the disc's local centre (18.3657, 18.3657) at r 18.3657. -->
+<path id="Vector check" d="M10.5 18.9L15.9 24.3L26.6 12.6"
+      transform="matrix(1 0 0.104528 0.994522 45.2575 56.8708)"
+      stroke="white" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</g>
+</g>
+<g id="Group 1937254142">
+<path id="Vector 9770" d="M101.546 46.2443C105.819 48.3807 107.932 43.179 112.084 43.4654C113.427 43.558 114.573 44.392 114.979 44.7974" stroke="black" stroke-width="0.5" stroke-linecap="round"/>
+<path id="Vector 9771" d="M101.546 48.7338C105.819 50.8702 107.932 45.6685 112.084 45.9549C113.427 46.0475 114.573 46.8815 114.979 47.2869" stroke="black" stroke-width="0.5" stroke-linecap="round"/>
+</g>
+<path id="Vector 9772" d="M97.6066 22.2254L100.907 19.5616" stroke="black" stroke-width="0.5" stroke-linecap="round"/>
+<g id="Group 1937254143">
+<path id="Vector 9773" d="M16.9516 77.9845L12.6811 74.8646" stroke="black" stroke-width="0.5" stroke-linecap="round"/>
+<path id="Vector 9774" d="M16.0196 79.421L13.0355 79.5398" stroke="black" stroke-width="0.5" stroke-linecap="round"/>
+</g>
+<rect id="Rectangle 34628472" x="19.2646" y="30.6242" width="1.94301" height="1.94301" fill="#141414"/>
+</g>
+</svg>

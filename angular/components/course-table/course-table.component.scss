@@ -1,0 +1,336 @@
+@use '../../../src/styles/sds-typography' as sds;
+@use '../../../src/styles/sds-scrollbar' as scroll;
+
+:host { display: block; }
+
+// Border and radius live on the page-level shell so the pagination row and the
+// bulk bar that overlays it sit inside the same bordered surface.
+.course-table {
+  position: relative;
+  background: var(--sds-bg-neutralWhite-default);
+  border-radius: var(--sds-border-radius-8) var(--sds-border-radius-8) 0 0;
+  overflow: hidden;
+}
+
+// The scroll container. Only this element scrolls; the pinned action column
+// below rides along via `position: sticky`.
+// The header sticks to THIS container, not the viewport — `overflow` makes it
+// the scrollport. So the region needs a bounded height, otherwise there is no
+// internal scroll for the header to stick against and it would scroll off with
+// the page. Override `--lms-table-max-height` per page if needed.
+.course-table__scroll {
+  overflow: auto;
+  max-height: var(--lms-table-max-height, calc(100vh - 300px));
+  @include scroll.sds-scrollbar;
+}
+
+.course-table__table {
+  width: 100%;
+  border-collapse: separate;   // `collapse` drops borders on sticky cells
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+// --- Header ------------------------------------------------------------------
+
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 4;                 // above the body's sticky action cells (2)
+  height: 40px;
+  padding: 0 var(--sds-padding-12);
+  background: var(--sds-bg-neutralBlue-light1);
+  border-bottom: var(--sds-border-weight-small) solid var(--sds-border-neutralGrey-light2);
+  color: var(--sds-text-neutral-title);
+  text-align: left;
+  white-space: nowrap;
+  @include sds.sds-body-s-medium;
+}
+
+// --- Body --------------------------------------------------------------------
+
+tbody td {
+  height: 52px;
+  padding: 0 var(--sds-padding-12);
+  border-bottom: var(--sds-border-weight-small) solid var(--sds-border-neutralGrey-light2);
+  color: var(--sds-text-neutral-body);
+  vertical-align: middle;
+  @include sds.sds-body-m-book;
+}
+
+tbody tr:last-child td { border-bottom: none; }
+
+// Hover and selection share the same tint. Both selectors are qualified with
+// `tbody tr` so they outrank the plain `tbody td` background above — without
+// that, a selected row silently stays white.
+tbody tr:hover td,
+tbody tr.course-table__row--selected td {
+  background: var(--sds-bg-neutralBlue-light1);
+}
+
+// --- Pinned action column ----------------------------------------------------
+// Sticks to the right edge of the scroll container. The leading border and
+// shadow give the seam a visible edge so it reads as a fixed rail rather than
+// a column that happens to be last.
+
+.course-table__cell--actions {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  // 80px of buttons + 12px padding each side. Sized to content so the rail
+  // sits flush right instead of leaving dead space beside the kebab.
+  width: 104px;
+  min-width: 104px;
+  padding: 0 var(--sds-padding-12);
+  background: var(--sds-bg-neutralWhite-default);
+  border-left: var(--sds-border-weight-small) solid var(--sds-border-neutralGrey-light2);
+  box-shadow: var(--sds-boxShadow-level1);
+}
+
+// Sticky on both axes — pinned top and right — so it must outrank everything.
+thead .course-table__cell--actions {
+  z-index: 5;
+  background: var(--sds-bg-neutralBlue-light1);
+}
+
+// A sticky cell's `z-index: 2` makes it a stacking context, so a menu opened
+// inside it still paints below the sticky cells of later rows no matter how
+// high its own z-index. Fixed positioning escapes clipping but not stacking —
+// the cell itself has to be lifted while it holds an open overlay.
+.course-table__cell--actions:has(.row-actions__menu) { z-index: 20; }
+
+// Hover and selection must repaint the pinned cell too, or it visibly
+// detaches from its own row.
+tbody tr:hover .course-table__cell--actions,
+tbody tr.course-table__row--selected .course-table__cell--actions {
+  background: var(--sds-bg-neutralBlue-light1);
+}
+
+.course-table__col--actions { width: 104px; }
+
+// --- Cell contents -----------------------------------------------------------
+
+.course-table__cell--check {
+  width: 48px;
+  min-width: 48px;
+  padding-left: var(--sds-padding-16);
+  padding-right: 0;
+}
+
+.course-table__checkbox {
+  width: var(--sds-size-16);
+  height: var(--sds-size-16);
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--sds-bg-neutralBlue-active);
+}
+
+.course-table__link {
+  color: var(--sds-text-link-default);
+  text-decoration: none;
+  @include sds.sds-body-m-medium;
+
+  &:hover { color: var(--sds-text-link-hover); text-decoration: underline; }
+  &:focus-visible { outline: 2px solid var(--sds-border-neutralBlue-active); outline-offset: 2px; }
+}
+
+.course-table__contributor {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-gap-8);
+  min-width: 0;
+}
+
+.course-table__avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sds-size-24);
+  height: var(--sds-size-24);
+  border-radius: var(--sds-border-radius-full);
+  overflow: hidden;
+  // SDS avatar fallback gradient
+  background: linear-gradient(135deg,
+              var(--sds-border-neutralBlue-active) 0%,
+              var(--sds-text-link-hover) 100%);
+  color: var(--sds-bg-neutralWhite-default);
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+
+.course-table__avatar-initial {
+  text-transform: uppercase;
+  @include sds.sds-caption-medium;
+}
+
+.course-table__contributor-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.course-table__avatar-overflow {
+  flex: none;
+  padding: 0 var(--sds-padding-4);
+  background: var(--sds-bg-neutralGrey-light2);
+  color: var(--sds-text-neutral-label);
+  border-radius: var(--sds-border-radius-24);
+  @include sds.sds-caption-medium;
+}
+
+// [SDS: Status Tag V2] — pill with a 3px leading rule in the feedback colour
+.course-table__status {
+  display: inline-flex;
+  align-items: center;
+  height: var(--sds-size-20);
+  padding: 0 var(--sds-padding-8);
+  border-radius: var(--sds-border-radius-4);
+  border-left: var(--sds-border-weight-large) solid transparent;
+  @include sds.sds-body-s-medium;
+
+  &[data-tone='success'] {
+    background: var(--sds-bg-statusTag-successLow);
+    border-left-color: var(--sds-border-feedback-successHigh);
+    color: var(--sds-text-feedback-success);
+  }
+  &[data-tone='warning'] {
+    background: var(--sds-bg-feedback-warningLow);
+    border-left-color: var(--sds-text-feedback-warning);
+    color: var(--sds-text-feedback-warning);
+  }
+  &[data-tone='error'] {
+    background: var(--sds-bg-feedback-errorLow);
+    border-left-color: var(--sds-text-feedback-error);
+    color: var(--sds-text-feedback-error);
+  }
+  &[data-tone='info'] {
+    background: var(--sds-bg-neutralBlue-light1);
+    border-left-color: var(--sds-border-neutralBlue-active);
+    color: var(--sds-text-link-default);
+  }
+  &[data-tone='neutral'] {
+    background: var(--sds-bg-neutralGrey-light2);
+    border-left-color: var(--sds-bg-neutralGrey-default);
+    color: var(--sds-text-neutral-label);
+  }
+}
+
+// --- Loading & empty states --------------------------------------------------
+
+.course-table__state {
+  padding: var(--sds-padding-32) var(--sds-padding-24);
+  text-align: center;
+}
+
+.course-table__skeleton {
+  height: 52px;
+  margin-bottom: var(--sds-gap-4);
+  border-radius: var(--sds-border-radius-4);
+  background: var(--sds-bg-neutralGrey-light2);
+  animation: course-table-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes course-table-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.5; }
+}
+
+.course-table__empty-title {
+  margin: 0 0 var(--sds-gap-4);
+  color: var(--sds-text-neutral-title);
+  @include sds.sds-title-xxs-medium;
+}
+
+.course-table__empty-body {
+  margin: 0 0 var(--sds-gap-16);
+  color: var(--sds-text-neutral-label);
+  @include sds.sds-body-m-book;
+}
+
+.course-table__empty-cta {
+  height: var(--sds-size-32);
+  padding: 0 var(--sds-padding-16);
+  background: var(--sds-bg-primary-active);   // charcoal, never blue
+  border: none;
+  border-radius: var(--sds-border-radius-4);
+  color: var(--sds-bg-neutralWhite-default);
+  cursor: pointer;
+  @include sds.sds-body-m-medium;
+
+  &:hover { background: var(--sds-bg-primary-hover); }
+}
+
+.course-table__sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.course-table__language {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sds-gap-6);
+}
+
+// The hover card must escape the row, but the scroll container clips overflow.
+// Cells that host one opt out of clipping locally.
+.course-table__contributor .sds-tooltip-wrapper,
+.course-table__language .sds-tooltip-wrapper { position: static; }
+
+.course-table__contributor,
+.course-table__language { position: relative; }
+
+// --- Click-to-sort headers (ported from calibration-sds) ---------------------
+
+thead th.sortable {
+  cursor: pointer;
+  user-select: none;
+
+  // neutralBlue-default is one step deeper than the light1 header, so hover
+  // reads without inventing a token — the SDS export ships no neutralBlue-light2.
+  &:hover { background: var(--sds-bg-neutralBlue-default); }
+  &:hover .sort-ico { opacity: 0.55; }
+
+  &.is-sorted-asc .sort-ico,
+  &.is-sorted-desc .sort-ico {
+    opacity: 1;
+    color: var(--sds-text-neutral-title);
+  }
+}
+
+.sort-ico {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: var(--sds-gap-4);
+  color: var(--sds-text-neutral-label);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+
+  .sort-up, .sort-down { transition: opacity 0.12s ease; }
+}
+
+thead th.is-sorted-asc  .sort-ico .sort-down { opacity: 0.25; }
+thead th.is-sorted-desc .sort-ico .sort-up   { opacity: 0.25; }
+
+// Hover cards must escape the scroll container's clipping, so they are
+// viewport-positioned and placed by onHoverCardEnter(). See _sds-overlay.scss.
+:host ::ng-deep .sds-tooltip-card {
+  position: fixed;
+  top: auto;
+  left: auto;
+}
+
+// Caret flips when the card is placed above its trigger.
+:host ::ng-deep .sds-tooltip-card.is-above::before {
+  bottom: auto;
+  top: 100%;
+  border-bottom-color: transparent;
+  border-top-color: var(--sds-bg-neutralWhite-default);
+  filter: drop-shadow(0 2px 3px rgba(32, 32, 32, 0.08));
+}
+
+.course-table__empty-cell { color: var(--sds-text-neutral-label); }

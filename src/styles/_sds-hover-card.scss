@@ -1,0 +1,132 @@
+// =============================================================================
+// [SDS: Tooltip — node-id=6673-100376] — rich hover card variant
+// -----------------------------------------------------------------------------
+// Ported from calibration-sds (`.sds-tooltip-wrapper` / `.sds-tooltip-card`).
+// Use this when the tooltip carries structured content — a list of people, a
+// set of languages — rather than a single string. For plain text labels use
+// the attribute utility in `_sds-tooltip.scss` instead.
+//
+//   <span class="sds-tooltip-wrapper" tabindex="0">
+//     <span class="sds-badge sds-badge--neutral">+2</span>
+//     <span class="sds-tooltip-card" role="tooltip"> … </span>
+//   </span>
+// =============================================================================
+
+.sds-tooltip-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.sds-tooltip-card {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 0;
+  background: var(--sds-bg-neutralWhite-default);
+  color: var(--sds-text-neutral-body);
+  font-size: var(--sds-body-s-book-font-size);
+  // [SDS: Popover] — radius 8, 12px padding, body/s/book (2026-11-11).
+  line-height: var(--sds-body-s-book-line-height);
+  padding: var(--sds-padding-12);
+  border-radius: var(--sds-border-radius-8);
+  min-width: 220px;
+  max-width: 360px;
+  z-index: 400;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  box-shadow: 0 8px 24px rgba(32, 32, 32, 0.14), 0 2px 6px rgba(32, 32, 32, 0.06);
+  text-align: left;
+  white-space: normal;
+
+  // Up-pointing caret on the top edge (card sits below the trigger)
+  // SDS default placement: beside the trigger, vertically centred on it, caret
+  // on the card's leading edge. Y comes from the trigger because the card is
+  // viewport-clamped and a fixed offset would drift.
+  &::before {
+    content: '';
+    position: absolute;
+    right: 100%;
+    top: var(--sds-card-caret-y, 50%);
+    transform: translateY(-50%);
+    border: 7px solid transparent;
+    border-right-color: var(--sds-bg-neutralWhite-default);
+    filter: drop-shadow(-2px 0 3px rgba(32, 32, 32, 0.08));
+  }
+
+  // Flipped to the trigger's left when the right side has no room.
+  &.is-left::before {
+    right: auto;
+    left: 100%;
+    border-right-color: transparent;
+    border-left-color: var(--sds-bg-neutralWhite-default);
+    filter: drop-shadow(2px 0 3px rgba(32, 32, 32, 0.08));
+  }
+
+  strong {
+    display: block;
+    margin-bottom: var(--sds-gap-8);
+    color: var(--sds-text-neutral-title);
+    font-size: var(--sds-body-m-medium-font-size);
+    font-weight: var(--sds-title-xxs-bold-font-weight);
+  }
+}
+
+.sds-tooltip-wrapper:hover .sds-tooltip-card,
+.sds-tooltip-wrapper:focus-within .sds-tooltip-card,
+.sds-tooltip-wrapper.is-open .sds-tooltip-card {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+// Right-aligned variant, for triggers near the right edge of a container.
+.sds-tooltip-card--right {
+  left: auto;
+  right: 0;
+  &::before { left: auto; right: 24px; }
+}
+
+.tt-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sds-gap-12);
+  padding: 4px 0;
+
+  .name { color: var(--sds-text-neutral-title); }
+}
+
+.tt-person {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-gap-8);
+  min-width: 0;
+}
+
+.tt-av {
+  width: var(--sds-size-24);
+  height: var(--sds-size-24);
+  flex: 0 0 auto;
+  border-radius: var(--sds-border-radius-full);
+  background-size: cover;
+  background-position: center;
+  background-image: linear-gradient(135deg,
+                    var(--sds-border-neutralBlue-active) 0%,
+                    var(--sds-text-link-hover) 100%);
+  color: var(--sds-bg-neutralWhite-default);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--sds-caption-medium-font-size);
+  font-weight: var(--sds-caption-medium-font-weight);
+  text-transform: uppercase;
+}
+
+.tt-tag {
+  color: var(--sds-text-neutral-ghost);
+  font-size: var(--sds-body-s-book-font-size);
+  padding: 2px var(--sds-padding-6);
+  border-radius: var(--sds-border-radius-2);
+  background: var(--sds-bg-neutralGrey-light2);
+}

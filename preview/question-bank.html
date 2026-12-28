@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QBK-01 · Question Bank — SDS preview</title>
+
+<link rel="stylesheet" href="../src/styles/sds-tokens.css">
+<link rel="stylesheet" href="../src/styles/sds-tokens-supplement.css">
+<!-- Shared with course-listing.html, learning-objects.html and assessments.html —
+     app shell, SDS foundations, every table surface. `QBK-01` adds no page-local
+     CSS: its rules live in lms-preview.css beside the components they style,
+     because `QBK-02`…`QBK-05` will consume the same ones. -->
+<link rel="stylesheet" href="lms-preview.css">
+</head>
+<body>
+
+<!-- [SDS: Global Header — node-id=14919-151837] -->
+<header class="sds-global-header" role="banner">
+  <div class="sds-app-switcher" role="button" tabindex="0" aria-label="App switcher">
+    <img src="../src/assets/img/globalmenu.png" alt="" class="sds-app-switcher-img">
+  </div>
+  <div class="sds-brand"><img src="../src/assets/img/dblogo.png" alt="darwinbox" class="sds-brand-img"></div>
+  <div class="sds-global-search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" placeholder="Search" aria-label="Global search">
+  </div>
+  <div class="sds-header-actions">
+    <button class="sds-icon-btn" aria-label="Recent activity"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+    <button class="sds-icon-btn" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span class="sds-count-badge">3</span></button>
+    <button class="sds-icon-btn" data-ai-toggle type="button" aria-label="Assistant" aria-expanded="false" aria-controls="lmsAiPanel"><!-- Darwin AI, the suite's AI mark [Figma qQgKJmYhSgDt0UUZdRoMWW node 276-14068].
+         An exported asset rather than an inline glyph: it is a two-part sparkle with
+         a gradient fill, which `currentColor` cannot express — and it should NOT
+         inherit the icon rail's colour, because it is a brand mark. 20px to match
+         its siblings in the rail; the 32:24 outer-to-leaf ratio is preserved by
+         scaling the whole composed box through its viewBox. -->
+      <img src="../src/assets/img/sds-icon-darwin-ai.svg" width="20" height="20" alt=""></button>
+    <div class="sds-avatar" aria-label="Account menu" role="button" tabindex="0"></div>
+  </div>
+</header>
+
+<nav class="sub-nav" id="subNav" data-active="library" aria-label="Learning module"></nav>
+
+<section class="course-listing">
+  <header class="course-listing__header sds-page-header-strip">
+    <!-- The count lives in the tab badge now, per node 224-34250, so the visible
+         title would say it twice. The h1 stays: it is the page's heading for a
+         screen reader, and every page's render writes its count into it. -->
+    <h1 class="course-listing__title sds-sr-only" id="totalLabel">0 Questions</h1>
+    <!-- GLB-15 second variant · Content Library tabs, rendered by lms-nav.js -->
+    <nav class="lib-tabs sds-tabs" id="libraryTabs" data-active="qbank"
+         aria-label="Content Spaces"></nav>
+    <!-- Import and AI Generate, not "New question". `QBK-02` (the editor) is not
+         built — see the sitemap — and the two flows the master reference names as
+         differentiators (`Q-1` bulk import, `Q-2` AI generate) are what a bank of
+         this size is actually filled by. Both are stubs and say so. -->
+  </header>
+
+  <div class="lc-with-panel">
+    <!-- DOM-92 · category tree, rendered by lms-folder-panel.js. A category tree and
+         a folder tree are the same interaction, so this is the same component
+         `CRS-01`, `OBJ-01` and `ASM-01` use — not a second one. -->
+    <aside class="fpanel" id="folderPanel" aria-label="Categories"></aside>
+
+    <div class="lc-with-panel__main">
+      <div class="course-listing__toolbar">
+        <div class="course-listing__filters" id="filterGroup">
+          <div class="search-wrap search-wrap--always" id="searchWrap">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14" stroke-linecap="round"/></svg>
+            <input class="sds-input" id="searchInput" type="search" placeholder="Search question text or skill" aria-label="Search questions" autocomplete="off">
+            <button class="search-clear" id="searchClear" aria-label="Clear search" hidden>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="course-listing__tools">
+          <!-- THE ADD BUTTON LIVES IN THE TABLE'S TOOLBAR (owner call 2026-09-30:
+               *"move these buttons inside the table on the left of the filter and
+               settings buttons in all tables"*). It was in the page header, above and
+               apart from the table it adds to — so on every listing the primary
+               action sat in one band and everything else that acts on the table sat
+               in another. Now the toolbar reads left to right as search · add ·
+               filter · settings: the thing you do to the LIST, then the things you do
+               to your VIEW of it. Moved on all five listings in one pass, because a
+               control that moves on four of five is worse than one that has not moved
+               at all. -->
+          <!-- One header action (owner call 2026-09-02), the same shape `OBJ-01` uses:
+          everything that puts a new question on this page is behind `Add`, so the
+          header stops growing a button per intake route. `DOM-99` renders it. -->
+          <button class="cf-btn cf-btn--primary course-listing__create" id="addBtn" type="button"
+          aria-haspopup="menu" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3.5v9M3.5 8h9" stroke-linecap="round"/></svg>
+          Add Question
+          <span class="chev" aria-hidden="true">&#9662;</span>
+          </button>
+          <div class="tb-seg" id="tbSeg">
+            <!-- DOM-76 · saved views, first in the segment: it scopes what the other
+                 two controls then act on. -->
+            <!-- Hidden for now (owner call 2026-09-02). `hidden`, not deleted: `DOM-76`
+               is built and wired on all five listing pages, and the module is a
+               reader of the host's own capture/apply pair, so nothing is gained by
+               tearing out five call sites to put them back later. Nothing
+               auto-applies a saved view on load, so a hidden button cannot leave a
+               table stuck in a filtered state. -->
+          <button class="course-listing__icon-btn" id="viewsBtn" aria-label="Saved views" data-tooltip="Saved views" aria-haspopup="menu" aria-expanded="false" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <button class="course-listing__icon-btn" id="filterToggle" aria-label="Filter questions" data-tooltip="Filter">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            </button>
+            <button class="course-listing__icon-btn" id="settingsToggle" aria-label="Table settings" data-tooltip="Column settings">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+            <div class="views-menu" id="viewsMenu" role="menu" hidden></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="course-listing__shell">
+        <div class="course-table">
+          <div class="course-table__scroll">
+            <table class="course-table__table" id="qbkTable" aria-label="Questions">
+              <colgroup id="colgroup"></colgroup>
+              <thead id="thead"></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- DOM-71 -->
+        <div class="pagination">
+          <div id="pgCount">0 records</div>
+          <nav class="pages" id="pgPages" aria-label="Pagination"></nav>
+          <div class="show-per-page">
+            <select id="pgSize" aria-label="Rows per page"><option>10</option><option selected>25</option><option>50</option><option>100</option></select>
+            <span>per page</span>
+          </div>
+        </div>
+
+        <!-- DOM-72 · overlays the pagination row.
+
+             *Add to assessment* is the FIRST action here, not one of the kebab's
+             also-rans. A question bank exists to feed assessments — that is the whole
+             reason the module is in the product — so the one thing an admin comes to
+             this table to do with a selection is get it into an exam. Delete moves
+             into the kebab behind it.
+
+             `.cf-btn--inverse-secondary`, the strip's own on-dark button, the same one
+             `ASM-01`'s Delete uses — not `.cf-btn--primary`. That one fills with
+             `bg/primary/active`, which is the charcoal the strip itself is painted
+             in: on this surface a "filled" button has no visible fill at all, just
+             floating white text. Position and being the only bordered control carry
+             the emphasis here; a fill cannot. -->
+        <div class="bulk-action-bar" id="bulkBar" role="region" aria-live="polite" hidden>
+          <span class="bab-count"><strong id="babCount">0</strong>/<span id="babTotal">0</span> Records</span>
+          <button class="cf-btn cf-btn--inverse-tertiary bab-selectall" id="babSelectAll" type="button">Select all</button>
+          <span class="bab-spacer"></span>
+          <div class="hdr-menu-wrap">
+            <button class="cf-btn cf-btn--inverse-secondary bab-lead" id="bulkAddBtn" type="button"
+                    aria-haspopup="true" aria-expanded="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Add to assessment
+              <svg class="bab-lead__chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="bab-menu bab-add-menu" id="bulkAddMenu" role="menu" hidden>
+              <button class="bab-menu-item" data-qbk-add="new" role="menuitem">
+                <span class="bab-menu-item__label">Create new assessment</span>
+                <span class="bab-menu-item__hint">Start one from the selection</span>
+              </button>
+              <button class="bab-menu-item" data-qbk-add="existing" role="menuitem">
+                <span class="bab-menu-item__label">Add to existing assessment</span>
+                <span class="bab-menu-item__hint">Append to one already built</span>
+              </button>
+            </div>
+          </div>
+          <div class="hdr-menu-wrap">
+            <button class="bab-kebab" id="bulkKebabBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More bulk actions">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+            </button>
+            <div class="bab-menu bab-more-menu" id="bulkKebabMenu" role="menu" hidden>
+              <button class="bab-menu-item" id="bulkActivate" role="menuitem">Mark active</button>
+              <button class="bab-menu-item" id="bulkRetire" role="menuitem">Retire</button>
+              <div class="bab-menu-divider"></div>
+              <button class="bab-menu-item cf-btn--destructive-item" id="bulkDelete" role="menuitem">Delete</button>
+              <div class="bab-menu-divider"></div>
+              <button class="bab-menu-item" id="bulkCancel" role="menuitem">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Shared backdrop for both side panels, same id the other listing pages use so
+     the open/close code is identical across them. -->
+<div class="csp-backdrop" id="loBackdrop"></div>
+
+<!-- DOM-75 · Filter panel (same shell and classes as CRS-01 / OBJ-01 / ASM-01) -->
+<aside class="overlay-panel" id="filterPanel" aria-label="Filter questions" aria-hidden="true">
+  <div class="filter-panel__head">
+    <div class="filter-panel__title">Filters</div>
+    <button class="course-listing__icon-btn" id="filterClose" aria-label="Close filter" style="border:none;background:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div class="filter-panel__body" id="filterPanelBody"></div>
+  <div class="filter-panel__footer">
+    <button class="btn-clear-filters" type="button" id="filterClear">Clear all</button>
+    <div class="filter-panel__footer-actions">
+      <button class="cf-btn cf-btn--primary" type="button" id="filterApply">Apply filters</button>
+    </div>
+  </div>
+</aside>
+
+<!-- DOM-74 · Settings panel -->
+<aside class="col-settings-panel" id="cspPanel" aria-label="Table settings" aria-hidden="true">
+  <div class="csp-header">
+    <span class="csp-title">Settings</span>
+    <button class="course-listing__icon-btn" id="cspClose" aria-label="Close" style="border:none;background:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="csp-body">
+    <div class="csp-accordion">
+      <button class="csp-accordion-trigger" data-accordion>Display Density
+        <svg class="csp-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="csp-accordion-body"><div class="csp-radio-group" id="cspDensity"></div></div>
+    </div>
+    <div class="csp-accordion">
+      <button class="csp-accordion-trigger" data-accordion>Column Settings
+        <svg class="csp-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="csp-accordion-body">
+        <div id="cspColList"></div>
+        <div class="csp-reset"><button class="cf-btn cf-btn--secondary" id="cspResetCols" style="height:28px;padding:0 12px;font-size:12px">Reset to Default</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="csp-footer">
+    <button class="cf-btn cf-btn--secondary" id="cspReset">Reset</button>
+    <button class="cf-btn cf-btn--primary" id="cspDone">Done</button>
+  </div>
+</aside>
+
+<!-- DOM-107 · Add to assessment. One dialog, two modes — picking an existing
+     assessment and naming a new one — because they are one decision ("where do
+     these questions go?") and splitting them into two dialogs would make the
+     admin back out of one to reach the other. -->
+<div class="cf-blanket" id="aaBlanket" hidden></div>
+<div class="cf-modal aa-modal" id="aaModal" role="dialog" aria-modal="true" aria-labelledby="aa-title" hidden>
+  <header class="cf-modal__header">
+    <h2 class="cf-modal__title" id="aa-title">Add to Assessment</h2>
+    <button class="cf-modal__close" id="aaClose" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+  <div class="cf-modal__body" id="aaBody"></div>
+  <footer class="cf-modal__footer">
+    <button class="cf-btn cf-btn--secondary" id="aaCancel">Cancel</button>
+    <button class="cf-btn cf-btn--primary" id="aaConfirm">Add questions</button>
+  </footer>
+</div>
+
+<!-- Delete confirmation, reusing the DOM-68 shell -->
+<div class="cf-blanket" id="cfBlanket" hidden></div>
+<div class="cf-modal" id="cfModal" role="dialog" aria-modal="true" aria-labelledby="cf-title" hidden>
+  <header class="cf-modal__header">
+    <h2 class="cf-modal__title" id="cf-title">Delete Questions</h2>
+    <button class="cf-modal__close" id="cfClose" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+  <div class="cf-modal__body" id="cfBody"></div>
+  <footer class="cf-modal__footer">
+    <button class="cf-btn cf-btn--secondary" id="cfCancel">Cancel</button>
+    <button class="cf-btn cf-btn--primary" id="cfConfirm">Delete</button>
+  </footer>
+</div>
+
+<!-- DOM-68 · Create category. `nf*` ids, so this never collides with #cfModal. -->
+<div class="cf-blanket" id="nfBlanket" hidden></div>
+<div class="cf-modal" id="nfModal" role="dialog" aria-modal="true" aria-labelledby="nf-title" hidden>
+  <header class="cf-modal__header">
+    <h2 class="cf-modal__title" id="nf-title">Create Category</h2>
+    <button class="cf-modal__close" id="nfClose" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+  <div class="cf-modal__body">
+    <label class="cf-field">
+      <span class="cf-field__label">Category name<span class="cf-field__required">*</span></span>
+      <input class="cf-field__input" id="nfInput" placeholder="e.g. Sanctions Screening" maxlength="60" autocomplete="off">
+      <span class="cf-field__hint" id="nfHint">A question is filed in one category at a time. Its skill tag is separate.</span>
+    </label>
+    <label class="cf-field cf-field--stacked">
+      <span class="cf-field__label">Parent category</span>
+      <!-- [SDS: Dropdown 6673-124174], not a native select -->
+      <div class="folder-filter cf-parent" id="nfParentDd">
+        <button class="folder-filter__trigger" id="nfParentTrigger" type="button"
+                aria-expanded="false" aria-haspopup="listbox">
+          <span class="folder-filter__value">
+            <span class="folder-filter__label" id="nfParentLabel">None — create at top level</span>
+          </span>
+          <span class="folder-filter__chevron">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </button>
+        <div class="folder-filter__list" id="nfParentList" role="listbox" hidden></div>
+      </div>
+      <span class="cf-field__hint">Categories can nest up to 3 levels.</span>
+    </label>
+  </div>
+  <footer class="cf-modal__footer">
+    <button class="cf-btn cf-btn--secondary" id="nfCancel">Cancel</button>
+    <button class="cf-btn cf-btn--primary" id="nfCreate">Create</button>
+  </footer>
+</div>
+
+<div class="sds-tip" id="sdsTip" role="tooltip"></div>
+
+<!-- GLB-27, before the page scripts: pages REGISTER capabilities on it
+     (`LMSAiPanel.register`), so it has to exist when they run. Loading it
+     last silently cost `ASM-02.B` its provider and the canned demo answer
+     came back instead. It self-mounts on first open, so early is free. -->
+<script src="lms-ai-panel.js"></script>
+<script src="_assessments.seed.js"></script>
+<!-- GLB-21 · assessment store. *Add to assessment* writes here; ASM-01 reads it. -->
+<script src="lms-assessment-store.js"></script>
+<script src="_question-categories.seed.js"></script>
+<!-- Must follow the two above: the bank is lifted out of the assessment seed and
+     filed against the category tree. See the header of _questions.seed.js. -->
+<script src="_questions.seed.js"></script>
+<script src="_skills.seed.js"></script>
+<script src="lms-toast.js"></script>
+<script src="lms-folders.js"></script>
+<script src="lms-folder-panel.js"></script>
+<script src="lms-menu.js"></script>
+<!-- Counts for the Content Library tabs: this page renders the other two
+     tabs' badges, so it needs their seeds. Loaded before `lms-nav.js`,
+     which reads them as it renders the row. -->
+<script src="_objects.seed.js"></script>
+<!-- ILTs is a Content Library tab as of 2026-09-09; its badge counts sessions. -->
+<script src="_ilt.seed.js"></script>
+<!-- `SPC-01` · spaces. Before `lms-nav.js`, which turns the module strip into
+     the space breadcrumb when `?space=` is present, and before the page script,
+     which scopes its list to the space. -->
+<!-- The Courses tab badge counts these. -->
+<script src="_course-folders.seed.js"></script>
+<script src="_courses.seed.js"></script>
+<script src="_spaces.seed.js"></script>
+<script src="lms-space-store.js"></script>
+<script src="lms-nav.js"></script>
+<script src="lms-empty-state.js"></script>
+<!-- `GLB-40` · the first-run empty state and its switch in the global header.
+     After `lms-empty-state.js`, which draws the illustration and the words, and
+     after `lms-nav.js` so the header rail it injects into exists. No call site —
+     the module finds the page by filename and does nothing on the ones it does
+     not know. -->
+<script src="lms-first-run.js"></script>
+<script src="lms-views.js"></script>
+<!-- GLB-16 · tooltip portal, before the page script: the initial render marks
+     truncated cells through it. -->
+<script src="lms-tooltip.js"></script>
+<script src="question-bank.js"></script>
+</body>
+</html>

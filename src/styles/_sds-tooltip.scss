@@ -1,0 +1,129 @@
+// =============================================================================
+// [SDS: Tooltip — node-id=6673-100376]
+// -----------------------------------------------------------------------------
+// Attribute-driven, ported verbatim from calibration-sds so tooltips behave
+// identically across modules. White card with a side pointer.
+//
+//   <button data-tooltip="Assign users">…</button>
+//   <button data-tooltip="…" data-tooltip-placement="top">…</button>
+//
+// Default placement is right of the trigger. Modifiers: bottom | top | left.
+// Because it is pure CSS on ::before/::after there is no JS and no component —
+// it is a foundation utility, not a registry entry.
+//
+// NOTE: the shadow and caret filter use rgba() literals. SDS has no
+// white-alpha / shadow-alpha tokens, so these are carried over from the
+// calibration implementation rather than invented. 🚩 raise with SDS.
+// =============================================================================
+
+[data-tooltip] { position: relative; }
+
+[data-tooltip]:hover::before,
+[data-tooltip]:focus::before,
+[data-tooltip]:focus-visible::before {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--sds-bg-neutralWhite-default);
+  color: var(--sds-text-neutral-body);
+  font-family: 'DarwinSans', 'Segoe UI', system-ui, sans-serif;
+  font-size: var(--sds-body-s-book-font-size);
+  font-weight: var(--sds-body-s-book-font-weight);
+  line-height: 1.55;
+  padding: var(--sds-padding-12) var(--sds-padding-16);
+  border-radius: 12px;
+  max-width: 320px;
+  min-width: 200px;
+  white-space: normal;
+  text-align: left;
+  z-index: 400;
+  pointer-events: none;
+  font-style: normal;
+  box-shadow: 0 8px 24px rgba(32, 32, 32, 0.14), 0 2px 6px rgba(32, 32, 32, 0.06);
+  animation: sds-tooltip-fade 0.15s ease;
+}
+
+[data-tooltip]:hover::after,
+[data-tooltip]:focus::after,
+[data-tooltip]:focus-visible::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border: 7px solid transparent;
+  border-right-color: var(--sds-bg-neutralWhite-default);
+  filter: drop-shadow(-1px 1px 1px rgba(32, 32, 32, 0.10));
+  pointer-events: none;
+  animation: sds-tooltip-fade 0.15s ease;
+  z-index: 401;
+}
+
+@keyframes sds-tooltip-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+// --- Placement: bottom -------------------------------------------------------
+[data-tooltip][data-tooltip-placement='bottom']:hover::before,
+[data-tooltip][data-tooltip-placement='bottom']:focus::before,
+[data-tooltip][data-tooltip-placement='bottom']:focus-visible::before {
+  left: 50%; top: calc(100% + 12px);
+  transform: translateX(-50%);
+}
+[data-tooltip][data-tooltip-placement='bottom']:hover::after,
+[data-tooltip][data-tooltip-placement='bottom']:focus::after,
+[data-tooltip][data-tooltip-placement='bottom']:focus-visible::after {
+  left: 50%; top: 100%;
+  transform: translateX(-50%);
+  border-right-color: transparent;
+  border-bottom-color: var(--sds-bg-neutralWhite-default);
+  filter: drop-shadow(0 -1px 1px rgba(32, 32, 32, 0.10));
+}
+
+// --- Placement: top ----------------------------------------------------------
+[data-tooltip][data-tooltip-placement='top']:hover::before,
+[data-tooltip][data-tooltip-placement='top']:focus::before,
+[data-tooltip][data-tooltip-placement='top']:focus-visible::before {
+  left: 50%; top: auto; bottom: calc(100% + 12px);
+  transform: translateX(-50%);
+}
+[data-tooltip][data-tooltip-placement='top']:hover::after,
+[data-tooltip][data-tooltip-placement='top']:focus::after,
+[data-tooltip][data-tooltip-placement='top']:focus-visible::after {
+  left: 50%; top: auto; bottom: 100%;
+  transform: translateX(-50%);
+  border-right-color: transparent;
+  border-top-color: var(--sds-bg-neutralWhite-default);
+  filter: drop-shadow(0 1px 1px rgba(32, 32, 32, 0.10));
+}
+
+// --- Placement: left ---------------------------------------------------------
+[data-tooltip][data-tooltip-placement='left']:hover::before,
+[data-tooltip][data-tooltip-placement='left']:focus::before,
+[data-tooltip][data-tooltip-placement='left']:focus-visible::before {
+  left: auto; right: calc(100% + 14px);
+  transform: translateY(-50%);
+}
+[data-tooltip][data-tooltip-placement='left']:hover::after,
+[data-tooltip][data-tooltip-placement='left']:focus::after,
+[data-tooltip][data-tooltip-placement='left']:focus-visible::after {
+  left: auto; right: 100%;
+  border-right-color: transparent;
+  border-left-color: var(--sds-bg-neutralWhite-default);
+  filter: drop-shadow(1px 1px 1px rgba(32, 32, 32, 0.10));
+}
+
+// Compact variant for short labels — icon buttons in a table row.
+[data-tooltip][data-tooltip-compact]:hover::before,
+[data-tooltip][data-tooltip-compact]:focus::before,
+[data-tooltip][data-tooltip-compact]:focus-visible::before {
+  min-width: 0;
+  white-space: nowrap;
+  padding: var(--sds-padding-6) var(--sds-padding-12);
+  border-radius: var(--sds-border-radius-8);
+}

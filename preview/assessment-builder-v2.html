@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASM-02.C · Assessment Builder, single panel — SDS preview</title>
+
+<link rel="stylesheet" href="../src/styles/sds-tokens.css">
+<link rel="stylesheet" href="../src/styles/sds-tokens-supplement.css">
+<link rel="stylesheet" href="lms-preview.css">
+</head>
+<body class="abv-page">
+
+<!-- [SDS: Global Header — node-id=14919-151837] ported from calibration-sds -->
+<header class="sds-global-header" role="banner">
+  <div class="sds-app-switcher" role="button" tabindex="0" aria-label="App switcher">
+    <img src="../src/assets/img/globalmenu.png" alt="" class="sds-app-switcher-img">
+  </div>
+  <div class="sds-brand">
+    <img src="../src/assets/img/dblogo.png" alt="darwinbox" class="sds-brand-img">
+  </div>
+  <div class="sds-global-search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" placeholder="Search" aria-label="Global search">
+  </div>
+  <div class="sds-header-actions">
+    <button class="sds-icon-btn" aria-label="Recent activity">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    </button>
+    <button class="sds-icon-btn" aria-label="Notifications">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+      <span class="sds-count-badge">3</span>
+    </button>
+    <button class="sds-icon-btn" data-ai-toggle type="button" aria-label="Assistant" aria-expanded="false" aria-controls="lmsAiPanel">
+      <!-- Darwin AI, the suite's AI mark [Figma qQgKJmYhSgDt0UUZdRoMWW node 276-14068].
+         An exported asset rather than an inline glyph: it is a two-part sparkle with
+         a gradient fill, which `currentColor` cannot express — and it should NOT
+         inherit the icon rail's colour, because it is a brand mark. 20px to match
+         its siblings in the rail; the 32:24 outer-to-leaf ratio is preserved by
+         scaling the whole composed box through its viewBox. -->
+      <img src="../src/assets/img/sds-icon-darwin-ai.svg" width="20" height="20" alt="">
+    </button>
+    <div class="sds-avatar" aria-label="Account menu" role="button" tabindex="0"></div>
+  </div>
+</header>
+
+<!-- `GLB-15`, builder variant — the same strip `CRS-03` uses, rendered by
+     LMSNav.builder() so the two records cannot drift apart in their chrome. -->
+<nav class="sub-nav sub-nav--builder" id="subNav" aria-label="Assessment"></nav>
+
+<!-- =============================================================================
+     ASM-02.C · the SINGLE-PANEL builder (owner call 2026-09-09: *"one more
+     version of the assessment builder ... where the entire assessment creation
+     happens within a single panel ... the left structure panel will not be
+     there"*).
+     -----------------------------------------------------------------------------
+     `ASM-02.B` is untouched and is still what `ASM-01`'s rows and its `Create new`
+     open. This is a SECOND view of the same record, reached from `New version` in
+     the Add menu, so the two can be compared on the same data.
+
+     The ids `#abPane` and `#abPaneBody` are `ASM-02.B`'s, deliberately: the whole
+     measure system — the 9-column reading width, the 40px top padding, the
+     gradient band's `60cqh`, the 14px field labels — is written against those two
+     ids in `lms-preview.css`. Reusing the ids gives this page the same geometry
+     with no second copy of those rules to keep in step. They are page-scoped; no
+     two pages are ever loaded at once.
+     ========================================================================== -->
+<section class="course-builder cb-shell" id="abvShell">
+  <!-- `--solo`: the same grid `ASM-02.B` stands on with the panel column given
+       back to the card, rather than a second grid that happens to look like it. -->
+  <!-- NOT `cb-grid` (2026-09-09). That class is `CRS-03`'s deliberate `L14`
+       break — `display: flex`, for a fixed 346px rail beside a pane — and this
+       page has no rail, so it kept the break and lost the grid: a column-line
+       width had nothing to resolve against. On `.lc-with-panel`'s real 12
+       columns the card can state its gutter as `2 / -2`. -->
+  <div class="lc-with-panel lc-with-panel--solo" id="abvContent">
+    <div class="lc-with-panel__main cb-main">
+      <div class="cb-pane" id="abPane">
+        <div class="cb-pane__body" id="abPaneBody"></div>
+      </div>
+    </div>
+    <!-- THE RECORD'S OWN COLUMN (owner call 2026-11-10,
+         `[Figma qQgKJmYhSgDt0UUZdRoMWW 377-25869]`): the kind line and the
+         illustration, which used to be a 264px masthead BAND above the form.
+         The complaint that moved them is that the first section has grown
+         enough to push *Add question* off the fold.
+
+         EMPTY IN THE MARKUP ON PURPOSE. `DOM-147` fills it on every render —
+         the kind line carries the record's code, which only the component
+         knows. The page owns WHERE the column sits (one `grid-column` in
+         `lms-preview.css`) and nothing else about it. -->
+    <aside class="rec-aside" id="abvAside" aria-hidden="true"></aside>
+  </div>
+</section>
+
+<!-- The settings panel is `DOM-147`'s own DOM — the component appends it on
+     mount, so neither host carries markup for a component's chrome. -->
+<!-- The assessment preview panel moved into `GLB-41`
+     (`lms-assessment-preview.js`) on 2026-09-23. It was written three times —
+     here, `ASM-01` and `ASM-02.C` — and `CRS-03` needed a fourth. The module
+     builds it on first open and appends it to the body, so there is nothing to
+     put back in this file. -->
+
+<div class="sds-tip" id="sdsTip" role="tooltip"></div>
+
+<script src="lms-toast.js"></script>
+<script src="_spaces.seed.js"></script>
+<script src="lms-space-store.js"></script>
+<script src="lms-nav.js"></script>
+<script src="lms-menu.js"></script>
+<script src="lms-confirm.js"></script>
+<script src="lms-choice-dialog.js"></script>
+<script src="lms-empty-state.js"></script>
+<script src="lms-tooltip.js"></script>
+<script src="lms-settings-fields.js"></script>
+<!-- `DOM-146`'s Identification section holds the Category dropdown (`GLB-23`)
+     and the skills picker (`GLB-02`, with `DOM-127`'s proficiency card), so the
+     page that mounts it loads them. -->
+<script src="lms-proficiency-card.js"></script>
+<script src="lms-skill-picker.js"></script>
+<script src="lms-folders.js"></script>
+<script src="lms-dropdown.js"></script>
+<script src="lms-context-strip.js"></script>
+<script src="_skills.seed.js"></script>
+<script src="_competencies.seed.js"></script>
+<script src="_assessments.seed.js"></script>
+<script src="_content-folders.seed.js"></script>
+<script src="lms-content-folders.js"></script>
+<script src="_assessment-folders.seed.js"></script>
+<!-- Same order `ASM-02.B` documents: the question seed LIFTS questions out of the
+     assessments and files them against the category tree, so it follows both. -->
+<script src="_question-categories.seed.js"></script>
+<script src="_questions.seed.js"></script>
+<script src="lms-pill-filter.js"></script>
+<script src="lms-content-picker.js"></script>
+<!-- `DOM-146` · the settings form, shared with `ASM-02.B`. -->
+<!-- GLB-49 · Space and Space Reusability, shared with the ILT event panel. -->
+<!-- GLB-50 · the SDS multi people-search, shared by the evaluator and ILT instructors. -->
+<!-- `GLB-34` + `GLB-33`: the question card reads the evaluator as a person
+     (one named, several piled with a hover list) since 2026-11-13. This page
+     has no private `placeSideCard`, so the registered placer is safe here. -->
+<script src="lms-people.js"></script>
+<script src="lms-hover-card.js"></script>
+<script src="lms-people-search.js"></script>
+<script src="lms-lo-identity.js"></script>
+<script src="lms-assessment-settings.js"></script>
+<script src="lms-assessment-store.js"></script>
+<script src="lms-assessment-player.js"></script>
+<!-- `GLB-41` · the assessment preview panel, after the player it frames. -->
+<script src="lms-assessment-preview.js"></script>
+<!-- `GLB-38` and the two it reads through, for the assessment's Resources panel
+     (2026-09-30). `DOM-147` draws the list and the dropzone; `GLB-36` supplies
+     the format marks and `DOM-87` the viewer for anything that is not an image
+     or a PDF. Before the component that calls them. -->
+<script src="lms-lo-preview.js"></script>
+<script src="lms-doc-viewer.js"></script>
+<script src="lms-materials.js"></script>
+<!-- `GLB-45` · unpublished changes — the banner, the `Previous:` chip, the
+     change cards and the version-impact line. BEFORE `DOM-147`, which declares
+     this record's field table against it, and before the page, which draws the
+     publish dialog from its renderers (2026-11-05). -->
+<script src="lms-unpublished.js"></script>
+<!-- The version history `ASM-01` restores from. The page reads
+     `LMS_ASSESSMENT_VERSIONS` as the fallback when a record carries no
+     `versions` of its own, so a publish that upgrades an assessment with a
+     seeded history continues that numbering instead of restarting it. -->
+<script src="_versions.seed.js"></script>
+<!-- `DOM-147` · the builder itself, the same component `CRS-03` mounts. -->
+<script src="lms-assessment-authoring.js"></script>
+<!-- DOM-128 + GLB-47 — the page kebab's Copy link and Audit log (2026-11-04).
+     The log needs its seed as well as the panel; OBJ-01 loads the same pair. -->
+<script src="_audit.seed.js"></script>
+<script src="lms-audit-log.js"></script>
+<script src="lms-assessment-actions.js"></script>
+<!-- `GLB-57` maker/checker — which records may only be submitted (2026-11-27). -->
+<script src="_approval.seed.js"></script>
+<script src="lms-approval.js"></script>
+<script src="assessment-builder-v2.js"></script>
+</body>
+</html>

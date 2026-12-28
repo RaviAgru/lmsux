@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRS-04 · Course Preview — SDS preview</title>
+
+<link rel="stylesheet" href="../src/styles/sds-tokens.css">
+<link rel="stylesheet" href="../src/styles/sds-tokens-supplement.css">
+<!-- Shared with every other preview page. `CRS-04` adds no page-local CSS: its
+     rules live in lms-preview.css beside the components they style, because a
+     learner-facing path page will consume the same hero, stat strip and contents
+     list. Page-local styling is how DOM-87, DOM-98 and DOM-92 each ended up
+     rendering unstyled in their second consumer. -->
+<link rel="stylesheet" href="lms-preview.css">
+</head>
+<body>
+
+<!-- [SDS: Global Header — node-id=14919-151837] ported from calibration-sds -->
+<!-- `?embed=1` drops the global header: `CRS-10`'s Course details tab shows this
+     page in an iframe and is already drawing one, and two stacked headers is the
+     giveaway that a surface was embedded rather than designed to be. The flag is
+     read in a one-line script at the end of <body>; ignoring it degrades to the
+     full page in a box, which is ugly and not wrong. -->
+<header class="sds-global-header" role="banner">
+  <div class="sds-app-switcher" role="button" tabindex="0" aria-label="App switcher">
+    <img src="../src/assets/img/globalmenu.png" alt="" class="sds-app-switcher-img">
+  </div>
+  <div class="sds-brand">
+    <img src="../src/assets/img/dblogo.png" alt="darwinbox" class="sds-brand-img">
+  </div>
+  <div class="sds-global-search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" placeholder="Search" aria-label="Global search">
+  </div>
+  <div class="sds-header-actions">
+    <button class="sds-icon-btn" aria-label="Recent activity">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    </button>
+    <button class="sds-icon-btn" aria-label="Notifications">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+      <span class="sds-count-badge">3</span>
+    </button>
+    <button class="sds-icon-btn" data-ai-toggle type="button" aria-label="Assistant" aria-expanded="false" aria-controls="lmsAiPanel">
+      <!-- Darwin AI, the suite's AI mark [Figma qQgKJmYhSgDt0UUZdRoMWW node 276-14068].
+         An exported asset rather than an inline glyph: it is a two-part sparkle with
+         a gradient fill, which `currentColor` cannot express — and it should NOT
+         inherit the icon rail's colour, because it is a brand mark. 20px to match
+         its siblings in the rail; the 32:24 outer-to-leaf ratio is preserved by
+         scaling the whole composed box through its viewBox. -->
+      <img src="../src/assets/img/sds-icon-darwin-ai.svg" width="20" height="20" alt="">
+    </button>
+    <div class="sds-avatar" aria-label="Account menu" role="button" tabindex="0"></div>
+  </div>
+</header>
+
+<!-- 🚩 NO BREADCRUMB BAR (owner call 2026-12-15: *"we dont need this nav bar
+     here"*). Its two jobs are both done elsewhere now: the Preview tag that
+     told the admin this is somebody else's view is the banner below, and the
+     course name it carried is the hero's title one band down. -->
+
+<!-- 🚩 THE PREVIEW BANNER — `GLB-18` Only Message, Action=Right (owner call
+     2026-12-15, Figma RmLv0fRj1Et799m0DP8J8K node 1315:159018). One slot, three
+     sentences, chosen by `course-preview.js` from how the page was reached:
+       from `CRS-03`'s Preview   draft with unpublished changes (warning)
+       embedded in `CRS-10`      the version learners are on (info)
+       `?v=N` from a version row the version on screen + a way to the latest
+     It replaces the blue embed-only strip of 2026-11-11 and the injected
+     `.cpv-verbar`, which were two banners for one job. Empty and hidden when
+     the page was opened with none of those — a learner never sees it. -->
+<div class="cpv-banner" id="cpvBanner" hidden></div>
+
+<main class="cpv" id="cpv">
+  <!-- Rendered by course-preview.js from the course seed. Two columns, 644 / 424
+       with a 16px gutter, centred — the Figma's 1084px content block. -->
+</main>
+
+<div class="sds-tip" id="sdsTip" role="tooltip"></div>
+
+<!-- GLB-27, before the page scripts: pages REGISTER capabilities on it
+     (`LMSAiPanel.register`), so it has to exist when they run. Loading it
+     last silently cost `ASM-02.B` its provider and the canned demo answer
+     came back instead. It self-mounts on first open, so early is free. -->
+<script src="lms-ai-panel.js"></script>
+<script src="_objects.seed.js"></script>
+<script src="_assessments.seed.js"></script>
+<script src="_course-outlines.seed.js"></script>
+<script src="_course-folders.seed.js"></script>
+<script src="lms-object-store.js"></script>
+<!-- `GLB-21`, so an assessment CREATED in the builder resolves here too — the
+     seed alone knew nothing about it and the row read "Content unavailable". -->
+<script src="lms-assessment-store.js"></script>
+<!-- ILT events, for a course that holds one. Same reason. -->
+<script src="_ilt.seed.js"></script>
+<!-- Reads the course the builder saved, falling back to the seed. -->
+<script src="lms-course-store.js"></script>
+<!-- `GLB-35` · what this learner has finished, written by the player (`CRS-08`)
+     and read by the progress card and the contents list here. -->
+<script src="lms-learner-store.js"></script>
+<!-- `?v=` renders a past version — `DOM-115`'s Preview links here. -->
+<script src="_versions.seed.js"></script>
+<!-- Needed for the Start Course CTA to say it is unbuilt. Without it the primary
+     action on the page does nothing at all, which reads as a broken build. -->
+<!-- `GLB-32`. This page has no space UI of its own, but its "Back to Courses"
+     link has to land back INSIDE the space you previewed from — the store's
+     delegated click handler is what does that. -->
+<script src="_spaces.seed.js"></script>
+<script src="lms-space-store.js"></script>
+<script src="lms-toast.js"></script>
+<script src="lms-lo-preview.js"></script>
+<script src="lms-deco-icons.js"></script>
+<script src="lms-tooltip.js"></script>
+<!-- TPL-10 · the course-detail layout, shared with `CRS-03.V2`'s Course
+     overview. Needs `lms-proficiency-card.js` for the proficiency scale the skill
+     cards read their level off. -->
+<script src="lms-proficiency-card.js"></script>
+<!-- The seeded demo learner, for the assignment pills, the progress card and
+     the skills' from→to step. See `_learner.seed.js`; it closes §12.60. -->
+<script src="_learner.seed.js"></script>
+<!-- The six learner-side regions no course record backs — rating, team strip,
+     peer reviews, FAQ, prerequisites, related (§12.78, owner call 2026-10-21).
+     Demo content only: it is never written back and no other surface reads it.
+     Absent, every one of those regions is simply omitted. -->
+<script src="_course-demo.seed.js"></script>
+<!-- `GLB-36` · one walk of the outline, shared with `CRS-08`. -->
+<script src="lms-course-outline.js"></script>
+<script src="lms-course-detail.js"></script>
+<script src="course-preview.js"></script>
+<script>
+/* Embedded in `CRS-10`'s Course details tab. Attribute-driven rather than a class
+   swap, so the CSS that answers it can be read without running the page. */
+if (new URLSearchParams(location.search).get('embed') === '1') {
+  document.documentElement.setAttribute('data-embed', '1');
+}
+</script>
+</body>
+</html>

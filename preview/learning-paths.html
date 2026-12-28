@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PTH-01 · Learning Paths — SDS preview</title>
+
+<link rel="stylesheet" href="../src/styles/sds-tokens.css">
+<link rel="stylesheet" href="../src/styles/sds-tokens-supplement.css">
+<link rel="stylesheet" href="lms-preview.css">
+</head>
+<!-- No `asg-page`: the Courses tab's grey page, not Assignment rules' white. -->
+<body class="pth-page">
+
+<!-- [SDS: Global Header — node-id=14919-151837] -->
+<header class="sds-global-header" role="banner">
+  <div class="sds-app-switcher" role="button" tabindex="0" aria-label="App switcher">
+    <img src="../src/assets/img/globalmenu.png" alt="" class="sds-app-switcher-img">
+  </div>
+  <div class="sds-brand"><img src="../src/assets/img/dblogo.png" alt="darwinbox" class="sds-brand-img"></div>
+  <div class="sds-global-search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" placeholder="Search" aria-label="Global search">
+  </div>
+  <div class="sds-header-actions">
+    <button class="sds-icon-btn" aria-label="Recent activity"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+    <button class="sds-icon-btn" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span class="sds-count-badge">3</span></button>
+    <button class="sds-icon-btn" data-ai-toggle type="button" aria-label="Assistant" aria-expanded="false" aria-controls="lmsAiPanel"><!-- Darwin AI, the suite's AI mark [Figma qQgKJmYhSgDt0UUZdRoMWW node 276-14068].
+         An exported asset rather than an inline glyph: it is a two-part sparkle with
+         a gradient fill, which `currentColor` cannot express — and it should NOT
+         inherit the icon rail's colour, because it is a brand mark. 20px to match
+         its siblings in the rail; the 32:24 outer-to-leaf ratio is preserved by
+         scaling the whole composed box through its viewBox. -->
+      <img src="../src/assets/img/sds-icon-darwin-ai.svg" width="20" height="20" alt=""></button>
+    <div class="sds-avatar" aria-label="Account menu" role="button" tabindex="0"></div>
+  </div>
+</header>
+
+<nav class="sub-nav" id="subNav" data-active="paths" aria-label="Learning module"></nav>
+<!-- =============================================================================
+     PTH-01 · Learning paths
+     -----------------------------------------------------------------------------
+     Owner call 2026-12-07: *"add another tab after this as learning paths with
+     similar layout as courses with create learning path button which we will
+     create after this"*. The module strip's tab after Courses, laid out as
+     `CRS-09`'s Courses tab is: search left; *Create learning path*, Filter and
+     Settings right; the course table in its bordered shell with `DOM-71`'s
+     pager. `ASG-01`'s page frame and stacked cells, which are the same
+     furniture. *Create learning path* and the name open `PTH-02`, the builder,
+     which is the next build; until then they say so in a toast.
+     ============================================================================= -->
+<section class="course-listing" id="pthShell">
+  <!-- INSIDE A SPACE this page is the space's Learning Paths tab (owner call
+       2026-12-11: *"the table grid inside a separate tab inside a space and the
+       one outside as well"*) — `CRS-01`'s header strip and `GLB-15`'s tab row.
+       Outside a space the strip is removed before `lms-nav.js` draws it (the
+       script below), and the module strip's Learning Paths is the page. -->
+  <header class="course-listing__header sds-page-header-strip" id="pthTabsHeader">
+    <h1 class="course-listing__title sds-sr-only" id="totalLabel">Learning paths</h1>
+    <nav class="lib-tabs sds-tabs" id="libraryTabs" data-active="paths" aria-label="Content"></nav>
+  </header>
+  <div class="lc-full">
+    <div class="lc-with-panel__main spc-main--plain asg-main pth-main">
+      <div class="course-listing__toolbar">
+        <div class="course-listing__filters">
+          <div class="search-wrap search-wrap--always">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14" stroke-linecap="round"/></svg>
+            <input class="sds-input" id="searchInput" type="search" placeholder="Search by name or code"
+                   aria-label="Search learning paths" autocomplete="off">
+            <button class="search-clear" id="searchClear" aria-label="Clear search" hidden>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="course-listing__tools">
+          <button class="cf-btn cf-btn--primary course-listing__create" type="button" data-pth-act="create">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3.5v9M3.5 8h9" stroke-linecap="round"/></svg>
+            Create learning path</button>
+          <div class="tb-seg">
+            <button class="course-listing__icon-btn" id="pthFilterBtn" type="button" aria-label="Filter learning paths" data-tooltip="Filter">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            </button>
+            <button class="course-listing__icon-btn" id="pthSettingsBtn" type="button" aria-label="Table settings" data-tooltip="Column settings">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="course-listing__shell" id="pthBody"></div>
+      <!-- `DOM-72` · overlays the pager. `CRS-01`'s bar, less *Assign learners*
+           (path assignment is not built, §12.323). Docked into `#pthBody` after
+           every render, whose contents it rebuilds — `CAT-02`'s rule. -->
+      <div class="bulk-action-bar" id="bulkBar" role="region" aria-live="polite" hidden>
+        <span class="bab-count"><strong id="babCount">0</strong>/<span id="babTotal">0</span> Records</span>
+        <button class="cf-btn cf-btn--inverse-tertiary bab-selectall" id="babSelectAll" type="button">Select all</button>
+        <span class="bab-spacer"></span>
+        <button class="cf-btn cf-btn--inverse-secondary" id="bulkMoveBtn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.5h9A1.5 1.5 0 0 1 21 10v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/></svg>
+          Move to
+        </button>
+        <div class="hdr-menu-wrap">
+          <button class="bab-kebab" id="bulkKebabBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More bulk actions">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+          </button>
+          <div class="bab-menu bab-more-menu" id="bulkKebabMenu" role="menu" hidden>
+            <div class="bab-menu-label">Change status</div>
+            <button class="bab-menu-item" data-bulk-status="published" role="menuitem">Publish</button>
+            <button class="bab-menu-item" data-bulk-status="unpublished" role="menuitem">Unpublish</button>
+            <button class="bab-menu-item" data-bulk-status="draft" role="menuitem">Move to draft</button>
+            <div class="bab-menu-divider"></div>
+            <button class="bab-menu-item" data-bulk-status="archived" role="menuitem">Archive</button>
+            <div class="bab-menu-divider"></div>
+            <button class="bab-menu-item" id="bulkCancel" role="menuitem">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="csp-backdrop" id="pthBackdrop"></div>
+<!-- `DOM-75` · filters, `CRS-10`'s shell. -->
+<aside class="overlay-panel" id="pthFilterPanel" aria-label="Filter learning paths" aria-hidden="true">
+  <div class="filter-panel__head">
+    <div class="filter-panel__title">Filters</div>
+    <button class="course-listing__icon-btn" id="pthFilterClose" aria-label="Close filter" style="border:none;background:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div class="filter-panel__body" id="pthFilterBody"></div>
+  <div class="filter-panel__footer">
+    <button class="btn-clear-filters" type="button" id="pthFilterClear">Clear all</button>
+    <div class="filter-panel__footer-actions">
+      <button class="cf-btn cf-btn--primary" type="button" id="pthFilterApply">Apply filters</button>
+    </div>
+  </div>
+</aside>
+<!-- `DOM-74` · table settings, `CRS-10`'s shell. -->
+<aside class="col-settings-panel" id="pthCspPanel" aria-label="Table settings" aria-hidden="true">
+  <div class="csp-header">
+    <span class="csp-title">Settings</span>
+    <button class="course-listing__icon-btn" id="pthCspClose" aria-label="Close" style="border:none;background:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="csp-body">
+    <div class="csp-accordion">
+      <button class="csp-accordion-trigger" data-pth-acc>Display Density
+        <svg class="csp-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="csp-accordion-body"><div class="csp-radio-group" id="pthCspDensity"></div></div>
+    </div>
+    <div class="csp-accordion">
+      <button class="csp-accordion-trigger" data-pth-acc>Column Settings
+        <svg class="csp-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="csp-accordion-body">
+        <div id="pthCspCols"></div>
+        <div class="csp-reset"><button class="cf-btn cf-btn--secondary" id="pthCspResetCols" style="height:28px;padding:0 12px;font-size:12px">Reset to Default</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="csp-footer">
+    <button class="cf-btn cf-btn--secondary" id="pthCspReset">Reset</button>
+    <button class="cf-btn cf-btn--primary" id="pthCspDone">Done</button>
+  </div>
+</aside>
+<div class="sds-tip" id="sdsTip" role="tooltip"></div>
+<script src="lms-ai-panel.js"></script>
+<script src="_course-folders.seed.js"></script>
+<script src="_courses.seed.js"></script>
+<script src="_course-outlines.seed.js"></script>
+<script src="lms-course-store.js"></script>
+<script src="_skills.seed.js"></script>
+<script src="_paths.seed.js"></script>
+<!-- Counts for `GLB-15.1`'s module strip. -->
+<script src="_objects.seed.js"></script>
+<script src="_assessments.seed.js"></script>
+<script src="_ilt.seed.js"></script>
+<script src="_spaces.seed.js"></script>
+<script src="lms-space-store.js"></script>
+<script src="lms-path-store.js"></script>
+<!-- The space's own Settings and kebab on the bar (`DOM-141`), as on every
+     other tab of a space. -->
+<script src="_segments.seed.js"></script>
+<script src="lms-dropdown.js"></script>
+<script src="lms-space-mark.js"></script>
+<script src="lms-space-panel.js"></script>
+<!-- Outside a space: no tab row (it is a space's row), and the module strip
+     lights Learning Paths. BEFORE `lms-nav.js`, which renders both at parse
+     time — `CRS-09`'s reason for the same two lines. -->
+<script>
+  if (!new URLSearchParams(location.search).get('space')) {
+    const h = document.getElementById('pthTabsHeader');
+    const title = document.getElementById('totalLabel');
+    h.parentNode.insertBefore(title, h);
+    h.remove();
+  }
+</script>
+<script src="lms-nav.js"></script>
+<script src="lms-toast.js"></script>
+<script src="lms-menu.js"></script>
+<script src="lms-confirm.js"></script>
+<script src="lms-empty-state.js"></script>
+<script src="lms-tooltip.js"></script>
+<script src="lms-pager.js"></script>
+<script src="_audit.seed.js"></script>
+<script src="lms-audit-log.js"></script>
+<script src="lms-folders.js"></script>
+<script src="lms-move-to.js"></script>
+<script src="lms-duplicate-course.js"></script>
+<script src="learning-paths.js"></script>
+</body>
+</html>

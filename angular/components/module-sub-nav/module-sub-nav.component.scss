@@ -1,0 +1,58 @@
+/* GLB-15 · Module sub-nav
+   Mirrors .sub-nav in LMS App/preview/lms-preview.css — keep the two in step. */
+
+:host { display: block; }
+
+.sub-nav {
+  height: var(--sds-sub-nav-height, 48px);
+  background: var(--sds-bg-primary-active);
+  display: flex;
+  align-items: stretch;
+  padding: 0 var(--sds-padding-24);
+}
+
+.sub-nav-brand {
+  display: inline-flex;
+  align-items: center;
+  margin-right: var(--sds-gap-8);
+  color: var(--sds-bg-neutralWhite-default);
+}
+
+.sub-nav-link {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--sds-padding-20);
+  color: var(--lms-on-dark);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  position: relative;
+  cursor: pointer;
+
+  &:hover { color: var(--lms-on-dark-strong); }
+
+  /* Active is a <span>, not a link — there is nowhere to navigate to. */
+  &.is-active {
+    color: var(--sds-bg-neutralWhite-default);
+    cursor: default;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: var(--sds-padding-20);
+      right: var(--sds-padding-20);
+      bottom: 0;
+      height: 3px;
+      background: var(--sds-bg-neutralBlue-active);
+    }
+  }
+
+  /* Destination has no page yet: dimmed, inert, and it names the page ID that
+     will fill it. A dead link would read as a bug instead of a roadmap. */
+  &.is-unavailable {
+    color: var(--lms-on-dark-muted);
+    cursor: not-allowed;
+
+    &:hover { color: var(--lms-on-dark-muted); }
+  }
+}

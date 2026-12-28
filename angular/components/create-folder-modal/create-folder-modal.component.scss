@@ -1,0 +1,142 @@
+@use '../../../src/styles/sds-typography' as sds;
+
+.cf-blanket {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--sds-bg-overlay-blanket);
+}
+
+.cf-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 101;
+  width: 420px;
+  max-width: calc(100vw - var(--sds-padding-32) * 2);
+  background: var(--sds-bg-neutralWhite-default);
+  border-radius: var(--sds-border-radius-8);
+  box-shadow: var(--sds-boxShadow-level1);
+}
+
+.cf-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sds-gap-8);
+  padding: var(--sds-padding-16) var(--sds-padding-24);
+  border-bottom: var(--sds-border-weight-small) solid var(--sds-border-neutralGrey-light2);
+}
+
+.cf-modal__title {
+  margin: 0;
+  color: var(--sds-text-neutral-title);
+  @include sds.sds-title-xs-medium;
+}
+
+.cf-modal__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sds-size-24);
+  height: var(--sds-size-24);
+  background: none;
+  border: none;
+  border-radius: var(--sds-border-radius-4);
+  color: var(--sds-icon-neutral-label);
+  cursor: pointer;
+
+  &:hover { background: var(--sds-bg-neutralGrey-light2); }
+}
+
+.cf-modal__body { padding: var(--sds-padding-24); }
+
+.cf-field { display: block; }
+
+.cf-field__label {
+  display: block;
+  margin-bottom: var(--sds-gap-4);
+  color: var(--sds-text-neutral-label);
+  @include sds.sds-body-s-medium;
+}
+
+.cf-field__required { color: var(--sds-text-feedback-error); margin-left: 2px; }
+
+.cf-field__input {
+  display: block;
+  width: 100%;
+  height: var(--sds-size-32);
+  padding: 0 var(--sds-padding-8);
+  background: var(--sds-bg-neutralWhite-default);
+  border: var(--sds-border-weight-small) solid var(--sds-border-neutralGrey-default);
+  border-radius: var(--sds-border-radius-4);
+  color: var(--sds-text-neutral-body);
+  @include sds.sds-body-m-book;
+
+  &::placeholder { color: var(--sds-text-neutral-label); }
+  &:focus-visible {
+    outline: none;
+    border-color: var(--sds-border-neutralBlue-active);
+  }
+  &--error { border-color: var(--sds-border-feedback-successHigh); }
+  &--error:focus-visible { border-color: var(--sds-border-feedback-successHigh); }
+}
+
+.cf-field__hint {
+  display: block;
+  margin-top: var(--sds-gap-4);
+  color: var(--sds-text-neutral-label);
+  @include sds.sds-body-s-book;
+
+  &--error { color: var(--sds-text-feedback-error); }
+}
+
+.cf-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sds-gap-8);
+  padding: var(--sds-padding-16) var(--sds-padding-24);
+  border-top: var(--sds-border-weight-small) solid var(--sds-border-neutralGrey-light2);
+}
+
+.cf-btn {
+  height: var(--sds-size-32);
+  padding: 0 var(--sds-padding-16);
+  border-radius: var(--sds-border-radius-4);
+  cursor: pointer;
+  @include sds.sds-body-m-medium;
+
+  &--secondary {
+    background: var(--sds-bg-secondary-negative);
+    border: var(--sds-border-weight-small) solid var(--sds-border-secondary-default);
+    color: var(--sds-text-neutral-body);
+    &:hover { background: var(--sds-bg-neutralGrey-light2); }
+  }
+
+  // Primary CTAs are charcoal — never blue.
+  &--primary {
+    background: var(--sds-bg-primary-active);
+    border: var(--sds-border-weight-small) solid var(--sds-bg-primary-active);
+    color: var(--sds-bg-neutralWhite-default);
+    &:hover { background: var(--sds-bg-primary-hover); }
+  }
+}
+
+.cf-field--stacked { margin-top: var(--sds-padding-16); }
+
+.cf-field__select {
+  display: block;
+  width: 100%;
+  height: var(--sds-size-32);
+  padding: 0 var(--sds-padding-8);
+  background: var(--sds-bg-neutralWhite-default);
+  border: var(--sds-border-weight-small) solid var(--sds-border-neutralGrey-default);
+  border-radius: var(--sds-border-radius-4);
+  color: var(--sds-text-neutral-body);
+  font-family: inherit;
+  cursor: pointer;
+  @include sds.sds-body-m-book;
+
+  &:focus-visible { outline: none; border-color: var(--sds-border-neutralBlue-active); }
+}

@@ -1,0 +1,128 @@
+/* DOM-79 · Media uploader
+   [SDS: Uploader 24971-41438]
+
+   Mirrors .sds-uploader / .lap-or / .lap-urlrow in LMS App/preview/lms-preview.css.
+   Keep the two in step — the preview is the verification surface for this.
+
+   Note the token substitutions, all matched by value AND role against the local
+   token export rather than invented:
+     border/neutralGrey/full     -> --sds-border-primary-full        (#202020)
+     bg/neutralGrey/disabled-light -> --sds-bg-neutralGrey-light2    (#f6f6f6)
+     icon/neutralGrey/disabled   -> --sds-icon-neutralGrey-subtleC   (#a6a6a6)
+     icon/neutralGrey/default    -> --sds-icon-neutral-label         (#4d4d4d) */
+
+:host { display: block; }
+
+.sds-uploader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sds-gap-8);
+  width: 100%;
+  padding: var(--sds-padding-24);
+  border: 1px dashed var(--sds-border-neutralGrey-light3);
+  border-radius: var(--sds-border-radius-4);
+  background: var(--sds-bg-neutralWhite-default);
+  cursor: pointer;
+  text-align: center;
+  font-family: inherit;
+  transition: border-color .15s ease, background .15s ease;
+
+  &:hover:not(.is-disabled) {
+    border-color: var(--sds-border-neutralGrey-hover);
+
+    .sds-uploader__text { font-weight: 500; }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sds-border-neutralBlue-active);
+    outline-offset: 2px;
+  }
+
+  /* Drag-active: solid 2px charcoal, icon inverted into a filled disc. The
+     padding drops 1px so the heavier border does not resize the block. */
+  &.is-dragover {
+    border-style: solid;
+    border-width: 2px;
+    border-color: var(--sds-border-primary-full);
+    padding: calc(var(--sds-padding-24) - 1px);
+
+    .sds-uploader__icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--sds-border-radius-full);
+      background: var(--sds-bg-primary-active);
+      color: var(--sds-bg-neutralWhite-default);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sds-uploader__text {
+      font-weight: 500;
+      color: var(--sds-text-neutral-title);
+    }
+
+    .sds-uploader__hint { visibility: hidden; }
+  }
+
+  &.is-disabled,
+  &:disabled {
+    background: var(--sds-bg-neutralGrey-light2);
+    border-color: var(--sds-border-neutralGrey-light3);
+    cursor: not-allowed;
+
+    .sds-uploader__text,
+    .sds-uploader__hint { color: var(--sds-text-neutral-disabled); }
+    .sds-uploader__icon { color: var(--sds-icon-neutralGrey-subtleC); }
+  }
+}
+
+/* Same reason as .lap-lock: hug the icon so no descender slack is added. */
+.sds-uploader__icon {
+  display: inline-flex; align-items: center;
+  color: var(--sds-icon-neutral-label);
+}
+
+.sds-uploader__text {
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 18px;
+  color: var(--sds-text-neutral-label);
+}
+
+.sds-uploader__link { color: var(--sds-text-link-default); }
+
+.sds-uploader__hint {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 14px;
+  color: var(--sds-text-neutral-ghost);
+}
+
+.lap-or {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-gap-12);
+  margin: var(--sds-padding-16) 0;
+  font-size: 12px;
+  font-weight: 300;
+  color: var(--sds-text-neutral-label);
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--sds-border-neutralGrey-light2);
+  }
+}
+
+.lap-urlrow {
+  display: flex;
+  gap: var(--sds-gap-8);
+  align-items: flex-start;
+
+  .sds-input { flex: 1; min-width: 0; }
+}

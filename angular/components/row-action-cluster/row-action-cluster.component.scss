@@ -1,0 +1,74 @@
+@use '../../../src/styles/sds-typography' as sds;
+
+:host { display: block; }
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;   // keeps the rail right-anchored if actions change
+  gap: var(--sds-gap-4);
+}
+
+.row-actions__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sds-size-24);
+  height: var(--sds-size-24);
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--sds-border-radius-4);
+  color: var(--sds-icon-neutral-label);
+  cursor: pointer;
+
+  &:hover { background: var(--sds-bg-neutralGrey-light2); }
+  &:focus-visible { outline: 2px solid var(--sds-border-neutralBlue-active); outline-offset: 1px; }
+  &--active { background: var(--sds-bg-neutralGrey-light2); }
+}
+
+.row-actions__kebab-wrap { position: relative; }
+
+@use '../../../src/styles/sds-overlay' as overlay;
+
+.row-actions__menu {
+  @include overlay.sds-overlay-fixed;   // see _sds-overlay.scss for why
+  min-width: 190px;
+  padding: var(--sds-padding-4) 0;
+  background: var(--sds-bg-neutralWhite-default);
+  border: var(--sds-border-weight-small) solid var(--sds-border-neutralGrey-light2);
+  border-radius: var(--sds-border-radius-8);
+  box-shadow: var(--sds-boxShadow-level1);
+}
+
+.row-actions__menu-item {
+  display: block;
+  width: 100%;
+  padding: var(--sds-padding-6) var(--sds-padding-12);
+  background: none;
+  border: none;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--sds-text-neutral-body);
+  cursor: pointer;
+  @include sds.sds-body-m-book;
+
+  &:hover { background: var(--sds-bg-neutralBlue-light1); }
+  &--destructive { color: var(--sds-text-feedback-error); }
+}
+
+// SDS medium icon inside the 24px tertiary button.
+.row-actions__icon {
+  width: var(--sds-icon-size-medium);
+  height: var(--sds-icon-size-medium);
+}
+
+.row-actions__btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+
+  &:hover { background: none; }
+}
+
+// While the row is part of a bulk selection the whole cluster reads as inert.
+.row-actions--disabled { pointer-events: none; }

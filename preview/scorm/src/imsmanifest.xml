@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  A real, minimal SCORM 1.2 package, authored for this preview.
+
+  It exists so the SCORM stages in OBJ-06 and OBJ-02 have actual bytes to render
+  instead of a placeholder card. It is deliberately small but not fake: a manifest
+  with an organization and one SCO, relative asset references (CSS, JS and an
+  image referenced from CSS), and real calls to the SCORM 1.2 runtime API — which
+  is what makes it a useful thing to preview against.
+-->
+<manifest identifier="DBX-SEC-CODING-01" version="1.2"
+          xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
+          xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd
+                              http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">
+  <metadata>
+    <schema>ADL SCORM</schema>
+    <schemaversion>1.2</schemaversion>
+  </metadata>
+
+  <organizations default="ORG-1">
+    <organization identifier="ORG-1">
+      <title>Secure Coding Practices</title>
+      <item identifier="ITEM-1" identifierref="RES-1" isvisible="true">
+        <title>Secure Coding Practices</title>
+        <adlcp:masteryscore>70</adlcp:masteryscore>
+      </item>
+    </organization>
+  </organizations>
+
+  <resources>
+    <resource identifier="RES-1" type="webcontent" adlcp:scormtype="sco" href="index_lms.html">
+      <file href="index_lms.html"/>
+      <file href="assets/module.css"/>
+      <file href="assets/module.js"/>
+      <file href="assets/scorm-1.2.js"/>
+      <file href="assets/pattern.svg"/>
+    </resource>
+  </resources>
+</manifest>

@@ -1,0 +1,74 @@
+<!-- [SDS: Dropdown — node-id=6673-124174] -->
+<div class="folder-filter" [class.folder-filter--open]="isOpen">
+  <button type="button"
+          class="folder-filter__trigger"
+          [class.folder-filter__trigger--open]="isOpen"
+          [disabled]="disabled"
+          [attr.aria-expanded]="isOpen"
+          aria-haspopup="listbox"
+          (click)="toggle()">
+    <span class="folder-filter__value">
+      <span class="folder-filter__label">{{ triggerLabel }}</span>
+      <!-- [SDS: Badge/Count] -->
+      <span class="folder-filter__count">{{ countLabel }}</span>
+    </span>
+    <span class="folder-filter__chevron" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
+           stroke="currentColor" stroke-width="1.5">
+        <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+  </button>
+
+  <div class="folder-filter__list" role="tree" *ngIf="isOpen">
+    <button type="button" role="treeitem" class="folder-filter__option"
+            [class.folder-filter__option--selected]="selectedFolderId === null"
+            [attr.aria-selected]="selectedFolderId === null"
+            (click)="select(null)">
+      <span class="folder-filter__option-name">All Folders</span>
+    </button>
+
+    <button type="button" role="treeitem" class="folder-filter__option"
+            *ngFor="let folder of visibleTree; trackBy: trackById"
+            [class.folder-filter__option--selected]="selectedFolderId === folder.id"
+            [attr.aria-selected]="selectedFolderId === folder.id"
+            [attr.aria-level]="folder.depth + 1"
+            [attr.aria-expanded]="folder.children.length ? isExpanded(folder) : null"
+            [style.padding-left.px]="8 + folder.depth * 16"
+            (click)="select(folder.id)">
+      <span class="folder-filter__option-name">
+        <!-- Parents get a chevron toggle; leaves get a spacer so names stay aligned. -->
+        <span class="folder-filter__chev"
+              *ngIf="folder.children.length; else chevSpacer"
+              role="button" tabindex="0"
+              [class.folder-filter__chev--open]="isExpanded(folder)"
+              [attr.aria-label]="(isExpanded(folder) ? 'Collapse ' : 'Expand ') + folder.name"
+              [attr.aria-expanded]="isExpanded(folder)"
+              (click)="toggleExpanded(folder, $event)"
+              (keydown.enter)="toggleExpanded(folder, $any($event))"
+              (keydown.space)="toggleExpanded(folder, $any($event))">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </span>
+        <ng-template #chevSpacer>
+          <span class="folder-filter__chev folder-filter__chev--leaf" aria-hidden="true"></span>
+        </ng-template>
+        {{ folder.name }}
+      </span>
+      <span class="folder-filter__option-count">{{ folder.rollupCount }}</span>
+    </button>
+
+    <div class="folder-filter__divider" role="separator"></div>
+
+    <!-- Action row, not a selectable value -->
+    <button type="button" class="folder-filter__create" (click)="onCreateFolder()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
+           stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M8 3.5v9M3.5 8h9" stroke-linecap="round"/>
+      </svg>
+      Create new folder
+    </button>
+  </div>
+</div>

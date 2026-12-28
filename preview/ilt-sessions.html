@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ILT-01 · Sessions — SDS preview</title>
+
+<link rel="stylesheet" href="../src/styles/sds-tokens.css">
+<link rel="stylesheet" href="../src/styles/sds-tokens-supplement.css">
+<!-- Shared with every other listing page — app shell, SDS foundations, the whole
+     table surface. `ILT-01` adds no page-local CSS: its rules live in
+     lms-preview.css beside the components they style, because `ILT-02`…`ILT-05`
+     will consume the same ones. -->
+<link rel="stylesheet" href="lms-preview.css">
+</head>
+<body>
+
+<!-- [SDS: Global Header — node-id=14919-151837] -->
+<header class="sds-global-header" role="banner">
+  <div class="sds-app-switcher" role="button" tabindex="0" aria-label="App switcher">
+    <img src="../src/assets/img/globalmenu.png" alt="" class="sds-app-switcher-img">
+  </div>
+  <div class="sds-brand"><img src="../src/assets/img/dblogo.png" alt="darwinbox" class="sds-brand-img"></div>
+  <div class="sds-global-search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" placeholder="Search" aria-label="Global search">
+  </div>
+  <div class="sds-header-actions">
+    <button class="sds-icon-btn" aria-label="Recent activity"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+    <button class="sds-icon-btn" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span class="sds-count-badge">3</span></button>
+    <button class="sds-icon-btn" data-ai-toggle type="button" aria-label="Assistant" aria-expanded="false" aria-controls="lmsAiPanel"><!-- Darwin AI, the suite's AI mark [Figma qQgKJmYhSgDt0UUZdRoMWW node 276-14068].
+         An exported asset rather than an inline glyph: it is a two-part sparkle with
+         a gradient fill, which `currentColor` cannot express — and it should NOT
+         inherit the icon rail's colour, because it is a brand mark. 20px to match
+         its siblings in the rail; the 32:24 outer-to-leaf ratio is preserved by
+         scaling the whole composed box through its viewBox. -->
+      <img src="../src/assets/img/sds-icon-darwin-ai.svg" width="20" height="20" alt=""></button>
+    <div class="sds-avatar" aria-label="Account menu" role="button" tabindex="0"></div>
+  </div>
+</header>
+
+<!-- `library`, not `ilts`: ILTs is a Content Library TAB as of 2026-09-09 (owner
+     call), so the module strip highlights the library and the tab row below says
+     which of its four you are on. -->
+<nav class="sub-nav" id="subNav" data-active="library" aria-label="Learning module"></nav>
+
+<section class="course-listing">
+  <header class="course-listing__header sds-page-header-strip">
+    <!-- The count lives in the tab badge now, the same as `OBJ-01` and `ASM-01`,
+         so a visible title would say it twice. The h1 stays for a screen reader,
+         and the page's render still writes its count into it. -->
+    <h1 class="course-listing__title sds-sr-only" id="totalLabel">0 Sessions</h1>
+    <!-- GLB-15 second variant · Content Library tabs, rendered by lms-nav.js -->
+    <nav class="lib-tabs sds-tabs" id="libraryTabs" data-active="ilts"
+         aria-label="Content Spaces"></nav>
+    <div class="ilt-header-actions">
+      <!-- No List/Calendar switcher (owner call 2026-09-09: *"remove this
+           switcher for now"*). The sitemap's `ILT-01` is still "List + Calendar"
+           and the calendar is still unbuilt — a two-state toggle where one state
+           is permanently disabled is a control that only ever says no. It comes
+           back with `ILT-01`'s calendar, and the sitemap keeps the note. -->
+      <!-- **New EVENT**, not New Session (owner call 2026-09-09). B6.1: a session
+           belongs to an event, so a session created from here would have nothing
+           to belong to — batches are added on the event's own page, which is
+           where their capacity, instructors and slots live. -->
+      <!-- A MENU from 2026-09-22 to 2026-09-29, the shape `CRS-01`'s *Add
+           course* has: there were two shells to open a new event in and a link
+           cannot ask which. 🚩 The split shell is hidden now (owner call
+           2026-09-29, *"hide the new version here as well"*), so there is one
+           destination again and the caret, the `aria-haspopup` and the menu all
+           came off with it — a dropdown offering a single choice is worse than
+           no dropdown. Restore all four together if the second shell comes
+           back. -->
+    </div>
+  </header>
+
+  <!-- No folder panel, unlike the other three listings, and deliberately so:
+       there is no folder entity for ILT in `schema.sql` and the owner's field
+       sheet names none. Sessions are found by date, instructor, room or event —
+       all of which are columns or `DOM-75` facets — so a tree here would be an
+       invented hierarchy, and the table gets the full width instead. -->
+  <!-- The white box, the same one `OBJ-01` and `ASM-01` stand in (owner call
+       2026-09-09): `.lc-full` for the full-width single column, then
+       `.lc-with-panel__main`, which owns the toolbar as well as the table so the
+       controls read as belonging to the thing they filter. Every
+       `.lc-with-panel__main > …` rule — the toolbar's inset, the shell giving up
+       its own chrome, the hairline round the table — comes with it. -->
+  <div class="lc-full">
+    <div class="lc-with-panel__main">
+
+    <!-- TWO ROWS, not one (owner call 2026-09-09). The time range is a scope on
+         the whole page; search and the table's own tools act inside that scope.
+         On one line all four controls read as equals, and the segmented strip's
+         four badges made the search field look like a fifth filter chip.
+
+         Row 1 is the range. Row 2 is search on the left with filter and column
+         settings on the right, which is exactly `OBJ-01`'s toolbar — so the two
+         pages' second rows now line up when you switch tabs. -->
+    <!-- THE TIME RANGE IS GONE (owner call 2026-09-09: *"we don't need these
+         segment tabs here, the user can sort by the Next session column"*). It
+         was the axis a list of SESSIONS was read on; the list is EVENTS now, and
+         an offering is not upcoming or past — it has batches that are both. The
+         Next session column answers "what is coming up" by sorting, which is
+         also the answer for every other column on this table. -->
+  <div class="course-listing__toolbar">
+    <div class="course-listing__filters" id="filterGroup">
+      <div class="search-wrap search-wrap--always" id="searchWrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14" stroke-linecap="round"/></svg>
+        <input class="sds-input" id="searchInput" type="search" placeholder="Search session, event, instructor or room" aria-label="Search sessions" autocomplete="off">
+        <button class="search-clear" id="searchClear" aria-label="Clear search" hidden>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="course-listing__tools">
+      <!-- THE ADD BUTTON LIVES IN THE TABLE'S TOOLBAR (owner call 2026-09-30:
+           *"move these buttons inside the table on the left of the filter and
+           settings buttons in all tables"*). It was in the page header, above and
+           apart from the table it adds to. The toolbar now reads left to right as
+           search · add · filter · settings: the thing you do to the LIST, then the
+           things you do to your VIEW of it. All five listings in one pass. -->
+      <button class="cf-btn cf-btn--primary course-listing__create" id="createBtn" type="button">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3.5v9M3.5 8h9" stroke-linecap="round"/></svg>
+        New Event
+      </button>
+      <div class="tb-seg" id="tbSeg">
+        <!-- DOM-76 · saved views, first in the segment: it scopes what the other
+             two controls then act on. -->
+        <!-- Hidden for now (owner call 2026-09-02). `hidden`, not deleted: `DOM-76`
+               is built and wired on all five listing pages, and the module is a
+               reader of the host's own capture/apply pair, so nothing is gained by
+               tearing out five call sites to put them back later. Nothing
+               auto-applies a saved view on load, so a hidden button cannot leave a
+               table stuck in a filtered state. -->
+          <button class="course-listing__icon-btn" id="viewsBtn" aria-label="Saved views" data-tooltip="Saved views" aria-haspopup="menu" aria-expanded="false" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button class="course-listing__icon-btn" id="filterToggle" aria-label="Filter sessions" data-tooltip="Filter">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        </button>
+        <button class="course-listing__icon-btn" id="settingsToggle" aria-label="Table settings" data-tooltip="Column settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <div class="views-menu" id="viewsMenu" role="menu" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="course-listing__shell">
+    <div class="course-table">
+      <div class="course-table__scroll">
+        <table class="course-table__table" id="iltTable" aria-label="ILT sessions">
+          <colgroup id="colgroup"></colgroup>
+          <thead id="thead"></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DOM-71 -->
+    <div class="pagination">
+      <div id="pgCount">0 records</div>
+      <nav class="pages" id="pgPages" aria-label="Pagination"></nav>
+      <div class="show-per-page">
+        <select id="pgSize" aria-label="Rows per page"><option>10</option><option selected>25</option><option>50</option><option>100</option></select>
+        <span>per page</span>
+      </div>
+    </div>
+
+    <!-- DOM-72 · overlays the pagination row. Cancel leads, because it is the
+         action an ILT admin actually reaches for on a selection — a session that
+         is not going ahead has to be closed and its registrants told. It is NOT
+         delete: a session with attendance is a record, and `GLB-14` makes that
+         immutable. Delete sits behind the kebab and is only for drafts. -->
+    <div class="bulk-action-bar" id="bulkBar" role="region" aria-live="polite" hidden>
+      <span class="bab-count"><strong id="babCount">0</strong>/<span id="babTotal">0</span> Records</span>
+      <button class="cf-btn cf-btn--inverse-tertiary bab-selectall" id="babSelectAll" type="button">Select all</button>
+      <span class="bab-spacer"></span>
+      <!-- `OBJ-01`'s and `ASM-01`'s bar, adopted (owner call 2026-11-12: *"implement
+           same actions and functionalities like Learning object and Assessments
+           table for ILT as well"*), with the one thing those two do not have kept
+           where it was.
+
+           🚩 **THE BAR NOW SPEAKS TWO LEVELS, AND SAYS WHICH.** The selection is
+           EVENTS. *Move to* and *Change status* act on those events; *Cancel
+           sessions*, *Publish sessions* and *Delete draft sessions* act on the
+           BATCHES under them, which is why all three now carry the word
+           `sessions` in their label. Until today the kebab said *Publish* and
+           *Delete drafts* and meant batches — unambiguous while the bar had no
+           event verbs at all, and a trap the moment it gained *Change status →
+           Publish*. Two Publishes on one bar meaning two different things is the
+           defect the rename exists to prevent.
+
+           🚩 *Cancel sessions* KEEPS ITS SECONDARY BUTTON. This file's header has
+           said since it was written that *cancel is the leading bulk action, not
+           delete* — `GLB-14` makes attendance immutable, so cancelling closes a
+           batch and tells its registrants where deleting only ever applied to a
+           draft nobody booked. That argument is about ILT and survives the port.
+
+           🚩 ORDER IS THE 2026-10-05 RULE: secondary → primary → kebab, primary
+           on the right, kebab last because it is overflow rather than a fourth
+           action. -->
+      <button class="cf-btn cf-btn--inverse-secondary" id="bulkCancelSessions" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8"/></svg>
+        Cancel sessions
+      </button>
+      <button class="cf-btn cf-btn--inverse-secondary" id="bulkMoveTo" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h3.5l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        Move to
+      </button>
+      <!-- THE ITEMS ARE BUILT BY `renderBulkStatusMenu`, not written here: a
+           selection's available moves are a fact about the selection, and the
+           vocabulary is `GLB-52.movesFor`, which is also what the row kebab and
+           `ILT-02`'s record bar read. Three surfaces, one table. -->
+      <div class="hdr-menu-wrap">
+        <button class="cf-btn cf-btn--inverse-primary" id="bulkStatusBtn" type="button"
+                aria-haspopup="menu" aria-expanded="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+          Change status <span class="chev">▾</span>
+        </button>
+        <div class="bab-menu bab-status-menu" id="bulkStatusMenu" role="menu" hidden></div>
+      </div>
+      <div class="hdr-menu-wrap">
+        <button class="bab-kebab" id="bulkKebabBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More bulk actions">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+        </button>
+        <div class="bab-menu bab-more-menu" id="bulkKebabMenu" role="menu" hidden>
+          <button class="bab-menu-item" id="bulkExport" role="menuitem">Export CSV</button>
+          <div class="bab-menu-divider"></div>
+          <button class="bab-menu-item" id="bulkPublish" role="menuitem">Publish sessions</button>
+          <button class="bab-menu-item cf-btn--destructive-item" id="bulkDelete" role="menuitem">Delete draft sessions</button>
+          <div class="bab-menu-divider"></div>
+          <button class="bab-menu-item cf-btn--destructive-item" id="bulkDeleteEvents" role="menuitem">Delete events</button>
+          <div class="bab-menu-divider"></div>
+          <button class="bab-menu-item" id="bulkCancelSel" role="menuitem">Clear selection</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    </div><!-- /.lc-with-panel__main -->
+  </div><!-- /.lc-full -->
+</section>
+
+<!-- Shared backdrop for both side panels, same id every other listing page uses. -->
+<div class="csp-backdrop" id="loBackdrop"></div>
+
+<!-- DOM-75 · Filter panel -->
+<aside class="overlay-panel" id="filterPanel" aria-label="Filter sessions" aria-hidden="true">
+  <div class="filter-panel__head">
+    <div class="filter-panel__title">Filters</div>
+    <button class="course-listing__icon-btn" id="filterClose" aria-label="Close filter" style="border:none;background:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div class="filter-panel__body" id="filterPanelBody"></div>
+  <div class="filter-panel__footer">
+    <button class="btn-clear-filters" type="button" id="filterClear">Clear all</button>
+    <div class="filter-panel__footer-actions">
+      <button class="cf-btn cf-btn--primary" type="button" id="filterApply">Apply filters</button>
+    </div>
+  </div>
+</aside>
+
+<!-- DOM-74 · Settings panel -->
+<aside class="col-settings-panel" id="cspPanel" aria-label="Table settings" aria-hidden="true">
+  <div class="csp-header">
+    <span class="csp-title">Settings</span>
+    <button class="course-listing__icon-btn" id="cspClose" aria-label="Close" style="border:none;background:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="csp-body">
+    <div class="csp-accordion">
+      <button class="csp-accordion-trigger" data-accordion>Display Density
+        <svg class="csp-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="csp-accordion-body"><div class="csp-radio-group" id="cspDensity"></div></div>
+    </div>
+    <div class="csp-accordion">
+      <button class="csp-accordion-trigger" data-accordion>Column Settings
+        <svg class="csp-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="csp-accordion-body">
+        <div id="cspColList"></div>
+        <div class="csp-reset"><button class="cf-btn cf-btn--secondary" id="cspResetCols" style="height:28px;padding:0 12px;font-size:12px">Reset to Default</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="csp-footer">
+    <button class="cf-btn cf-btn--secondary" id="cspReset">Reset</button>
+    <button class="cf-btn cf-btn--primary" id="cspDone">Done</button>
+  </div>
+</aside>
+
+<!-- ILT-05 · Cancel session. Its own dialog, not the generic confirm, because
+     the decision needs the impact in front of it: how many people are registered
+     across the selection, and what happens to them. -->
+<div class="cf-blanket" id="cxBlanket" hidden></div>
+<div class="cf-modal ilt-cx" id="cxModal" role="dialog" aria-modal="true" aria-labelledby="cx-title" hidden>
+  <header class="cf-modal__header">
+    <h2 class="cf-modal__title" id="cx-title">Cancel Sessions</h2>
+    <button class="cf-modal__close" id="cxClose" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+  <div class="cf-modal__body" id="cxBody"></div>
+  <footer class="cf-modal__footer">
+    <button class="cf-btn cf-btn--secondary" id="cxCancel">Keep sessions</button>
+    <button class="cf-btn cf-btn--primary" id="cxConfirm">Cancel sessions</button>
+  </footer>
+</div>
+
+<!-- Delete confirmation, reusing the DOM-68 shell -->
+<div class="cf-blanket" id="cfBlanket" hidden></div>
+<div class="cf-modal" id="cfModal" role="dialog" aria-modal="true" aria-labelledby="cf-title" hidden>
+  <header class="cf-modal__header">
+    <h2 class="cf-modal__title" id="cf-title">Delete Draft Sessions</h2>
+    <button class="cf-modal__close" id="cfClose" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+  <div class="cf-modal__body" id="cfBody"></div>
+  <footer class="cf-modal__footer">
+    <button class="cf-btn cf-btn--secondary" id="cfCancel">Cancel</button>
+    <button class="cf-btn cf-btn--primary" id="cfConfirm">Delete</button>
+  </footer>
+</div>
+
+<div class="sds-tip" id="sdsTip" role="tooltip"></div>
+
+<!-- GLB-27, before the page scripts: pages REGISTER capabilities on it
+     (`LMSAiPanel.register`), so it has to exist when they run. Loading it
+     last silently cost `ASM-02.B` its provider and the canned demo answer
+     came back instead. It self-mounts on first open, so early is free. -->
+<script src="lms-ai-panel.js"></script>
+<script src="_ilt.seed.js"></script>
+<!-- SET-06 stand-in: the ILT globals a new session copies at creation. -->
+<script src="_ilt-defaults.seed.js"></script>
+<script src="lms-toast.js"></script>
+<!-- The OTHER Content Library tabs' seeds, for their count badges — the same
+     three lines `OBJ-01`, `ASM-01` and `QBK-01` each carry for the tabs that are
+     not theirs. Before `lms-nav.js`: it reads the counts once, at render, and an
+     absent seed makes `len()` return null, which omits the badge rather than
+     showing a zero. That is exactly what happened when ILTs became a tab and this
+     page was given the tab row without them — Learning Objects and Assessments
+     lost their numbers on this page only. -->
+<script src="_objects.seed.js"></script>
+<script src="_assessments.seed.js"></script>
+<script src="_questions.seed.js"></script>
+<!-- `SPC-01` · spaces. Before `lms-nav.js`, which turns the module strip into
+     the space breadcrumb when `?space=` is present, and before the page script,
+     which scopes its list to the space. -->
+<!-- The Courses tab badge counts these. -->
+<script src="_course-folders.seed.js"></script>
+<script src="_courses.seed.js"></script>
+<!-- *Courses used in* (2026-11-23): the outlines, `GLB-20` over them, `GLB-30`'s
+     `courses()` walk and `DOM-129`'s cell and panel — the four `ASM-01` loads
+     for its own column, in the same order. -->
+<script src="_course-outlines.seed.js"></script>
+<script src="lms-course-store.js"></script>
+<script src="lms-add-to-course.js"></script>
+<script src="lms-used-in.js"></script>
+<script src="_spaces.seed.js"></script>
+<script src="lms-space-store.js"></script>
+<!-- `SPC-02.1` / `SPC-03` · the space panel, which also self-installs the
+     `lms:space-action` listener behind the in-space strip's gear and kebab. Its
+     dependencies (`GLB-23` dropdown, confirm, menu, toast, segments) are listed
+     with it so a page gains the whole action rather than half of it. -->
+<script src="_segments.seed.js"></script>
+<!-- The shared category shelf (`GLB-28`) and its seed: ILT events carry a
+     category as of 2026-09-09, filed in the same tree as objects and
+     assessments. -->
+<script src="_content-folders.seed.js"></script>
+<script src="lms-content-folders.js"></script>
+<script src="lms-folders.js"></script>
+<script src="lms-dropdown.js"></script>
+<script src="lms-confirm.js"></script>
+<script src="lms-menu.js"></script>
+<!-- `GLB-39` before the panel that reads it (2026-09-29). The space settings
+     panel draws the colour swatches from `LMSSpaceMark.swatches()`, and this
+     module was loaded on `spaces.html` alone — every other host of the panel
+     would have rendered the panel without its colour field. -->
+<script src="lms-space-mark.js"></script>
+<script src="lms-space-panel.js"></script>
+<script src="lms-nav.js"></script>
+<script src="lms-views.js"></script>
+<!-- GLB-16 · tooltip portal, before the page script: the initial render marks
+     truncated cells through it. -->
+<script src="lms-tooltip.js"></script>
+<!-- `GLB-34` · the Instructors column's avatar + name / avatar group. Its hover
+     list is placed by this page's own `placeSideCard` (§12.91 — `GLB-33` must NOT
+     be loaded here as well, or the same card is placed twice). -->
+<script src="lms-people.js"></script>
+<!-- `DOM-145` · the ILT builder. This page mounts it headlessly for the row's
+     learner preview — the panel belongs to the component, not to the listing. -->
+<script src="lms-empty-state.js"></script>
+<!-- `GLB-40` · the first-run empty state and its switch in the global header.
+     After `lms-empty-state.js`, which draws the illustration and the words, and
+     after `lms-nav.js` so the header rail it injects into exists. No call site —
+     the module finds the page by filename and does nothing on the ones it does
+     not know. -->
+<script src="lms-first-run.js"></script>
+<script src="lms-settings-fields.js"></script>
+<!-- `GLB-38`. The material list `DOM-145`'s event settings draws; also
+     `DOM-132`, which its empty state calls. -->
+<!-- `DOM-98`, for the format badge `GLB-38` draws on a material row. -->
+<script src="lms-lo-preview.js"></script>
+<script src="lms-materials.js"></script>
+<!-- `GLB-24` · the zip/download helper, for the bulk bar's Export CSV. -->
+<script src="lms-zip.js"></script>
+<!-- `GLB-29` · the Move to picker, in its spaces mode. Needs `lms-folders.js`
+     above it, which this page already loads for the category shelf. -->
+<script src="lms-move-to.js"></script>
+<!-- `DOM-128` · the audit log panel and the entries it starts from. `GLB-52`'s
+     *Audit log* row opens it over an event, and the seed has to be loaded
+     before the module reads it. -->
+<script src="_audit.seed.js"></script>
+<script src="lms-audit-log.js"></script>
+<!-- `GLB-51` · the ILT event store, and `GLB-52` · the event's record actions.
+     The store FIRST and both before the page script: `ILT-01` reads the store
+     on its very first `buildEvents()` and the module writes through it. -->
+<script src="lms-ilt-store.js"></script>
+<script src="lms-ilt-actions.js"></script>
+<script src="lms-ilt-builder.js"></script>
+<!-- `GLB-55` beside an event's name, and `GLB-57` to word it (2026-12-02). -->
+<script src="lms-change-mark.js"></script>
+<script src="_approval.seed.js"></script>
+<script src="lms-approval.js"></script>
+<script src="ilt-sessions.js"></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRS-08 · Course Player — SDS preview</title>
+
+<link rel="stylesheet" href="../src/styles/sds-tokens.css">
+<link rel="stylesheet" href="../src/styles/sds-tokens-supplement.css">
+<!-- Shared, like every other preview page. `CRS-08` adds no page-local CSS:
+     `DOM-148`'s rules live in lms-preview.css beside the components they style,
+     because a PATH player will consume the same shell. -->
+<link rel="stylesheet" href="lms-preview.css">
+</head>
+<body class="cpl-page">
+
+<!-- NO GLOBAL HEADER, and deliberately (owner prototype, `LXP Course - Happy
+     Flow`). Taking a lesson is a takeover: the suite's header, the module rail
+     and the breadcrumb bar all go, and the player's own 48px bar carries the one
+     way out. Every other preview page keeps the header; this is the exception
+     and it is the prototype's. -->
+<main id="cplHost"></main>
+
+<div class="sds-tip" id="sdsTip" role="tooltip"></div>
+
+<!-- GLB-27 first: pages REGISTER capabilities on it, so it has to exist when
+     they run. It self-mounts on first open. -->
+<script src="lms-ai-panel.js"></script>
+
+<!-- Data. Seeds are .js globals, never fetched — see LMS App/README.md. -->
+<script src="_objects.seed.js"></script>
+<script src="_assessments.seed.js"></script>
+<script src="_questions.seed.js"></script>
+<script src="_course-outlines.seed.js"></script>
+<script src="_ilt.seed.js"></script>
+<script src="_learner.seed.js"></script>
+<script src="_scorm.seed.js"></script>
+
+<!-- Stores. `GLB-17` objects, `GLB-20` courses, `GLB-21` assessments, `GLB-35`
+     the learner — the player reads the first three and writes the fourth. -->
+<script src="lms-object-store.js"></script>
+<script src="lms-course-store.js"></script>
+<script src="lms-assessment-store.js"></script>
+<script src="lms-learner-store.js"></script>
+
+<!-- Renderers the stage mounts. Nothing here is player-specific: these are the
+     same components the admin previews an object and an assessment with. -->
+<script src="lms-doc-viewer.js"></script>
+<script src="lms-zip.js"></script>
+<script src="lms-scorm-player.js"></script>
+<script src="lms-page-composer.js"></script>
+<script src="lms-lo-preview.js"></script>
+<script src="lms-assessment-player.js"></script>
+
+<script src="lms-toast.js"></script>
+<script src="lms-tooltip.js"></script>
+<script src="lms-course-outline.js"></script>
+<script src="lms-course-player.js"></script>
+
+<script>
+/* =============================================================================
+   CRS-08 · Course Player — the page host
+   -----------------------------------------------------------------------------
+   Thin by design, the same split `ILT-02` and `ASM-02.C` use: the page resolves
+   WHICH course, and `DOM-148` is the player. Everything on screen belongs to the
+   component, so the course-builder's pane could mount the same thing.
+
+     ?id=crs_1          the course, through `GLB-20` (store, then seed)
+     ?lesson=obj_024    open on one lesson — the detail page's contents list links
+                        to this, so clicking a lesson there starts it here
+     ?back=…            where the exit arrow goes; defaults to the detail page
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  if (window.LMS_OBJECT_SEED && window.LMSObjectStore) { LMSObjectStore.init(window.LMS_OBJECT_SEED); }
+  if (window.LMS_ASSESSMENT_SEED && window.LMSAssessmentStore) { LMSAssessmentStore.init(window.LMS_ASSESSMENT_SEED); }
+  if (window.LMSLearnerStore) { LMSLearnerStore.init(window.LMS_DEMO_LEARNER); }
+
+  const qs = new URLSearchParams(location.search);
+  const courseId = qs.get('id') || 'crs_1';
+  const lessonId = qs.get('lesson') || null;
+  const back = qs.get('back') || `course-preview.html?id=${encodeURIComponent(courseId)}`;
+
+  const rec = window.LMSCourseStore
+    ? LMSCourseStore.init(window.LMS_COURSE_DETAILS, window.LMS_COURSE_OUTLINES).get(courseId)
+    : null;
+
+  const host = document.getElementById('cplHost');
+
+  if (!rec) {
+    /* Said plainly. A player that opens on an empty shell reads as a broken
+       build rather than as a course that is not there. */
+    host.innerHTML = `
+      <div class="cpl-missing">
+        <h1>Course not found</h1>
+        <p>Nothing in the library matches “${String(courseId).replace(/[&<>"]/g, '')}”.</p>
+        <p><a href="course-listing.html">Back to Courses</a></p>
+      </div>`;
+    return;
+  }
+
+  document.title = `CRS-08 · ${rec.details.title || 'Course'} — SDS preview`;
+
+  LMSCoursePlayer.mount(host, {
+    courseId,
+    details: rec.details || {},
+    outline: rec.outline || [],
+    lessonId,
+    onExit: () => { window.location.href = back; },
+  });
+})();
+</script>
+</body>
+</html>

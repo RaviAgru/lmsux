@@ -1,0 +1,95 @@
+@use '../../../src/styles/sds-typography' as sds;
+
+:host { display: block; background: var(--sds-bg-neutralGrey-light1); }
+
+.course-listing {
+  padding: 0 var(--sds-padding-32) var(--sds-padding-32);
+}
+
+.course-listing__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sds-gap-16);
+  height: 48px;
+}
+
+.course-listing__title {
+  margin: 0;
+  color: var(--sds-text-neutral-title);
+  @include sds.sds-title-xs-medium;
+}
+
+.course-listing__create {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sds-gap-8);
+  height: var(--sds-size-32);
+  padding: 0 var(--sds-padding-16);
+  background: var(--sds-bg-primary-active);   // charcoal, never blue
+  border: none;
+  border-radius: var(--sds-border-radius-4);
+  color: var(--sds-bg-neutralWhite-default);
+  cursor: pointer;
+  @include sds.sds-body-m-medium;
+
+  &:hover { background: var(--sds-bg-primary-hover); }
+}
+
+.course-listing__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sds-gap-16);
+  padding: var(--sds-padding-16) 0;
+}
+
+.course-listing__filters,
+.course-listing__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-gap-8);
+}
+
+.course-listing__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sds-size-32);
+  height: var(--sds-size-32);
+  background: var(--sds-bg-neutralWhite-default);
+  border: var(--sds-border-weight-small) solid var(--sds-border-neutralGrey-default);
+  border-radius: var(--sds-border-radius-4);
+  color: var(--sds-icon-neutral-label);
+  cursor: pointer;
+
+  &:hover { background: var(--sds-bg-neutralGrey-light2); }
+  &:focus-visible { outline: 2px solid var(--sds-border-neutralBlue-active); outline-offset: 1px; }
+}
+
+// The bulk bar owns the full toolbar row while a selection is active.
+
+
+// Table shell — owns the border and radius, and provides the positioning
+// context the bulk bar overlays into. `overflow: visible` so the bulk bar's
+// menus can fly above the strip without being clipped.
+.course-listing__shell {
+  position: relative;
+  overflow: visible;
+  background: var(--sds-bg-neutralWhite-default);
+  // light1, not light2 — the outer edge sits a step lighter than the row rules
+  // inside it, so the table reads as one surface rather than a stack of boxes.
+  border: var(--sds-border-weight-small) solid var(--sds-border-neutralGrey-light1);
+  border-radius: var(--sds-border-radius-8);
+}
+
+// Page title strip — white and full-bleed, matching the calibration listing.
+// The page's own horizontal padding is cancelled so the strip meets the shell
+// edges, then reapplied inside.
+.sds-page-header-strip {
+  background: var(--sds-bg-neutralWhite-default);
+  margin: 0 calc(var(--sds-padding-32) * -1);
+  padding: 0 var(--sds-padding-32);
+  min-height: 48px;
+  border-bottom: var(--sds-border-weight-small) solid var(--sds-border-neutralGrey-light2);
+}

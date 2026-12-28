@@ -1,0 +1,2671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRS-01 · Course Repository — SDS preview</title>
+
+<!-- Authoritative SDS tokens, plus the supplement for tokens present in the
+     Figma library but missing from the CSS export. -->
+<link rel="stylesheet" href="../src/styles/sds-tokens.css">
+<link rel="stylesheet" href="../src/styles/sds-tokens-supplement.css">
+
+<link rel="stylesheet" href="lms-preview.css">
+</head>
+<body>
+
+<!-- [SDS: Global Header — node-id=14919-151837] ported from calibration-sds -->
+<header class="sds-global-header" role="banner">
+  <div class="sds-app-switcher" role="button" tabindex="0" aria-label="App switcher">
+    <img src="../src/assets/img/globalmenu.png" alt="" class="sds-app-switcher-img">
+  </div>
+  <div class="sds-brand">
+    <img src="../src/assets/img/dblogo.png" alt="darwinbox" class="sds-brand-img">
+  </div>
+  <div class="sds-global-search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" placeholder="Search" aria-label="Global search">
+  </div>
+  <div class="sds-header-actions">
+    <button class="sds-icon-btn" aria-label="Recent activity">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    </button>
+    <button class="sds-icon-btn" aria-label="Notifications">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+      <span class="sds-count-badge">3</span>
+    </button>
+    <button class="sds-icon-btn" data-ai-toggle type="button" aria-label="Assistant" aria-expanded="false" aria-controls="lmsAiPanel">
+      <!-- Darwin AI, the suite's AI mark [Figma qQgKJmYhSgDt0UUZdRoMWW node 276-14068].
+         An exported asset rather than an inline glyph: it is a two-part sparkle with
+         a gradient fill, which `currentColor` cannot express — and it should NOT
+         inherit the icon rail's colour, because it is a brand mark. 20px to match
+         its siblings in the rail; the 32:24 outer-to-leaf ratio is preserved by
+         scaling the whole composed box through its viewBox. -->
+      <img src="../src/assets/img/sds-icon-darwin-ai.svg" width="20" height="20" alt="">
+    </button>
+    <div class="sds-avatar" aria-label="Account menu" role="button" tabindex="0"></div>
+  </div>
+</header>
+
+<!-- `library`, not `courses`: Courses came off the module strip on 2026-09-09
+     and is a tab inside a SPACE now (`[Figma qQgKJmYhSgDt0UUZdRoMWW 350-25175]`).
+     Opened with `?space=` this strip becomes that space's breadcrumb. -->
+<nav class="sub-nav" id="subNav" data-active="library" aria-label="Learning module"></nav>
+
+<section class="course-listing">
+  <header class="course-listing__header sds-page-header-strip">
+    <!-- The count lives in the tab badge now, the same as every other tab of a
+         space, so a visible title would say it twice. -->
+    <h1 class="course-listing__title sds-sr-only" id="totalLabel">45 Courses</h1>
+    <!-- `GLB-15` second variant · the space's tabs, rendered by lms-nav.js -->
+    <nav class="lib-tabs sds-tabs" id="libraryTabs" data-active="courses"
+         aria-label="Content"></nav>
+  </header>
+
+
+  <!-- Table shell: owns the border/radius and the positioning context the
+       bulk bar overlays into. -->
+  <div class="lc-with-panel">
+    <!-- DOM-92 · folder tree panel, rendered by lms-folder-panel.js -->
+    <aside class="fpanel" id="folderPanel" aria-label="Categories"></aside>
+
+    <!-- The 9-column box: toolbar and table in one surface, so the controls
+         belong to the table they act on rather than floating above the page. -->
+    <div class="lc-with-panel__main">
+    <div class="course-listing__toolbar">
+      <div class="course-listing__filters" id="filterGroup">
+        <!-- Always open, not an icon that expands. The folder tree moved to the
+             DOM-92 panel, so a permanent search bar carries the toolbar row. -->
+        <div class="search-wrap search-wrap--always" id="searchWrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14" stroke-linecap="round"/></svg>
+          <input class="sds-input" id="searchInput" type="search" placeholder="Search courses" aria-label="Search courses" autocomplete="off">
+          <button class="search-clear" id="searchClear" aria-label="Clear search" hidden>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="course-listing__tools">
+        <!-- THE ADD BUTTON LIVES IN THE TABLE'S TOOLBAR (owner call 2026-09-30:
+             *"move these buttons inside the table on the left of the filter and
+             settings buttons in all tables"*). It was in the page header, above and
+             apart from the table it adds to — so on every listing the primary
+             action sat in one band and everything else that acts on the table sat
+             in another. Now the toolbar reads left to right as search · add ·
+             filter · settings: the thing you do to the LIST, then the things you do
+             to your VIEW of it. Moved on all five listings in one pass, because a
+             control that moves on four of five is worse than one that has not moved
+             at all. -->
+        <!-- CRS-06 · import is INSIDE the create menu now (owner call 2026-09-09:
+        *"move import inside the create course button options"*). It is a third
+        way to get a course into the library, so it belongs with the other two
+        rather than as a second button competing with them in the header. -->
+        <!-- CRS-03, in one of its two shells. It stopped being a plain link when the
+        second shell arrived (owner call 2026-09-02): the destination is now a
+        choice, and a link cannot ask. Both rows still navigate — the builder is
+        its own page, so the browser's back button returns here for free. -->
+        <button class="cf-btn cf-btn--primary course-listing__create" id="createCourseBtn" type="button">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3.5v9M3.5 8h9" stroke-linecap="round"/></svg>
+        <!-- 🚩 CREATE COURSE, AND NO MENU (owner call 2026-12-15: *"we dont have
+        any other options other than create course, so make it only create
+        course button"*). Reverses the 2026-09-09 *Add, not Create* call, whose
+        reason was the menu: three ways in, only one of which created. *Create
+        with AI* and the `CRS-06` *Import* stub went with the menu, so the
+        button names the one thing it does and goes straight to `CRS-03` —
+        the shape `ASM-01`'s button took on 2026-11-11. -->
+        Create course
+        </button>
+        <!-- Segmented group: saved views · filter · settings -->
+        <div class="tb-seg" id="tbSeg">
+          <!-- Hidden for now (owner call 2026-09-02). `hidden`, not deleted: `DOM-76`
+               is built and wired on all five listing pages, and the module is a
+               reader of the host's own capture/apply pair, so nothing is gained by
+               tearing out five call sites to put them back later. Nothing
+               auto-applies a saved view on load, so a hidden button cannot leave a
+               table stuck in a filtered state. -->
+          <button class="course-listing__icon-btn" id="viewsBtn" aria-label="Saved views" data-tooltip="Saved views" aria-haspopup="menu" aria-expanded="false" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button class="course-listing__icon-btn" id="filterToggle" aria-label="Filter courses" data-tooltip="Filter">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          </button>
+          <button class="course-listing__icon-btn" id="settingsToggle" aria-label="Table settings" data-tooltip="Column settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <div class="views-menu" id="viewsMenu" role="menu" hidden></div>
+        </div>
+      </div>
+    </div>
+  <div class="course-listing__shell">
+  <!-- GLB-01 · sticky-action-column -->
+  <div class="course-table">
+    <div class="course-table__scroll">
+      <table class="course-table__table" id="courseTable" aria-label="Courses">
+        <colgroup id="colgroup"></colgroup>
+        <thead id="thead"></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+    <!-- DOM-71 -->
+    <div class="pagination">
+      <div id="pgCount">0 records</div>
+      <nav class="pages" id="pgPages" aria-label="Pagination"></nav>
+      <div class="show-per-page">
+        <select id="pgSize" aria-label="Rows per page">
+          <option>10</option><option selected>25</option><option>50</option><option>100</option>
+        </select>
+        <span>per page</span>
+      </div>
+    </div>
+
+    <!-- DOM-72 · overlays the pagination row -->
+    <div class="bulk-action-bar" id="bulkBar" role="region" aria-live="polite" hidden>
+      <span class="bab-count"><strong id="babCount">0</strong>/<span id="babTotal">0</span> Records</span>
+      <button class="cf-btn cf-btn--inverse-tertiary bab-selectall" id="babSelectAll" type="button">Select all</button>
+      <span class="bab-spacer"></span>
+      <!-- MOVE TO IS `GLB-29`, AND IT MOVES TO A SPACE (owner call 2026-10-05:
+           *"here also move to should trigger space selector popup"*).
+           ---------------------------------------------------------------
+           It was a `bab-menu` listbox of CATEGORIES — a different destination
+           from the one the row kebab beside it has used since 2026-10-02, when
+           the owner's rule landed: *"we already have a move to space popup…
+           use that component everywhere whenever it is about moving to a
+           space"*. So one bar offered two different *Move to*s, and the bulk
+           one was the only place in the product still moving courses by a flat
+           dropdown. `OBJ-01`'s bulk bar has been a plain button into
+           `openMoveToSpace` since that rule; this is the same shape.
+           🚩 BULK RE-CATEGORISING GOES WITH IT — §12.169. The in-cell Category
+           editor still changes one course at a time, and nothing replaces doing
+           fifty at once. -->
+      <button class="cf-btn cf-btn--inverse-secondary" id="bulkMoveBtn" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.5h9A1.5 1.5 0 0 1 21 10v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/></svg>
+        Move to
+      </button>
+      <!-- ASSIGN LEARNERS IS THE PRIMARY (owner call 2026-10-01). Of the things you
+           can do to a set of selected courses, putting people on them is the one
+           with a reason to select several at once; *Move to* is filing, which is
+           maintenance. `CRS-11`'s own menu is reused verbatim — the three entries
+           and every branch behind them live in that component precisely so this
+           bar does not re-implement them.
+
+           🚩 IT SITS AFTER *Move to*, not before (owner call 2026-10-05: *"primary
+           will be on right"*). This bar was the only one of the five building it
+           the other way round — `OBJ-01` and `ASM-01` have read secondary → primary
+           → kebab since they were built, and `CRS-01` put its primary first on
+           2026-10-01 without anyone measuring it against them. The primary is now
+           the rightmost BUTTON on every bulk bar in the product; the kebab stays
+           last, because it is overflow rather than a fourth action. -->
+      <button class="cf-btn cf-btn--inverse-primary" id="bulkAssignBtn" type="button" aria-haspopup="menu" aria-expanded="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Assign learners <span class="chev">▾</span>
+      </button>
+      <div class="hdr-menu-wrap">
+        <button class="bab-kebab" id="bulkKebabBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More bulk actions">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+        </button>
+        <!-- CHANGE STATUS LIVES HERE (owner call 2026-10-01). It is the one bulk
+             action that changes whether a course is LIVE, so it sits behind the
+             kebab rather than on the bar: a publish you can hit by accident while
+             reaching for *Move to* is the wrong kind of cheap. The four verbs are
+             `CRS-03`'s four statuses; *Archive* is separated because it is the
+             only one of them a learner notices as a removal. -->
+        <!-- 🚩 THE WHOLE BLOCK IS PULLED INSIDE AN ARCHIVED SPACE (owner call
+             2026-10-28) — see `hideBulkStatusInArchivedSpace`. Wrapped in a
+             group rather than hidden button by button: the label and the two
+             dividers are part of the same offer, and hiding four buttons would
+             have left a heading over nothing and a rule above Cancel. -->
+        <div class="bab-menu bab-more-menu" id="bulkKebabMenu" role="menu" hidden>
+          <div id="bulkStatusGroup">
+            <div class="bab-menu-label">Change status</div>
+            <button class="bab-menu-item" data-bulk-status="published" role="menuitem">Publish</button>
+            <button class="bab-menu-item" data-bulk-status="unpublished" role="menuitem">Unpublish</button>
+            <button class="bab-menu-item" data-bulk-status="draft" role="menuitem">Move to draft</button>
+            <div class="bab-menu-divider"></div>
+            <button class="bab-menu-item" data-bulk-status="archived" role="menuitem">Archive</button>
+            <div class="bab-menu-divider"></div>
+          </div>
+          <button class="bab-menu-item" id="bulkCancel" role="menuitem">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+    </div>
+  </div>
+</section>
+
+<div class="sds-tip" id="sdsTip" role="tooltip"></div>
+
+<!-- Filter panel -->
+<aside class="overlay-panel" id="filterPanel" aria-label="Filter courses" aria-hidden="true">
+  <div class="filter-panel__head">
+    <div class="filter-panel__title">Filters</div>
+    <button class="course-listing__icon-btn" id="filterClose" aria-label="Close filter" style="border:none;background:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div class="filter-panel__body" id="filterPanelBody"></div>
+  <div class="filter-panel__footer">
+    <button class="btn-clear-filters" type="button" id="filterClear">Clear all</button>
+    <div class="filter-panel__footer-actions">
+      <button class="cf-btn cf-btn--primary" type="button" id="filterApply">Apply filters</button>
+    </div>
+  </div>
+</aside>
+
+<!-- Settings panel -->
+<div class="csp-backdrop" id="cspBackdrop"></div>
+<aside class="col-settings-panel" id="cspPanel" aria-label="Table settings" aria-hidden="true">
+  <div class="csp-header">
+    <span class="csp-title">Settings</span>
+    <button class="course-listing__icon-btn" id="cspClose" aria-label="Close" style="border:none;background:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="csp-body">
+    <div class="csp-accordion">
+      <button class="csp-accordion-trigger" data-accordion>Display Density
+        <svg class="csp-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="csp-accordion-body">
+        <div class="csp-radio-group" id="cspDensity"></div>
+      </div>
+    </div>
+    <div class="csp-accordion">
+      <button class="csp-accordion-trigger" data-accordion>Column Settings
+        <svg class="csp-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="csp-accordion-body">
+        <div id="cspColList"></div>
+        <div class="csp-reset"><button class="cf-btn cf-btn--secondary" id="cspResetCols" style="height:28px;padding:0 12px;font-size:12px">Reset to Default</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="csp-footer">
+    <button class="cf-btn cf-btn--secondary" id="cspReset">Reset</button>
+    <button class="cf-btn cf-btn--primary" id="cspDone">Done</button>
+  </div>
+</aside>
+
+<!-- DOM-68 -->
+<!-- Course action confirmation — Archive and Delete. `ca*` ids so it never
+     collides with `#cfModal`, which on this page is Create category.
+
+     Its own dialog rather than a generic confirm: both actions turn on the same
+     fact — how many learners are already enrolled — and that number has to be in
+     front of the decision, not discovered afterwards. -->
+<div class="cf-blanket" id="caBlanket" hidden></div>
+<div class="cf-modal crs-act" id="caModal" role="dialog" aria-modal="true" aria-labelledby="ca-title" hidden>
+  <header class="cf-modal__header">
+    <h2 class="cf-modal__title" id="ca-title">Archive Course</h2>
+    <button class="cf-modal__close" id="caClose" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+  <div class="cf-modal__body" id="caBody"></div>
+  <footer class="cf-modal__footer">
+    <button class="cf-btn cf-btn--secondary" id="caCancel">Cancel</button>
+    <button class="cf-btn cf-btn--primary" id="caConfirm">Archive course</button>
+  </footer>
+</div>
+
+<div class="cf-blanket" id="cfBlanket" hidden></div>
+<div class="cf-modal" id="cfModal" role="dialog" aria-modal="true" aria-labelledby="cf-title" hidden>
+  <header class="cf-modal__header">
+    <h2 class="cf-modal__title" id="cf-title">Create Category</h2>
+    <button class="cf-modal__close" id="cfClose" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+  <div class="cf-modal__body">
+    <label class="cf-field">
+      <span class="cf-field__label">Category name<span class="cf-field__required">*</span></span>
+      <input class="cf-field__input" id="cfInput" placeholder="e.g. Compliance 2026" maxlength="60" autocomplete="off">
+      <span class="cf-field__hint" id="cfHint">Courses can belong to one category at a time.</span>
+    </label>
+    <label class="cf-field cf-field--stacked">
+      <span class="cf-field__label">Parent category</span>
+      <!-- [SDS: Dropdown 6673-124174] — the same .folder-filter component the
+           toolbar uses. A native <select> cannot carry SDS chrome, and it cannot
+           show the tree: depth had to be faked with "— " prefixes. -->
+      <div class="folder-filter cf-parent" id="cfParentDd">
+        <button class="folder-filter__trigger" id="cfParentTrigger" type="button"
+                aria-expanded="false" aria-haspopup="listbox">
+          <span class="folder-filter__value">
+            <span class="folder-filter__label" id="cfParentLabel">None — create at top level</span>
+          </span>
+          <span class="folder-filter__chevron">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </button>
+        <div class="folder-filter__list" id="cfParentList" role="listbox" hidden></div>
+      </div>
+      <span class="cf-field__hint">Categories can nest up to 3 levels.</span>
+    </label>
+  </div>
+  <footer class="cf-modal__footer">
+    <button class="cf-btn cf-btn--secondary" id="cfCancel">Cancel</button>
+    <button class="cf-btn cf-btn--primary" id="cfSave">Create</button>
+  </footer>
+</div>
+
+<!-- GLB-27, before the page scripts: pages REGISTER capabilities on it
+     (`LMSAiPanel.register`), so it has to exist when they run. Loading it
+     last silently cost `ASM-02.B` its provider and the canned demo answer
+     came back instead. It self-mounts on first open, so early is free. -->
+<script src="lms-ai-panel.js"></script>
+<script src="_course-folders.seed.js"></script>
+<!-- The course list itself, shared with `DOM-114` on OBJ-01. Must follow the
+     folder seed: it reads the folder ids to file its rows. -->
+<script src="_courses.seed.js"></script>
+<!-- DOM-115 · version history panel, shared with CRS-03. Needs the course seed and
+     `GLB-20` for the history and the restore write. -->
+<script src="_versions.seed.js"></script>
+<script src="lms-version-history.js"></script>
+<!-- DOM-128 · audit log, shared with CRS-03. Must follow the version seed: the
+     audit seed derives a `course.version_created` entry per save from it. -->
+<script src="_audit.seed.js"></script>
+<script src="lms-audit-log.js"></script>
+<!-- GLB-20 · course store. `CRS-03` saves here; without it a course saved as a draft
+     existed in localStorage and appeared nowhere, and an edited seeded course kept
+     its old title in this list. Needs the seed so the store can tell a seeded course
+     from one created since. -->
+<script src="_course-outlines.seed.js"></script>
+<script src="lms-course-store.js"></script>
+<script src="lms-toast.js"></script>
+<script src="lms-folders.js"></script>
+<!-- DOM-99 · the Create course shell picker. -->
+<script src="lms-menu.js"></script>
+<!-- `CRS-11`, for the bulk bar's Assign learners. Same component `CRS-10` uses.
+     🚩 `_roster.seed.js` IS A DEPENDENCY, not decoration: `CRS-11` builds its
+     employee directory by de-duplicating across every course's roster, so without
+     it `directory()` returned an empty array — the employee list came up blank and
+     every name in an uploaded CSV reported as "did not match anybody". The
+     component failed in the one way that looks like bad input rather than a
+     missing file. -->
+<script src="_roster.seed.js"></script>
+<script src="_employees.seed.js"></script>
+<script src="lms-assign-users.js"></script>
+<!-- DOM-122 · folder access, shared with OBJ-01. -->
+<script src="lms-folder-access.js"></script>
+<!-- GLB-19 · the confirm dialog the category Delete asks through. -->
+<script src="lms-confirm.js"></script>
+<script src="_segments.seed.js"></script>
+<!-- `ASG-01`'s rules: the bulk strip's *Assign via rule* opens `ASG-02` (2026-12-07). -->
+<script src="_assignment-rules.seed.js"></script>
+<script src="lms-folder-panel.js"></script>
+<!-- `SPC-01` · spaces. Before `lms-nav.js`, which turns the module strip into
+     the space breadcrumb when `?space=` is present, and before the page script,
+     which scopes its list to the space. -->
+<!-- The other tabs' badges count these. -->
+<script src="_objects.seed.js"></script>
+<script src="_assessments.seed.js"></script>
+<script src="_ilt.seed.js"></script>
+<script src="_spaces.seed.js"></script>
+<script src="lms-space-store.js"></script>
+<!-- `SPC-02.1` / `SPC-03` · the space panel, which also self-installs the
+     `lms:space-action` listener behind the in-space strip's gear and kebab. Its
+     dependencies (`GLB-23` dropdown, confirm, menu, toast, segments) are listed
+     with it so a page gains the whole action rather than half of it. -->
+<script src="lms-dropdown.js"></script>
+<!-- `GLB-39` before the panel that reads it (2026-09-29). The space settings
+     panel draws the colour swatches from `LMSSpaceMark.swatches()`, and this
+     module was loaded on `spaces.html` alone — every other host of the panel
+     would have rendered the panel without its colour field. -->
+<script src="lms-space-mark.js"></script>
+<script src="lms-space-panel.js"></script>
+<!-- `GLB-29`, the move-to-space dialog `OBJ-01` opens. One dialog for one verb
+     (owner call 2026-10-03) — the row kebab's *Move to space* was a bare menu. -->
+<script src="lms-move-to.js"></script>
+<!-- `DOM-154`, the duplicate dialog — shared with `CRS-10`'s record kebab. -->
+<script src="lms-duplicate-course.js"></script>
+<!-- `CRS-09` · ALL COURSES, EVERY SPACE (owner call 2026-09-30). A MODE of this
+     page, not a second one — see `LMS_NAV`'s `courses` entry and §12.130.
+     ---------------------------------------------------------------------------
+     BEFORE `lms-nav.js`, and that is the whole reason this is its own script tag:
+     the strip and the tab row render from `data-active` at parse time, so a flip
+     in the page script below would repaint chrome that had already been drawn
+     wrong once. Two lines here beat a re-render there.
+
+     The TAB ROW IS REMOVED rather than hidden. It is a space's tab row — Courses
+     among Objects, Assessments, ILTs, Paths — and this page is not inside a
+     space; left in place it would offer four tabs that all leave the module you
+     just opened. -->
+<script>
+  window.CRS_ALL_SPACES = new URLSearchParams(location.search).has('all');
+  if (window.CRS_ALL_SPACES) {
+    document.getElementById('subNav').dataset.active = 'courses';
+    const tabs = document.getElementById('libraryTabs');
+    if (tabs) { tabs.remove(); }
+    /* NO HEADER BAR AT ALL (owner call 2026-09-30: *"remove this bar in this
+       page"*). It briefly showed the visible `<h1>` — the count lives in a tab
+       badge on every other host of this table, so with no tab row there was
+       neither badge nor heading and the title came back to fill the gap. What it
+       actually produced was a white strip holding one line, above a toolbar that
+       now carries the page's only action: the same *empty bar above the content
+       reads as a loading state* that `SPC-01` removed its own header for.
+
+       THE `<h1>` STAYS IN THE DOM, screen-reader-only, and the BAR's styling
+       comes off around it — so the page keeps its accessible heading and its
+       live count (`render()` writes `totalLabel` on every pass) while taking no
+       vertical space. Hiding the header outright would have taken the heading
+       with it. */
+    const hdr = document.querySelector('.course-listing__header');
+    if (hdr) { hdr.classList.remove('sds-page-header-strip'); hdr.classList.add('crs-all__nohdr'); }
+  }
+</script>
+<script src="lms-nav.js"></script>
+<script src="lms-empty-state.js"></script>
+<!-- `GLB-40` · the first-run empty state and its switch in the global header.
+     After `lms-empty-state.js`, which draws the illustration and the words, and
+     after `lms-nav.js` so the header rail it injects into exists. No call site —
+     the module finds the page by filename and does nothing on the ones it does
+     not know. -->
+<script src="lms-first-run.js"></script>
+<script src="lms-views.js"></script>
+<!-- GLB-16 · tooltip portal, before the page script: the initial render marks
+     truncated cells through it. -->
+<!-- `GLB-34`. The Contributors column is its `lead` variant — one renderer for
+     "who these people are", shared with `ILT-01`'s Instructors column. -->
+<script src="lms-people.js"></script>
+<!-- `GLB-33`, the registered hover-card placement, replacing this page's own
+     copy of it (2026-11-13). The private `placeSideCard` below was a fork the
+     module's own header names, and it only ever matched `.course-table
+     .sds-tooltip-wrapper` — so `DOM-151`'s new card, which lives in an overlay
+     panel and not in a table, opened at 0,0 in the corner. The module matches
+     `[data-hover-card]` as well and is otherwise the same function. -->
+<script src="lms-hover-card.js"></script>
+<script src="lms-object-store.js"></script>
+<script src="lms-change-mark.js"></script>
+<!-- `GLB-57` (2026-12-02): a course whose held edit waits on this admin's
+     approval reads *Some changes are pending approval* on `GLB-55`'s mark. -->
+<script src="_approval.seed.js"></script>
+<script src="lms-approval.js"></script>
+<script>
+  /* `GLB-55` reads the library's current version for each pinned placement. */
+  if (window.LMS_OBJECT_SEED && window.LMSObjectStore) { LMSObjectStore.init(window.LMS_OBJECT_SEED); }
+</script>
+<script src="lms-tooltip.js"></script>
+<script src="lms-settings-fields.js"></script>
+<script src="assignment-rule.js"></script>
+<script>
+/* Preview state — mirrors the Angular component inputs exactly. */
+/* THE ORDER IS THE OWNER'S, 2026-11-12: *"Name · Status · Category · Version ·
+   Enrolled users · Course type · Dificulty level · Created by (current
+   contributors header renamed) · created on · Last modified on"*, the fourth
+   and last of the content listings to be given one that day.
+   ---------------------------------------------------------------------------
+   All four now share a shape — **what it IS · where it is filed · what it costs
+   a learner · who touched it** — identical in the first two columns and the
+   last three, differing only in the middle band, which is the band that is
+   genuinely different per kind.
+   🚩 *Name*, NOT *Course Name*. The table is the courses, so the old header
+   named the ROW rather than the cell; `OBJ-01` corrected the identical mistake
+   when *Learning Object* became *Name*, and `ILT-01` did the same hour (*Event*
+   → *Name*). `ASM-01` is the one exception and the owner asked for it by name.
+   🚩 STATUS TO SECOND, from sixth — the one fact deciding whether a learner can
+   reach the course at all, previously behind three filing columns.
+   🚩 VERSION KEEPS ITS PAIRING WITH STATUS, which the 2026-09-28 call asked
+   for (*the two are one question read twice — what state is this record in, and
+   which state of it is this*). Category sits between them now; the two are
+   still within one glance, and nothing else in the order could be moved to
+   restore the adjacency without breaking the shape the other three share. */
+const COLUMNS = [
+  { key:'select',       label:'',              width:48  },
+  { key:'title',        label:'Name',          width:279 },
+  /* SPACE, ONLY IN `CRS-09` (owner call 2026-09-30: *"this table will have a
+     spaces column since this will have all courses from all spaces"*). Second,
+     directly after the name: inside a space the answer is the page you are on, so
+     across spaces it is the first thing that distinguishes two rows — before
+     Category, which is filing WITHIN a space and reads as a contradiction above
+     the space it belongs to. Spliced rather than declared and hidden, so `CRS-01`
+     does not carry a column it can never fill.
+     🚩 IT STAYS SECOND, ahead of Status, although the owner's order has Status
+     there. The call was about `CRS-01`; `CRS-09` is a different page with a
+     column `CRS-01` cannot have, and the 2026-09-30 reasoning for its position
+     is untouched by this order. */
+  ...(window.CRS_ALL_SPACES ? [{ key:'space', label:'Space', width:200 }] : []),
+  { key:'status',       label:'Status',        width:160 },
+  { key:'folder',       label:'Category',      width:200 },
+  { key:'version',      label:'Version',       width:110 },
+  /* *Enrolled users*, not *Enrolled* — a bare past participle headed a column
+     of numbers without saying enrolled WHAT, the same flaw *Used In* had on
+     `OBJ-01` before it became *Courses used in*. */
+  { key:'enrolled',     label:'Enrolled users',     width:140 },
+  { key:'difficulty',   label:'Difficulty level',   width:150 },
+  /* 🚩 *Owners* — AND THIS IS §12.256 ANSWERED (owner call 2026-11-12: *"change
+     'created by' to 'owners' in all 3 tables"*).
+     -------------------------------------------------------------------------
+     The column was *Contributors*, renamed to *Created by* on 2026-11-12 (the
+     owner's own parenthesis: *"current contributors header renamed"*), and
+     §12.256 immediately flagged what that left behind: the cell is `GLB-34`'s
+     **lead** variant over `row.contributors`, so a seeded course can read
+     *Created by: Priya Sharma +2* — a SINGULAR heading over a cell holding
+     three people, where the other three listings put exactly one. Two one-line
+     fixes existed, draw the lead alone or pluralise the header, and the choice
+     was a decision about what the field MEANS.
+     It is the header. Nothing about the cell changes; the column is plural
+     because the thing it names is. 🚩 And it is plural on the other three
+     listings too, where a row holds one person — a plural header over one name
+     reads fine, a singular one over three does not, and four listings
+     disagreeing about one column's name is what the shared column order exists
+     to stop. */
+  /* 🚩 *Created by* (owner call 2026-11-24, *"in all tables"*). The cell is
+     still the contributors in `GLB-34`'s lead variant — the first is the
+     creator, `+N` the co-authors — and the hover card's heading follows. */
+  { key:'contributors', label:'Created by',         width:220 },
+  /* `course.created_at`, which is a real schema column — see the seed's note on
+     `createdAt` for why the generated dates track `versionNo`. */
+  { key:'createdAt',    label:'Created on',         width:160 },
+  /* *Last modified ON*, a date, matching the swap the other three took the same
+     afternoon. This column already held the date; only the casing changed, this
+     file having written *Last Modified* in title case where `language.md` wants
+     sentence case. */
+  { key:'lastModified', label:'Last modified on',   width:170 },
+  /* ---- Off by default, still in the gear ----------------------------------
+     🚩 *Course type* JOINED THEM an hour later (owner call 2026-11-12: *"remove
+     course type from the table"*), and it is the only one of the three that was
+     ON the owner's own order — it came off the next time they looked at the
+     table. Same treatment for the same reason: *remove it from the table* is
+     satisfied by a column that is not in the table, and `deliveryType` is a
+     real field that `CRS-03` edits, so taking it out of `COLUMNS` would remove
+     the gear's switch as well. One word moves it either way.
+     🚩 *Language* AND *Learning objective* ARE NOT ON THE OWNER'S LIST and are
+     DEFAULT-HIDDEN rather than deleted. The list names the VISIBLE columns; a
+     column the gear can still bring back is not in it either way, and removing
+     these from `COLUMNS` would have taken two real, populated fields out of the
+     settings panel as well — a capability nobody asked to lose. Same treatment
+     `ASM-01`'s Type and Pass rate and `ILT-01`'s Provider got that day. */
+  { key:'type',         label:'Course type',        width:180 },
+  { key:'language',     label:'Language',           width:160 },
+  { key:'objective',    label:'Learning objective', width:180 },
+];
+/* 🚩 `DEFAULT_HIDDEN` IS DECLARED FURTHER DOWN, beside `hiddenCols`, and it has
+   been an empty array since the settings panel was built — this page showed
+   every column it had. It gains its first two members with this order; the
+   declaration is where it was. */
+/* Display labels kept beside the data so wording never drifts per screen. */
+const TYPE_LABEL = { elearning:'Self-paced (eLearning)', ilt:'Instructor-Led (ILT)', blended:'Blended' };
+const DIFFICULTY_LABEL = { beginner:'Beginner', intermediate:'Intermediate', advanced:'Advanced' };
+const OBJECTIVE_LABEL = { compliance:'Compliance', onboarding:'Onboarding', role_requirement:'Role Requirement', skill_development:'Skill Development', certification:'Certification' };
+const DIFFICULTIES = ['beginner','intermediate','advanced'];
+const OBJECTIVES = ['compliance','onboarding','role_requirement','skill_development','certification'];
+
+/* THE FOUR, AND THEIR COLOURS (owner call 2026-09-30: *"there are 4 statuses for
+   course — published, draft, unpublished, archived — published should be green,
+   unpublished blue, draft grey and archived yellow"*).
+   ---------------------------------------------------------------------------
+   Two changes in one call, and the colour half is the smaller one. `in_review` is
+   GONE — a fifth status this product never built the approval step for — and
+   `unpublished` arrives in its place. That also settles a mismatch nobody had
+   raised: an OBJECT has been draft/published/unpublished/archived all along, so
+   a course and the things inside it now use one vocabulary instead of two that
+   differed by a state neither could reach.
+
+   PUBLISHED MOVES FROM BLUE TO GREEN, which is the point of the colour call
+   rather than a side effect: green is the one tone that reads as *live* at a
+   glance, and it had been spent on In Review — a state the admin passes through
+   — while the state they actually scan for sat in the same blue as everything
+   informational. Blue is now `unpublished`: not live, not wrong, just off.
+   Yellow for archived, because it is the one of the four that is nearly
+   irreversible and should catch the eye in a column of greys.
+
+   🚩 `retired` was a fifth until earlier today (§12.35) — see `normaliseStatus`
+   below, which now carries both retirements. */
+const STATUS_META = {
+  draft:{label:'Draft',tone:'neutral'},
+  published:{label:'Published',tone:'success'},
+  unpublished:{label:'Unpublished',tone:'info'},
+  archived:{label:'Archived',tone:'warning'},
+};
+/* ONE KEY COLLAPSED INTO ANOTHER, so a record written before the vocabulary
+   changed still renders. Nothing in the product ever WROTE `retired` to a course
+   — the Archive action has always written `archived` — so the only sources were
+   the seed, now changed, and a seeded course that was opened in the builder and
+   saved to `lms.courses.v1` while it still said `retired`. That record is real
+   and cannot be edited from here, hence the mapping rather than a guard that
+   would render it as a Draft. */
+const RETIRED_KEYS = { retired: 'archived', in_review: 'unpublished' };
+const normaliseStatus = st => RETIRED_KEYS[st] || st;
+/* Course folders now live in `_course-folders.seed.js` — `CRS-03` files courses
+   onto these same shelves, and two copies would drift apart the first time anyone
+   added a folder in one place. */
+let folders = window.LMS_COURSE_FOLDERS;
+const FOLDER_IDS = folders.map(f=>f.id);
+
+/* Folder tree logic comes from DOM-86 (`lms-folders.js`) — this page used to own
+   a private copy of it, which is exactly how a tree ends up behaving differently
+   in three places. The array below stays here because courses keep their OWN
+   folders; only the logic is shared.
+
+   🚩 No folder table exists in LMS Data/schema.sql — master reference §12.13. */
+LMSFolders.init({
+  get: () => folders,
+  set: next => { folders = next; },
+  countKey: 'courseCount',
+});
+
+const hasChildren   = id => LMSFolders.hasChildren(id);
+const folderRowsFor = q => LMSFolders.rowsFor(q);
+const folderChev    = (f, searching) => LMSFolders.chevron(f, searching);
+const handleFolderToggle = e => LMSFolders.handleToggle(e);
+const subtreeIds    = id => LMSFolders.subtreeIds(id);
+
+/* `folderCellOptions` deleted 2026-09-09 with the picker it filled — `GLB-23`
+   builds its own list, searches it, and carries the create row. */
+
+/* The 23 rows moved to `_courses.seed.js` when `DOM-114` needed the same list —
+   reading courses out of `GLB-20` gave it only the three with seeded outlines, so
+   its picker offered three targets where the repository has twenty-three. Copied
+   here so this page's own edits (selection, folder moves, restores) stay local to
+   the session rather than mutating the seed. */
+const PEOPLE = window.LMS_COURSE_PEOPLE;
+const NAMES = PEOPLE.map(p=>p.name);
+/* Scoped to `?space=` when there is one — this page is what a space's
+   **Courses** tab shows. Unscoped it is the whole repository, as before. */
+let courses = LMSSpaceStore.scope('course',
+  (window.LMS_COURSES || []).map(c => ({ ...c, status: normaliseStatus(c.status) })));
+/* -----------------------------------------------------------------------------
+   `GLB-20` overlay — what `CRS-03` saved wins over the procedural seed.
+   -----------------------------------------------------------------------------
+   The rows above are generated, not authored, and nothing here knew about the course
+   store: a course saved as a draft (from the caret menu, or from the save-before-
+   preview prompt) was written to `lms.courses.v1` and then appeared in no list, and a
+   seeded course renamed in the builder still showed its seeded title here.
+
+   The builder does not own every column. It owns title, folder, status, difficulty,
+   objective, language and the save time; it has no concept of contributors, and its
+   Course Type is derived rather than set. So a stored record OVERRIDES the fields it
+   owns and leaves the rest of the row alone — for a course created since, the
+   unowned fields take honest defaults rather than borrowed ones.
+   -------------------------------------------------------------------------- */
+/* `GLB-55` · what the course is holding that learners are not getting.
+   -------------------------------------------------------------------------
+   TWO FACTS, TWO SOURCES (owner call 2026-11-25).
+   · UNPUBLISHED CHANGES — `CRS-03`'s verdict, written on every save as
+     `hasUnpublishedChanges`: the diff needs the builder's field table and
+     outline baselines, which this page does not load. Before a course's first
+     save the only thing that can be pending is a seeded `heldBack`.
+   · NEW VERSIONS — computed here, from the outline's pins against the library,
+     because it moves when somebody ELSE publishes an object and no save of this
+     course would ever record it. */
+function courseChangeMark(id) {
+  if (!window.LMSChangeMark || !window.LMSCourseStore) { return ''; }
+  const rec = LMSCourseStore.get(id);
+  if (!rec) { return ''; }
+  const d = rec.details || {};
+  const unpublished = typeof d.hasUnpublishedChanges === 'boolean'
+    ? d.hasUnpublishedChanges
+    : (d.status === 'published' && !!d.heldBack && !d.publishedSnapshot);
+  return LMSChangeMark.html({
+    unpublished,
+    approval: !!(window.LMSApproval && LMSApproval.reviewing('course', id)),
+    versionUpdates: LMSChangeMark.courseVersionUpdates(rec.outline),
+  });
+}
+
+function applyCourseStore() {
+  if (!window.LMSCourseStore) { return; }
+  LMSCourseStore.init(window.LMS_COURSE_DETAILS, window.LMS_COURSE_OUTLINES);
+
+  /* dd/mm/yyyy — the shape the sort comparator and the row both parse. */
+  const stamp = ms => {
+    const d = new Date(ms);
+    return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+  };
+
+  const byId = new Map(courses.map(c => [c.id, c]));
+
+  LMSCourseStore.ids().forEach(id => {
+    const rec = LMSCourseStore.get(id);
+    if (!rec) { return; }
+    /* Seeded details are applied too, not just saved overrides. `_course-outlines
+       .seed.js` and the procedural array above are two descriptions of the same three
+       courses and they had drifted: the builder opened crs_1 as **published** while
+       this list called it *In Review*, because the row's status came from
+       `STATUSES[i%7]` and nothing reconciled them. The detail seed is the more
+       specific source, so it wins — which also settles the 🚩 in that file about
+       `enrolledCount` having to be kept equal to `ENROLLED[i]` by hand. */
+    const d = rec.details || {};
+
+    /* Only what the builder actually set. `undefined` means "the builder has no
+       opinion", which must not blank a column the listing already filled. */
+    const owned = {};
+    if (d.title) { owned.title = d.title; }
+    /* The builder's Course Code wins over the seed's (2026-12-15) — the first
+       column prints it under the name. */
+    if (d.code) { owned.code = d.code; }
+    if (d.status) { owned.status = normaliseStatus(d.status); }
+    if (d.difficultyLevel) { owned.difficulty = d.difficultyLevel; }
+    if (d.defaultLanguage) { owned.languages = [d.defaultLanguage]; }
+    if (d.savedAt) { owned.lastModified = stamp(d.savedAt); }
+    if (typeof d.enrolledCount === 'number') { owned.enrolledCount = d.enrolledCount; }
+    /* The builder owns this one outright — `CRS-03` mints a version on every save
+       (`L13`), so a course edited since this list was seeded is further along than
+       the seed says. */
+    if (typeof d.versionNo === 'number') { owned.versionNo = d.versionNo; }
+    /* folderId and learningObjective are legitimately nullable — "no folder" is a
+       real choice — so they are copied whenever the key exists at all. */
+    if ('folderId' in d) { owned.folderId = d.folderId; }
+    if ('learningObjective' in d) { owned.learningObjective = d.learningObjective; }
+
+    const row = byId.get(id);
+    if (row) { Object.assign(row, owned); return; }
+
+    /* A stored course the list does not already hold is ADDED — that is what
+       makes a course created in the builder appear here. Inside a space it must
+       be added only if the space holds it: the filter above had already dropped
+       the other spaces' courses, and this loop put every one with a stored detail
+       straight back. Caught by a space showing three courses beside a tab badge
+       reading two. */
+    const space = window.LMSSpaceStore && LMSSpaceStore.current();
+    if (space && !LMSSpaceStore.holds(space, 'course', id)) { return; }
+
+    courses.unshift(Object.assign({
+      id,
+      title: 'Untitled course',
+      folderId: null,
+      /* Empty, not a borrowed name. There is no auth model here, so stamping a
+         seeded person on a course they did not make would be a fabrication the
+         Contributor filter would then repeat. */
+      contributors: [],
+      status: 'draft',
+      languages: ['English'],
+      lastModified: stamp(Date.now()),
+      /* Matches the builder's own derived Course Type for a course of self-paced
+         objects, which is what it shows on `CRS-03`'s Classification panel. */
+      deliveryType: 'elearning',
+      difficulty: null,
+      learningObjective: null,
+      enrolledCount: 0,
+      selected: false,
+    }, owned));
+  });
+
+  /* 🚩 AND THE SPACE'S ARCHIVE IS RE-APPLIED LAST (owner call 2026-10-28:
+     *"Inside a archived space, all objects courses should be in archived
+     state"*).
+     -------------------------------------------------------------------------
+     `LMSSpaceStore.scope()` already stamped the rows it returned, and the loop
+     above just wrote `status` back over any course `GLB-20` holds details for —
+     plus `unshift`ed rows that were never scoped at all. So the derivation is
+     re-asserted here, at the END of the one function that can undo it, rather
+     than trusted to the boot path. In place and not as copies: this page hands
+     the same row object to `setCourseStatus` and to the table, and a copy would
+     detach the one a closure is holding. */
+  if (window.LMSSpaceStore) {
+    courses.forEach(c => LMSSpaceStore.archiveInheritRow(c));
+  }
+}
+applyCourseStore();
+
+/* 🚩 ONE PASS, AT BOOT. Whether the space is archived cannot change while this
+   page is open — it is read off `?space=` — so this is a fact about the page
+   rather than something `renderBulkBar` has to re-derive on every tick. The
+   group holds the label and both dividers, so what is left behind is Cancel
+   under a clean edge rather than a heading over nothing. */
+(function hideBulkStatusInArchivedSpace() {
+  const sp = window.LMSSpaceStore && LMSSpaceStore.current();
+  if (!sp || !sp.archived) { return; }
+  const g = document.getElementById('bulkStatusGroup');
+  if (g) { g.hidden = true; }
+})();
+
+/* =============================================================================
+   THE CATEGORY PANEL IS HIDDEN (owner call 2026-09-09: *"hide this panel and
+   create a flow of adding new category into the category dropdowns"*)
+   -----------------------------------------------------------------------------
+   `OBJ-01` and `ASM-01` hid their folder shelves on 09-09 for the same reason;
+   this is the third and last. Nothing is deleted — `DOM-92`'s panel, the tree,
+   the category kebab and every seeded `folderId` stay, and flipping this back to
+   `true` returns them.
+
+   FLATTENING IS PART OF IT, exactly as it was there: hiding the panel without
+   ignoring `selectedFolderId` would strand every filed course behind a control
+   that is no longer on screen. While the panel is hidden this listing is flat —
+   all 23, wherever they are filed — and the Category COLUMN is what answers
+   "where is this one".
+
+   WHERE A CATEGORY IS MADE NOW: the Category dropdown in each record's settings
+   carries an **Add category** row (`GLB-23`). That is the flow the owner asked
+   for in the same breath, and it is why hiding the tree does not take the
+   ability to create one with it. */
+const SHOW_CATEGORY_PANEL = false;
+
+let selectedFolderId = null;
+/* 25, not 10 (owner call 2026-09-09). Ten rows left most of the page empty
+   below the table — the listing looked like it had run out rather than paged. */
+let currentPage = 1, pageSize = 25;
+
+/* Folder counts are derived, never hand-set — otherwise the badge lies. */
+function recountFolders(){ LMSFolders.recount(courses, 'folderId'); }
+function folderName(id){ return LMSFolders.nameOf(id); }
+
+const $ = id => document.getElementById(id);
+
+/**
+ * Position a fixed-position overlay against its trigger.
+ * Flips above the trigger when there isn't room below, and clamps to the
+ * viewport so a menu near the right edge never runs off-screen.
+ */
+function placeOverlay(trigger, menu, opts){
+  const align = (opts && opts.align) || 'left';
+  const matchWidth = !!(opts && opts.matchWidth);
+  const gap = 4;
+
+  menu.style.visibility = 'hidden';
+  menu.style.top = '0px';
+  menu.style.left = '0px';
+  if (matchWidth) menu.style.width = trigger.getBoundingClientRect().width + 'px';
+
+  const t = trigger.getBoundingClientRect();
+  const m = menu.getBoundingClientRect();
+  const vw = document.documentElement.clientWidth;
+  const vh = document.documentElement.clientHeight;
+
+  const roomBelow = vh - t.bottom;
+  const flipUp = roomBelow < m.height + gap && t.top > roomBelow;
+  const top = flipUp ? t.top - m.height - gap : t.bottom + gap;
+
+  let left = align === 'right' ? t.right - m.width : t.left;
+  left = Math.max(8, Math.min(left, vw - m.width - 8));
+
+  menu.style.top = Math.max(8, Math.min(top, vh - m.height - 8)) + 'px';
+  menu.style.left = left + 'px';
+  menu.style.visibility = '';
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* The open-in-new-tab affordance on a course title. Hidden until the row is
+   hovered, and `aria-hidden` because the link already announces itself — the
+   glyph is for the eye, and a screen reader gets the target from the anchor. */
+
+
+let searchTerm = '';
+let sortKey = null, sortDir = 'asc';
+
+/* One comparable value per column, so the sort matches what the cell shows. */
+function sortValue(c, key){
+  switch(key){
+    case 'title':        return c.title.toLowerCase();
+    case 'folder':       return c.folderId ? folderName(c.folderId).toLowerCase() : '\uffff'; // no-folder sorts last
+    /* Sorted on the space's NAME, which is what the cell prints — the id is
+       `spc_004` and would order the column by creation. A course in no space
+       sorts last, the same way a course in no folder does. */
+    case 'space':        { const s = LMSSpaceStore.spaceOf('course', c.id); return s ? s.name.toLowerCase() : '\uffff'; }
+    case 'contributors': return (c.contributors[0]?.name || '').toLowerCase();
+    /* THE LIFECYCLE, not the alphabet: a course is drafted, published, taken
+       down, then archived. Sorting by status is asking *how far along is this*,
+       and that is the only order that answers it. */
+    case 'status':       return ['draft','published','unpublished','archived'].indexOf(c.status);
+    case 'language':     return (c.languages[0] || '').toLowerCase();
+    /* The NUMBER, not the printed `v3` — sorted as a string, v10 would land
+       between v1 and v2. */
+    case 'version':      return c.versionNo == null ? 1 : c.versionNo;
+    case 'lastModified': { const [d,m,y]=c.lastModified.split('/').map(Number); return new Date(y,m-1,d).getTime(); }
+    /* Parsed back the same way, not compared as the display string — `9/5/2026`
+       sorts after `21/2/2026` alphabetically and before it in fact. */
+    case 'createdAt':    { if(!c.createdAt){ return 0; } const [d,m,y]=c.createdAt.split('/').map(Number); return new Date(y,m-1,d).getTime(); }
+    case 'type':         return TYPE_LABEL[c.deliveryType].toLowerCase();
+    // Ordered by progression, not alphabetically — Advanced after Intermediate.
+    case 'difficulty':   return c.difficulty ? DIFFICULTIES.indexOf(c.difficulty) : -1;
+    case 'objective':    return c.learningObjective ? OBJECTIVE_LABEL[c.learningObjective].toLowerCase() : '\uffff';
+    case 'enrolled':     return c.enrolledCount;
+    default:             return '';
+  }
+}
+function applySort(list){
+  if (!sortKey) return list;
+  const dir = sortDir==='asc' ? 1 : -1;
+  return [...list].sort((a,b)=>{
+    const av=sortValue(a,sortKey), bv=sortValue(b,sortKey);
+    if (av<bv) return -1*dir;
+    if (av>bv) return  1*dir;
+    return 0;
+  });
+}
+/* asc -> desc -> unsorted, matching calibration. */
+function sortBy(key){
+  if (sortKey===key){
+    if (sortDir==='asc') sortDir='desc';
+    else { sortKey=null; sortDir='asc'; }
+  } else { sortKey=key; sortDir='asc'; }
+  currentPage = 1;
+  renderTable();
+}
+const SORT_ICO = '<span class="sort-ico"><svg width="10" height="14" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline class="sort-up" points="2 5.5 5 2.5 8 5.5"/><polyline class="sort-down" points="2 8.5 5 11.5 8 8.5"/></svg></span>';
+function visibleCourses(){
+  const scope = SHOW_CATEGORY_PANEL && selectedFolderId ? subtreeIds(selectedFolderId) : null;
+  const term = searchTerm.trim().toLowerCase();
+  return courses.filter(c=>{
+    if (scope && !(c.folderId && scope.has(c.folderId))) return false;
+    if (term && !c.title.toLowerCase().includes(term)) return false;
+    if (!matchesFilters(c, activeFilters)) return false;
+    return true;
+  });
+}
+function totalPages(){ return Math.max(1, Math.ceil(visibleCourses().length / pageSize)); }
+function pagedCourses(){
+  const start = (currentPage-1) * pageSize;
+  return applySort(visibleCourses()).slice(start, start + pageSize);
+}
+
+/* ---- Table --------------------------------------------------------------- */
+function renderTable(){
+  const COLS = visibleColumns();
+  document.querySelector('.course-table').className =
+    'course-table' + (density!=='comfort' ? ' course-table--'+density : '');
+  /* 80, matching `.course-table__cell--actions` and `OBJ-01` — two buttons and
+     their gap plus the cell's padding. It was 104 for three. The `<col>` and the
+     sticky cell have to agree or the column jumps by the difference on the first
+     horizontal scroll. */
+  $('colgroup').innerHTML = COLS.map(c=>`<col style="width:${c.width}px">`).join('') + '<col style="width:80px">';
+  $('thead').innerHTML = '<tr>' + COLS.map(c =>
+    c.key==='select'
+      ? `<th class="course-table__cell--check"><input type="checkbox" class="course-table__checkbox" id="selAll" aria-label="Select all courses"></th>`
+      : `<th class="sortable${sortKey===c.key?(sortDir==='asc'?' is-sorted-asc':' is-sorted-desc'):''}" data-sort="${c.key}" style="text-align:${c.align||'left'}" aria-sort="${sortKey===c.key?(sortDir==='asc'?'ascending':'descending'):'none'}" data-tooltip="Sort by ${esc(c.label)}">${esc(c.label)}${SORT_ICO}</th>`
+  ).join('') + '<th class="course-table__cell--actions">Actions</th></tr>';
+
+  const total = COLS.reduce((s,c)=>s+c.width,0);
+  $('courseTable').style.minWidth = total + 'px';
+
+  $('tbody').innerHTML = pagedCourses().map(row => '<tr' + (row.selected?' class="course-table__row--selected"':'') + '>' +
+    COLS.map(c=>{
+      const a = ` style="text-align:${c.align||'left'}"`;
+      switch(c.key){
+        case 'select': return `<td class="course-table__cell--check"><input type="checkbox" class="course-table__checkbox" data-sel="${row.id}" ${row.selected?'checked':''} aria-label="Select ${esc(row.title)}"></td>`;
+        /* Opens CRS-03. It was `javascript:void(0)` — a link that looked like a
+           link and did nothing, which is worse than plain text. */
+        /* The title opens the PREVIEW, not the builder (owner call 2026-09-04).
+           Every other listing works that way — clicking a name shows you the
+           thing, and editing it is the row's icon — and this page was the one
+           that did the opposite.
+
+           IT OPENS `CRS-10`, COURSE MANAGEMENT (owner call 2026-09-30: *"right
+           now clicking on this opens the preview in new tab but now we have to
+           change the navigation to open the course management page"*).
+           -------------------------------------------------------------------
+           It opened `CRS-04`, the learner preview, in a NEW TAB — on the
+           reasoning that previewing as a learner means leaving the authoring
+           context, so an admin compares the two rather than replacing one with
+           the other. That was right while the preview was the only thing behind
+           a course name. It is not the question an admin asks of a row in a
+           repository: *who is on this course and how are they doing* is, and
+           `CRS-10` answers it, with *Edit Course* leading on to the builder and
+           the learner page as its own first tab.
+
+           SAME TAB NOW, and the open-in-new-tab glyph goes with it — that mark
+           was the honest half of a surprise, and there is no surprise left to
+           warn about. 🚩 `EXT_ICON` and `.ct-link--ext` were THIS PAGE'S only,
+           not shared with `OBJ-01` as I first assumed and wrote: the const is
+           deleted here and the CSS class now has no emitter anywhere. Left in
+           `lms-preview.css` because it is a registered link variant and the next
+           table that opens something in a new tab wants it; §12.134. */
+        /* `GLB-55`'s mark beside the name (owner call 2026-11-25) — outside the
+           link, so hovering it does not underline the name and clicking it does
+           not navigate. See `courseChangeMark`. */
+        /* NAME OVER COURSE CODE (owner call 2026-12-15: *"make this first
+           column as title subtitle for the name and the unique code of that
+           item"*) — `DOM-166`'s `.cell-stack` with the `--code` subtext, the
+           cell every listing's first column shares. A course with no code yet
+           (a draft never published) prints the table's dash. */
+        case 'title':  return `<td><span class="cell-stack"><span class="lo-title__row"><a class="course-table__link"
+            href="course-management.html?id=${row.id}"
+            ><span class="ct-link__text">${esc(row.title)}</span></a>${courseChangeMark(row.id)}</span>
+            <span class="cell-stack__sub cell-stack__sub--code">${esc(row.code || '—')}</span></span></td>`;
+        case 'folder': {
+          /* 🚩 REPORTS ONLY (owner call 2026-10-26: *"remove inline edit for
+             category from here as well"*), closing the parity gap `OBJ-01`'s
+             own removal opened earlier the same day and left standing.
+             -----------------------------------------------------------------
+             What went: the hover PENCIL, the `GLB-23` picker it swapped the
+             cell for, `refilingCourseId`, the `[data-crs-folder]` write and its
+             toast. A course's category is a field of the record and it is
+             edited where the rest of the record is — `CRS-03`'s Course
+             Configuration › Classification, which `DOM-149`'s summary already
+             links straight to.
+
+             🚩 THE WRAPPER WENT WITH THE BUTTON. `.folder-cell` is a flex row
+             whose only job was to sit a 20px pencil beside the name; with one
+             child it is a div doing nothing, so this is `OBJ-01`'s cell exactly
+             — `.course-table__1line` for a name, `.course-table__empty-cell`
+             for none, which is also what every other optional column on this
+             table already draws for empty. `.folder-cell` / `__name` /
+             `__name--unfiled` / `__edit` consequently have no emitter anywhere
+             and come out of the stylesheet; the `__editor` family stays, see
+             its note there. */
+          const cat = row.folderId ? folderName(row.folderId) : '';
+          return `<td>${cat
+            ? `<span class="course-table__1line">${esc(cat)}</span>`
+            : '<span class="course-table__empty-cell">—</span>'}</td>`;
+        }
+        case 'contributors':
+          /* `GLB-34`'s **lead** variant (2026-09-21). This cell was the ORIGINAL
+             of that shape and drew its own copy of it; `ILT-01` was asked to
+             match it, and two cells drawing the same avatars from the same
+             classes is what `GLB-34` exists to stop — so this one moved onto the
+             component rather than being copied out of. Same markup, verified
+             against the old output.
+
+             A course can genuinely have none — one created in `CRS-03` has no
+             contributor until somebody is assigned, and there is no auth model
+             here to stamp its author — and the component answers that with the
+             em dash this used to guard by hand. (Unguarded, one such row threw
+             inside the `.map()` and took the WHOLE TABLE with it: no rows, no
+             count, no error the page showed.) */
+          /* 🚩 THE CARD'S HEADING IS *Owners*, NOT *Contributors* (owner call
+             2026-11-12: *"header inside the tooltip should also be owners"*).
+             The column was renamed twice that morning and this string was the
+             last place the old word survived — a `+2` under a header reading
+             *Owners* opened a card headed *Contributors*, which reads as two
+             different lists rather than one list named twice. The heading is
+             also the `aria-label` on the trigger, so the rename fixes what a
+             screen reader announces as well as what the card prints. */
+          return `<td>${LMSPeople.cell(row.contributors, { label: 'Created by', lead: true })}</td>`;
+        /* Guarded. This read `STATUS_META[row.status]` straight and would have
+           thrown on any value not in the table — which was survivable only
+           because the table held every key the seed could produce. */
+        case 'status': { const m = STATUS_META[row.status] || STATUS_META.draft;
+          return `<td><span class="course-table__status" data-tone="${m.tone}">${m.label}</span></td>`; }
+        case 'language': {
+          const more = row.languages.length>1
+            ? `<span class="sds-tooltip-wrapper" tabindex="0" aria-label="All languages for ${esc(row.title)}">
+                 <span class="sds-badge sds-badge--neutral sds-badge--compact">+${row.languages.length-1}</span>
+                 <span class="sds-tooltip-card" role="tooltip"><strong>Languages</strong>
+                   ${row.languages.map((l,li)=>`<span class="tt-row"><span class="name">${esc(l)}</span>${li===0?'<span class="tt-tag">Primary</span>':''}</span>`).join('')}
+                 </span></span>`
+            : '';
+          return `<td><span class="course-table__language">${esc(row.languages[0])}${more}</span></td>`;
+        }
+        /* `v` prefixed, as `CRS-03` prints it — a bare `3` in a column called
+           Version reads as a count of something. Never blank: every course has a
+           version, and a course this listing knows nothing else about is on its
+           first. */
+        case 'version': return `<td>v${esc(String(row.versionNo == null ? 1 : row.versionNo))}</td>`;
+        /* THE NAME, PLAIN (owner call 2026-09-30: *"remove icons from this
+           column"*). It carried `GLB-39`'s mark beside the name for about an
+           hour. The tile earns its place where a space is picked out of a grid or
+           a menu; in a column you read down, twelve of them are twelve coloured
+           squares in a vertical line and the eye stops on the colour rather than
+           on the word that actually differs.
+           A course belongs to at most one space by construction — membership is
+           held on the SPACE, so two cannot claim it — which is why this is one
+           name and not a list. */
+        case 'space': { const sp = LMSSpaceStore.spaceOf('course', row.id);
+          return `<td>${sp ? esc(sp.name)
+            : '<span class="course-table__empty-cell">—</span>'}</td>`; }
+        case 'lastModified': return `<td>${esc(row.lastModified)}</td>`;
+        /* The seed stores both dates already formatted — see its note on
+           `createdAt`. A course created in `CRS-03` has none yet. */
+        case 'createdAt': return row.createdAt
+          ? `<td>${esc(row.createdAt)}</td>`
+          : '<td><span class="course-table__empty-cell">—</span></td>';
+        /* ENROLLED USERS IS A LINK INTO THE ROSTER (owner call 2026-11-12:
+           *"make this clickable link text and on clicking land him to the
+           learner management page inside the course details"*).
+           -------------------------------------------------------------------
+           `CRS-10`'s **Learner Management** tab, which is where enrolment
+           actually lives — the count is a summary OF that roster, so the number
+           and the page behind it are the same fact at two depths. The route is
+           the one this page already uses for *Assign learners* in the row kebab
+           (`?tab=users`), not a second address: `users` is the tab KEY the
+           query carries and *Learner Management* is its label, a split
+           §11 settled on 2026-10-01.
+
+           🚩 AN `<a href>`, NOT A BUTTON. `.course-table__link`'s own note says
+           the class is not always an anchor — several titles open a PANEL and
+           have to be buttons. This one NAVIGATES, so it is a real link:
+           middle-click and *open in new tab* work, and the status bar shows
+           where it goes before the admin commits to leaving a listing they may
+           have filtered and sorted into shape.
+
+           🚩 AND IT IS A LINK AT ZERO, which is the opposite of what *Courses
+           used in* does on `OBJ-01` and `ASM-01` — a deliberate difference, not
+           drift. That cell OPENS A PANEL listing the courses, and at zero the
+           panel has nothing to say, which is why the owner made it inert the
+           same day. This one goes to a page that exists either way, and a
+           course with no learners is exactly the one an admin is heading to the
+           roster to do something about. Making it dead at 0 would close the
+           door on the only row that needs it.
+
+           `LMSSpaceStore.go` so the link keeps the `?space=` it was opened
+           with — a roster reached from inside a space must come back to it. */
+        case 'enrolled': {
+          const href = window.LMSSpaceStore
+            ? LMSSpaceStore.go(`course-management.html?id=${encodeURIComponent(row.id)}&tab=users`)
+            : `course-management.html?id=${encodeURIComponent(row.id)}&tab=users`;
+          return `<td${a}><a class="course-table__link crs-enrolled" href="${esc(href)}"
+            data-tooltip="${row.enrolledCount === 1 ? '1 learner enrolled' : esc(row.enrolledCount + ' learners enrolled')} — open Learner Management"
+            >${row.enrolledCount}</a></td>`;
+        }
+        case 'type': return `<td>${esc(TYPE_LABEL[row.deliveryType])}</td>`;
+        /* PLAIN TEXT, NOT A PILL (owner call 2026-11-12: *"make this normal text
+           instead of pills"*).
+           -------------------------------------------------------------------
+           It was `[SDS: Badge]` in its neutral compact variant, and the system's
+           own vocabulary says why that was the wrong component: a **Status Tag
+           is a state, a Pill is interactive, a Badge is a count or a category**.
+           Difficulty is none of the three — it is an ATTRIBUTE of the course,
+           like its type or its language, and both of those have always been
+           plain text in the cells either side of this one. All three neutral, it
+           was drawing a box around one of them for no reason a reader could name.
+           🚩 `QBK-01`'s difficulty cell is NOT this cell and keeps its chip
+           (`.course-table__diff--<level>`): there the three levels are COLOUR
+           CODED and the colour is the point — it is read against the observed
+           correct-percentage beside it to spot a mistagged item. Here the pill
+           was neutral at every level, so it carried no information the word did
+           not. */
+        case 'difficulty': return `<td>${row.difficulty
+          ? esc(DIFFICULTY_LABEL[row.difficulty])
+          : '<span class="course-table__empty-cell">—</span>'}</td>`;
+        case 'objective': return `<td>${row.learningObjective
+          ? esc(OBJECTIVE_LABEL[row.learningObjective])
+          : '<span class="course-table__empty-cell">—</span>'}</td>`;
+        default: return `<td><span class="course-table__empty-cell">—</span></td>`;
+      }
+    }).join('') +
+    `<td class="course-table__cell--actions"><div class="row-actions${row.selected?' row-actions--disabled':''}">
+      <!-- Edit plus a kebab, the shape OBJ-01 and ASM-01 use (owner call
+           2026-09-04). Preview moved into the menu AND onto the title, which is
+           the consistency this row was missing: on every other listing the name
+           opens the read-only view and the row's one icon edits. -->
+      <!-- Edit, not settings: this opens CRS-03, which is the whole course — its
+           content, its details AND its settings. A gear promised the last of the
+           three and delivered all of it. -->
+      <a class="row-actions__btn" ${row.selected?'aria-disabled="true"':`href="course-builder.html?id=${row.id}" data-tooltip="Edit course"`} aria-label="Edit ${esc(row.title)}"><svg class="row-actions__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></a>
+      <div class="row-actions__kebab-wrap">
+        <button class="row-actions__btn" ${row.selected?'disabled':`data-kebab="${row.id}" data-tooltip="More actions"`} aria-haspopup="menu" aria-expanded="false" aria-label="More actions for ${esc(row.title)}"><svg class="row-actions__icon" viewBox="-0.25 -0.25 24.5 24.5" fill="currentColor"><circle cx="12" cy="5" r="1.55"/><circle cx="12" cy="12" r="1.55"/><circle cx="12" cy="19" r="1.55"/></svg></button>
+      </div>
+    </div></td></tr>`).join('');
+
+  $('totalLabel').textContent = visibleCourses().length + ' Courses';
+  markTruncatedTitles();
+  renderPagination();
+  renderBulkBar();
+  renderEmptyState();
+
+  const onPage = pagedCourses();
+  const all = onPage.length > 0 && onPage.every(c=>c.selected);
+  const some = onPage.some(c=>c.selected) && !all;
+  const sa = $('selAll');
+  if (sa){ sa.checked = all; sa.indeterminate = some; }
+}
+
+/* `CRS-01`'s empty state, drawn by `GLB-33` (2026-10-06). The thirty lines this
+   replaces were the first copy; `forListing` is where they live now, because
+   four more listings wanted the same thing the same day — see the note there. */
+function renderEmptyState(){
+  LMSEmptyState.forListing({
+    id: 'lcEmpty',
+    page: 'course-listing.html',
+    shell: '.course-listing__shell',
+    toolbar: '.course-listing__toolbar',
+    count: visibleCourses().length,
+    narrowed: !!searchTerm.trim() || activeFilterCount() > 0
+              || (SHOW_CATEGORY_PANEL && !!selectedFolderId),
+    noMatchTitle: 'No courses match',
+    /* Its twin in the toolbar navigates (2026-12-15), so this one must not
+       announce a menu either — `DOM-132`'s flag, as on `ASM-01`. */
+    addMenu: false,
+  });
+}
+
+/* The two actions an empty state offers. `add` does what the toolbar's button
+   does — `createCourse`, a navigation since 2026-12-15. */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-le-act]');
+  if (!b) { return; }
+  if (b.dataset.leAct === 'add') { e.stopPropagation(); createCourse(); return; }
+  searchTerm = '';
+  $('searchInput').value = '';
+  $('searchClear').hidden = true;
+  activeFilters = emptyFilters();
+  draftFilters = emptyFilters();
+  if (SHOW_CATEGORY_PANEL) { selectedFolderId = null; }
+  currentPage = 1;
+  syncFilterBadge();
+  renderTable();
+});
+
+/**
+ * A tooltip only where the name is actually cut off.
+ *
+ * Attaching `data-tooltip` to every title would put a hover card on names that are
+ * already fully readable, which is noise the user has to dismiss to read the row
+ * underneath. Overflow is a measured fact, not a guess from string length: the same
+ * 40 characters fit or do not depending on the column width, which is configurable,
+ * and on the glyphs themselves.
+ *
+ * Runs after every `innerHTML` write because the nodes it measures are new ones —
+ * a NodeList captured before the write is detached and reports zero widths.
+ */
+function markTruncatedTitles(){
+  /* `GLB-16`, via `opts.measure` — which exists BECAUSE of this call site. The
+     anchor is an inline-flex row since the title gained its open-in-new-tab
+     glyph, and a flex container's scrollWidth never exceeds its clientWidth the
+     way an overflowing text box's does, so the text span is measured and the
+     anchor is marked. See the module for the whole trap. */
+  if (!window.LMSTooltip) { return; }
+  LMSTooltip.markTruncated($('tbody'), '.course-table__link', { measure: '.ct-link__text' });
+}
+/* The column can change width without the rows re-rendering — the settings panel
+   resizes it, and so does the viewport — and truncation is a function of that width,
+   so the marks have to be recomputed rather than left as they were. */
+window.addEventListener('resize', markTruncatedTitles);
+
+/* ---- DOM-71 pagination ---------------------------------------------------- */
+function pageWindow(){
+  const total = totalPages();
+  if (total <= 7) return Array.from({length:total},(_,i)=>i+1);
+  const out=[1], start=Math.max(2,currentPage-1), end=Math.min(total-1,currentPage+1);
+  if (start>2) out.push('…');
+  for(let p=start;p<=end;p++) out.push(p);
+  if (end<total-1) out.push('…');
+  out.push(total);
+  return out;
+}
+function renderPagination(){
+  const total = visibleCourses().length;
+  const from = total===0 ? 0 : (currentPage-1)*pageSize + 1;
+  const to = Math.min(currentPage*pageSize, total);
+  $('pgCount').textContent = total===0 ? '0 records' : `${from}–${to} of ${total} records`;
+
+  const PREV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
+  const NEXT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+
+  $('pgPages').innerHTML =
+    `<button class="page-btn page-btn--arrow" data-page="prev" ${currentPage<=1?'disabled':''} aria-label="Previous page">${PREV}</button>` +
+    pageWindow().map(p => p==='…'
+      ? `<span class="page-ellipsis">…</span>`
+      : `<button class="page-btn${p===currentPage?' is-active':''}" data-page="${p}">${p}</button>`).join('') +
+    `<button class="page-btn page-btn--arrow" data-page="next" ${currentPage>=totalPages()?'disabled':''} aria-label="Next page">${NEXT}</button>`;
+}
+$('thead').addEventListener('click', e=>{
+  const th = e.target.closest('th.sortable');
+  if (th) sortBy(th.dataset.sort);
+});
+$('pgPages').addEventListener('click', e=>{
+  const btn = e.target.closest('[data-page]'); if(!btn || btn.disabled) return;
+  const v = btn.dataset.page;
+  if (v==='prev') currentPage = Math.max(1, currentPage-1);
+  else if (v==='next') currentPage = Math.min(totalPages(), currentPage+1);
+  else currentPage = Number(v);
+  renderTable();
+});
+$('pgSize').addEventListener('change', e=>{
+  pageSize = Number(e.target.value); currentPage = 1; renderTable();
+});
+
+/* THE MOVES THIS COURSE CAN MAKE, not a list of every status (owner call
+   2026-10-03).
+     draft        → Publish · Archive        (never published, so nothing to un-)
+     published    → Unpublish · Archive
+     unpublished  → Publish · Archive
+     archived     → Restore
+   🚩 RESTORE LANDS ON `unpublished`, NOT on what it was before. A course was
+   archived because somebody wanted it out of circulation; putting it straight
+   back in front of learners on one click is the opposite of what the archive
+   was for. Unpublished is the state where it exists, is editable, and reaches
+   nobody — so the admin chooses to publish as a second, deliberate act.
+   🚩 Archive is NOT destructive-styled here. `GLB-19` gates it with the enrolment
+   count, and red on a reversible move is red the admin learns to click past —
+   Delete, one row down, is the one that earns it. */
+const STATUS_MOVES = {
+  draft:       [['published', 'Publish'], ['archived', 'Archive']],
+  published:   [['unpublished', 'Unpublish'], ['archived', 'Archive']],
+  unpublished: [['published', 'Publish'], ['archived', 'Archive']],
+  archived:    [['unpublished', 'Unarchive', 'Back to unpublished — publish it separately']],
+  /* The two retired keys still land somewhere, so an old record is not stuck. */
+  retired:     [['unpublished', 'Unarchive', 'Back to unpublished — publish it separately']],
+  in_review:   [['published', 'Publish'], ['archived', 'Archive']],
+};
+
+/* 🚩 ONLY A DRAFT CAN BE DELETED (owner call 2026-10-03: *"only draft courses
+   will have delete, other status course cannot be deleted, only archived"*).
+   A course that has ever been published has been SEEN: somebody may have
+   enrolled, completed it, or had verified proficiency written against it, and
+   those records are immutable (`GLB-14`). Deleting the course they point at
+   leaves them referring to nothing. Archive is the verb for every other status —
+   it takes the course out of circulation and keeps the record whole.
+
+   HIDDEN, NOT DISABLED. Disabled controls are not a pattern here (owner call
+   2026-09-07) and the alternative is in the same menu two rows up: *Change
+   status → Archive*. A greyed-out Delete beside a live Archive is a menu asking
+   the reader to work out a rule it could simply have followed.
+
+   🚩 `delete_blocked` in `openCourseAction` STAYS. It is a second gate on a
+   narrower case — a draft that somehow carries enrolments — and it is the one
+   that explains itself. This rule makes it rarer, not redundant. */
+const canDelete = c => !!c && c.status === 'draft';
+
+/* The submenu, built from where this course is now. 🚩 A ROW WITH NO MOVES IS
+   STILL A ROW: an unknown status falls back to the draft set rather than to an
+   empty flyout, because a chevron that opens nothing is worse than a chevron
+   that offers the wrong two things — one is a bug, the other is a correction. */
+function statusItems(c) {
+  const moves = (c && STATUS_MOVES[c.status]) || STATUS_MOVES.draft;
+  /* No hint line under *Unarchive* on the row (owner call 2026-12-10, see the
+     row menu) — `OBJ-01`'s *Unarchive* carries none. The third tuple slot in
+     `STATUS_MOVES` is now unused here. */
+  return moves.map(([value, label]) => ({ value: `status:${value}`, label }));
+}
+
+/* Through `GLB-20`, never `c.status` alone — a direct write lasts until the next
+   `applyCourseStore()` and then silently reverts. The same path the bulk bar's
+   Change status takes, so one course has one way of changing state. */
+function setCourseStatus(c, status) {
+  const WORD = { published: 'published', unpublished: 'unpublished',
+                 draft: 'moved to draft', archived: 'archived' };
+  const was = c.status;
+  c.status = status;
+  if (window.LMSCourseStore) {
+    const rec = LMSCourseStore.get(c.id) || { details: {}, outline: [] };
+    LMSCourseStore.save(c.id, Object.assign({}, rec.details, { status }), rec.outline);
+  }
+  logCourseStatus(c, was, status);
+  renderTable();
+  toast(`“${c.title}” ${WORD[status] || status}.`);
+}
+
+/**
+ * One status entry, for the row kebab AND the bulk bar (2026-10-21).
+ *
+ * 🚩 **A BULK ACTION IS NOT ITS OWN EVENT KEY.** Archiving twelve courses is
+ * twelve archives, and an auditor opening ONE of them wants it under the same
+ * label as every other archive — a separate key would hide half of them from
+ * anyone filtering for them. The count rides in the summary, qualifying the
+ * event instead of replacing it. Same rule the learning-object log follows.
+ *
+ * 🚩 `unarchived` IS ITS OWN KEY. The destination cannot say where the record
+ * came from, and *out of the archive* is the half an auditor is looking for.
+ */
+function logCourseStatus(c, was, status, bulkOf) {
+  /* `was === status` — a status that did not move is not an entry. Reachable
+     from the row kebab (the submenu can offer the status a record is in) and
+     from the bulk bar (a selection of twelve where four are already published).
+     Same rule the save path follows: nothing moved, nothing written. */
+  if (!window.LMSAuditLog || !c || !c.id || was === status) { return; }
+  const KEY = { published: 'course.published', unpublished: 'course.unpublished',
+                archived: 'course.archived', draft: 'course.draft_saved' };
+  const unarchiving = was === 'archived' && status !== 'archived';
+  const tail = bulkOf > 1 ? ` As part of a bulk action on ${bulkOf} courses.` : '';
+  LMSAuditLog.append({
+    entityType: 'course', entityId: c.id,
+    action: unarchiving ? 'course.unarchived' : (KEY[status] || 'course.draft_saved'),
+    summary: (unarchiving
+      ? 'Restored from the archive. It is unpublished until it is published again.'
+      : `Status changed from ${was} to ${status}.`) + tail,
+    before: was, after: status,
+  });
+}
+
+/* ---- DOM-72 bulk action bar ----------------------------------------------- */
+function selectedCourses(){ return courses.filter(c=>c.selected); }
+function allPagesSelected(){
+  const vis = visibleCourses();
+  return vis.length>0 && vis.every(c=>c.selected);
+}
+function renderBulkBar(){
+  const n = selectedCourses().length;
+  $('bulkBar').hidden = n===0;
+  if (n===0){ closeBulkMenus(); return; }
+
+  $('babCount').textContent = n;
+  $('babTotal').textContent = visibleCourses().length;
+  $('babSelectAll').textContent = allPagesSelected() ? 'Clear selection' : 'Select all';
+}
+function closeBulkMenus(){ $('bulkKebabMenu').hidden = true; }
+/* `GLB-29` in `mode: 'spaces'`, with this page keeping the two halves that are
+   genuinely its own — what a move WRITES (`GLB-32.place`, which takes the record
+   out of whichever space held it) and the toast that reports it. Identical in
+   shape to the row kebab's `move` above and to `OBJ-01`'s `openMoveToSpace`. */
+$('bulkMoveBtn').addEventListener('click', e=>{
+  e.stopPropagation();
+  closeBulkMenus();
+  if (!window.LMSMoveTo || !window.LMSSpaceStore) { return; }
+  const picked = selectedCourses();
+  if (!picked.length) { return; }
+  LMSMoveTo.open({
+    ids: picked.map(c => c.id),
+    mode: 'spaces',
+    noun: 'courses',
+    itemSpaceId: cid => {
+      const sp = LMSSpaceStore.spaceOf('course', cid);
+      return sp ? sp.id : null;
+    },
+    onMoveItems: (moveIds, spaceId, where) => {
+      moveIds.forEach(cid => LMSSpaceStore.place('course', cid, spaceId));
+      const n = moveIds.length;
+      clearSelection();
+      /* 🚩 SAY WHERE THEY WENT: this page is `LMSSpaceStore.scope`d, so moving
+         courses out of the space you are standing in removes them from the list
+         you are looking at, and a bare "Moved" would read as a bulk delete. */
+      courses = LMSSpaceStore.scope('course', courses);
+      renderTable();
+      toast(`${n} course${n===1?'':'s'} moved to ${where}.`, { type: 'success' });
+    },
+  });
+});
+$('bulkKebabBtn').addEventListener('click', e=>{
+  e.stopPropagation();
+  const willOpen = $('bulkKebabMenu').hidden;
+  closeBulkMenus(); $('bulkKebabMenu').hidden = !willOpen;
+});
+$('bulkCancel').addEventListener('click', e=>{ e.stopPropagation(); clearSelection(); });
+
+/* ASSIGN LEARNERS, straight through `CRS-11`'s own menu — the three entries and
+   every branch behind them belong to that component, so this bar passes the
+   selected courses and an `onAssign`, and owns nothing else. */
+$('bulkAssignBtn').addEventListener('click', e=>{
+  e.stopPropagation();
+  closeBulkMenus();
+  if (!window.LMSAssignUsers) { return; }
+  const picked = selectedCourses().map(c => ({ id: c.id, title: c.title }));
+  LMSAssignUsers.menu($('bulkAssignBtn'), {
+    courses: picked,
+    onAssign(rows){
+      /* Written into the same `lms.roster.v1` delta `CRS-10` reads, once per
+         course, so opening any of them shows the people this bar just added. */
+      try {
+        const d = JSON.parse(localStorage.getItem('lms.roster.v1') || '{}');
+        picked.forEach(c => { d[c.id] = (d[c.id] || []).concat(rows); });
+        localStorage.setItem('lms.roster.v1', JSON.stringify(d));
+      } catch (_) { /* a full or blocked store must not lose the toast */ }
+      clearSelection();
+      toast(`${rows.length} learner${rows.length===1?'':'s'} assigned to `
+            + `${picked.length} course${picked.length===1?'':'s'}.`);
+    },
+    /* *Assign via rule* with EVERY selected course fixed (owner call
+       2026-12-07, §12.299 (2): *"yes"* to the bulk strip offering it). As on
+       `CRS-10`, a rule assigns published courses only, so one unpublished
+       course in the selection switches the entry off with the reason. */
+    rule: {
+      courseIds: picked.map(c => c.id),
+      onSaved: () => clearSelection(),
+      disabledReason: selectedCourses().some(c => c.status !== 'published')
+        ? 'Only published courses can be assigned by rule. Deselect or publish the others.' : '',
+    },
+  });
+});
+
+/* CHANGE STATUS. Saved through `GLB-20` so the builder, the row and the card all
+   read the same value — writing `c.status` alone would last until the next
+   `applyCourseStore()` and then silently revert. */
+const BULK_STATUS_VERB = {
+  published: 'published', unpublished: 'unpublished',
+  draft: 'moved to draft', archived: 'archived',
+};
+$('bulkKebabMenu').addEventListener('click', e=>{
+  const opt = e.target.closest('[data-bulk-status]');
+  if (!opt) { return; }
+  e.stopPropagation();
+  const status = opt.dataset.bulkStatus;
+  const picked = selectedCourses();
+  if (!picked.length) { closeBulkMenus(); return; }
+  const n = picked.length;
+  picked.forEach(c => {
+    const was = c.status;
+    c.status = status;
+    if (window.LMSCourseStore) {
+      const rec = LMSCourseStore.get(c.id) || { details: {}, outline: [] };
+      LMSCourseStore.save(c.id, Object.assign({}, rec.details, { status }), rec.outline);
+    }
+    /* One entry per COURSE, with the bulk count in the summary rather than a key
+       of its own — see `logCourseStatus`. */
+    logCourseStatus(c, was, status, n);
+  });
+  closeBulkMenus(); clearSelection();
+  toast(`${n} course${n===1?'':'s'} ${BULK_STATUS_VERB[status] || status}.`);
+});
+$('babSelectAll').addEventListener('click', e=>{
+  e.stopPropagation();
+  if (allPagesSelected()) { clearSelection(); return; }
+  visibleCourses().forEach(c=>c.selected=true);   // every filtered record, all pages
+  renderTable();
+});
+
+/* GLB-13 · Toast. Thin shim over the shared component; pass a second argument
+   for severity — `toast(msg, { type: 'success' })`. */
+function toast(message, opts){ return LMSToast.show(message, opts); }
+
+function clearSelection(){
+  courses.forEach(c=>c.selected=false);
+  closeBulkMenus(); recountFolders(); renderFolderList(); renderTable();
+}
+
+/* ---- DOM-67 folder filter ------------------------------------------------- */
+/* DOM-92 · the tree lives in a panel now, not a dropdown. `renderFolderList`
+   keeps its name because every call site — a folder edit, a create, a saved view,
+   a bulk move — means "the counts moved, redraw the tree". */
+function renderFolderList(){
+  /* A no-op while the panel is hidden: `DOM-92` was never initialised, and ten
+     call sites still ask for a repaint after any change to the tree. Guarded
+     here rather than at each of them — one switch, one place. */
+  if (!SHOW_CATEGORY_PANEL) { return; }
+  LMSFolderPanel.render();
+}
+
+/* ---- DOM-128 · audit log --------------------------------------------------
+   The panel is shared; this page supplies the record and its entries. Read-only
+   both ends: there is no write for the host to perform, which is why this is
+   three lines where `openCourseVersions` needs a restore callback. */
+function openCourseAudit(c){
+  LMSAuditLog.open({
+    title: c.title,
+    subtitle: 'Course',
+    entries: LMSAuditLog.forEntity('course', c.id),
+    /* 🚩 THE VERSIONS ARE ROWS IN HERE NOW (2026-10-21, the `DOM-115` merge) —
+       the same list, preview and restore `openCourseVersions` was handed, which
+       is why the comment above about this being *three lines where
+       `openCourseVersions` needs a restore callback* no longer holds: it needs
+       the callback too, because it IS that panel now. */
+    versions: courseVersionsFor(c.id),
+    versionAction: 'course.version_created',
+    entityType: 'course', entityId: c.id,
+    previewHref: no => `course-preview.html?id=${encodeURIComponent(c.id)}&v=${no}`,
+    onRestore: no => restoreCourseVersion(c, no),
+  });
+}
+
+/* ---- CRS-03 · Create course ------------------------------------------------
+   A NAVIGATION, NOT A MENU (owner call 2026-12-15: *"we dont have any other
+   options other than create course, so make it only create course button"*).
+   The menu offered *Create course*, *Create with AI* and `CRS-06`'s *Import*
+   (a stub that only toasted); with one real option left, a menu was a click
+   between the admin and the builder that asked nothing. The empty state's
+   button is the same action (`data-le-act="add"`), so both call this.
+   🚩 `?ai=1` STILL WORKS on `course-builder.html` — only its way in from
+   here is gone. Scoped through `LMSSpaceStore.go`, as every listing link is. */
+/* 🚩 ON THE ALL-SPACES LISTING (`CRS-09`) THE BUTTON ASKS FOR A SPACE FIRST
+   (owner call 2026-12-24: *"when i click on create course, it opens a single
+   select dropdown kind of interaction near it itself with a title saying
+   select a space to continue and search and when user clicks on a space, it
+   goes inside with that space selected"*). A course is filed in a space and
+   `CRS-03` requires one; here there is no space in the URL to file it in, so
+   the choice is made at the button rather than as the builder's first error.
+   `DOM-99`'s picker variant, right-aligned under the button. Inside a space
+   the button still goes straight in. */
+const CREATE_FOLDER_16 = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M3.42 3a.42.42 0 0 0-.42.42v9.16c0 .23.19.42.42.42h9.16c.23 0 .42-.19.42-.42V5.25a.42.42 0 0 0-.42-.42h-5.5a.5.5 0 0 1-.48-.38l-.29-1.14A.42.42 0 0 0 5.91 3H3.42ZM2 3.42C2 2.63 2.63 2 3.42 2h2.49c.65 0 1.22.44 1.37 1.07l.19.76h5.11c.78 0 1.42.64 1.42 1.42v7.33c0 .78-.64 1.42-1.42 1.42H3.42C2.63 14 2 13.36 2 12.58V3.42Z"/></svg>';
+/* SDS `rewind-clock` (owner call 2026-12-24: *"we have this icon in sds"* —
+   `[Figma V7v9u58ygmjUXjQF8KpA1S 1-31959]`, SDS Icon Library). Its 16px glyph,
+   filled with `currentColor` in place of the export's fixed grey, so the
+   heading's `icon-neutralGrey-default` colours it. */
+const CREATE_RECENT_16 = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 3.46155C8.27614 3.46155 8.5 3.68541 8.5 3.96155V7.50001H10.8846C11.1608 7.50001 11.3846 7.72387 11.3846 8.00001C11.3846 8.27615 11.1608 8.50001 10.8846 8.50001H8C7.72386 8.50001 7.5 8.27615 7.5 8.00001V3.96155C7.5 3.68541 7.72386 3.46155 8 3.46155Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M7.99988 1C5.08872 1 2.59148 2.77722 1.53616 5.30783C1.42988 5.5627 1.13711 5.68315 0.882237 5.57687C0.627368 5.47058 0.506918 5.17781 0.613203 4.92294C1.81841 2.03289 4.67116 0 7.99988 0C12.4182 0 15.9999 3.58173 15.9999 8C15.9999 12.4183 12.4182 16 7.99988 16C4.21637 16 1.0474 13.374 0.213963 9.84571C0.15048 9.57697 0.31688 9.30764 0.585626 9.24416C0.854373 9.18068 1.1237 9.34708 1.18718 9.61582C1.91642 12.703 4.69052 15 7.99988 15C11.8659 15 14.9999 11.8661 14.9999 8C14.9999 4.134 11.8659 1 7.99988 1Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M0.5 1.73077C0.776142 1.73077 1 1.95463 1 2.23077V4.61538H3.38462C3.66076 4.61538 3.88462 4.83924 3.88462 5.11538C3.88462 5.39153 3.66076 5.61538 3.38462 5.61538H0.5C0.223858 5.61538 0 5.39153 0 5.11538V2.23077C0 1.95463 0.223858 1.73077 0.5 1.73077Z"/></svg>';
+function createCourse(e) {
+  if (window.CRS_ALL_SPACES && !LMSSpaceStore.currentId()) {
+    const btn = e && e.currentTarget ? e.currentTarget : $('createCourseBtn');
+    if (LMSMenu.isOpen()) { LMSMenu.close(); return; }
+    /* A *Recent* header over the list (owner call 2026-12-24: *"add a small
+       header on top of this with a recent icon and recent text"*). 🚩 WHAT
+       MAKES A SPACE RECENT IS NOT SPECIFIED — §12.329; the list under it is
+       every space in store order until that is answered. */
+    const spaces = [{ heading: 'Recent', icon: CREATE_RECENT_16 }]
+      .concat(LMSSpaceStore.all().map(s => ({ value: s.id, label: s.name, icon: CREATE_FOLDER_16 })));
+    LMSMenu.open(btn, spaces, id => {
+      location.href = 'course-builder.html?space=' + encodeURIComponent(id);
+    }, {
+      align: 'right',
+      title: 'Select a space to create',
+      search: { placeholder: 'Search spaces', noMatch: 'No space matches' },
+    });
+    return;
+  }
+  location.href = LMSSpaceStore.go('course-builder.html');
+}
+
+$('createCourseBtn').addEventListener('click', createCourse);
+
+/* The panel is not initialised at all while hidden — an init would render the
+   tree into a hidden aside and keep it in step with every change for nobody. */
+if (SHOW_CATEGORY_PANEL) {
+LMSFolderPanel.init({
+  mount: 'folderPanel',
+  /* `CRS-01` calls them CATEGORIES, not folders (owner call 2026-09-02) — same
+     tree, same depth cap, same `DOM-86` data, only the noun. `DOM-92` already
+     carries `title` and `noun` for exactly this: `QBK-01` mounts it over a
+     category tree too. A variant, never a fork. */
+  title: 'Categories',
+  noun: 'categories',
+  allLabel: 'All Courses',
+  items: () => courses,
+  folderKey: 'folderId',
+  selected: () => selectedFolderId,
+  onSelect: id => {
+    selectedFolderId = id;
+    currentPage = 1;
+    renderTable();
+  },
+  /* This page's create-folder modal takes no preset parent — it opens at top
+     level and the picker inside it chooses. Kept as-is rather than changed to
+     match the other two, because the modal is CRS-01's own surface. */
+  /* Rename · Move · Move contents · Manage access · Delete. `DOM-92` renders the
+     kebab and knows nothing about what is in it — the menu is this page's. */
+  onRowMenu: openCategoryMenu,
+  onCreate: () => openModal(),
+});
+} else {
+  /* `hidden` takes the aside out of the grid, and the main box has to be told to
+     take the whole 12 — it is written as `span 10` against the panel's 2, so on
+     its own it would sit in columns 1-10 with two empty on the right. */
+  const panel = document.getElementById('folderPanel');
+  if (panel) { panel.hidden = true; }
+  const row = document.querySelector('.lc-with-panel');
+  if (row) { row.classList.add('lc-with-panel--solo'); }
+}
+
+/* 🚩 `closeInlineEditors` WENT WITH THE PENCIL (2026-10-26) and had been
+   dead well before that — it read `cell.dataset.editing`, a flag nothing had
+   set since the cell moved to `refilingCourseId`, and it had no call site at
+   all. Deleted rather than left as furniture for an editor this cell no longer
+   has. */
+document.addEventListener('click', e => {
+  const kebab = e.target.closest('[data-kebab]');
+  if (kebab){
+    e.stopPropagation();
+    /* No `--active` class any more: `DOM-99` owns `aria-expanded` on its anchor
+       and clears it on close, so the open state is read from the attribute the
+       component already maintains. The class was being added here and removed by
+       three separate handlers, one of which no longer runs. */
+    const rowId = kebab.dataset.kebab;
+    const row = courses.find(x => x.id === rowId);
+    /* 🚩 `DOM-99`, NOT THE PAGE'S OWN MENU MARKUP (owner call 2026-10-03:
+       *"change status should have nested menu with statuses, it is not working
+       like that"*). It did open the statuses — as a SECOND menu that replaced
+       the first, which is not what a disclosure arrow promises and is not how
+       the same decision is made two rows below in *Move to space*.
+       The nested shape needed a menu component that nests, and this page had
+       been building its own `.row-actions__menu` since before `DOM-99` existed:
+       a flat list of divs with no submenu, no flip, and no portal. Rather than
+       teach it to fly out — a second implementation of a registered component,
+       which the working rules forbid outright — the row kebab now opens the same
+       menu every other surface opens, and the submenu comes with it.
+       What this deletes along the way: `placeOverlay`'s row-menu branch, the
+       `--active` class bookkeeping (`DOM-99` sets `aria-expanded` on the anchor
+       and the CSS now keys off that), and `data-crs-page`, which was carrying a
+       page id into a toast nobody needed to read. */
+    LMSMenu.open(kebab, [
+      /* 🚩 *PREVIEW AS LEARNER* IS GONE FROM THE ROW (owner call 2026-12-15:
+         *"remove preivew as learner, move audit log at the bottom"*). It came
+         back here on 2026-09-04 when the row's eye went; the `preview` case in
+         `runRowAction` stays, unreachable from this menu, since `CRS-10` and
+         `CRS-03` still open the learner preview. */
+      { value: 'assign', label: 'Assign learners' },
+      { separator: true },
+      /* 🚩 **CLONE**, not Duplicate (owner call 2026-10-03: *"name it clone
+         course"*). `OBJ-01`'s row kebab has said Clone since 2026-09-02 and
+         `ASM-01` adopted the word on 09-07 — so this is the course listings
+         joining an existing vocabulary rather than a third one being invented.
+         The action KEY stays `duplicate`: it is the dispatch value, not a label,
+         and `DOM-154`'s module name goes with it. */
+      /* 🚩 *Clone*, *Move to* and a hint-less *Unarchive* — `OBJ-01`'s row
+         labels word for word (owner call 2026-12-10: *"name the options of
+         clone, move to and unarchive same as we have for LOs, nothing
+         additional"*). */
+      { value: 'duplicate', label: 'Clone' },
+      /* No "Create new version" — saving an edit is the new version. See the
+         same removal in learning-objects.js. */
+      /* **Move to SPACE**, not to category (owner call 2026-09-30: *"this will be
+         move to space"*).
+         ---------------------------------------------------------------------
+         🚩 It is a change of ACTION, not a relabel, and the distinction matters
+         because a course has both: a SPACE (`GLB-32`, who owns this course) and
+         a CATEGORY (`GLB-20`'s folder, where it is filed in the catalogue).
+         Relabelling the old item would have put the word *space* on a control
+         that opens the Category picker — a menu that lies.
+         Nothing was lost by the swap: Category was only ever delegating to
+         `DOM-69`'s in-cell pencil, one column to the left. The space had no
+         route from this page at all — only `CRS-03`'s Publish settings.
+         🚩 That pencil is gone as of 2026-10-26, so this page now files a
+         course nowhere and the builder's Classification section is the only
+         route. Deliberate, and the same shape `OBJ-01` took: filing is a field
+         of the record, and the listing reports it. */
+      { value: 'move', label: 'Move to' },
+      /* 🚩 ONE ITEM FOR EVERY STATUS MOVE (owner call 2026-10-03: *"convert this
+         into change status and put possible statuses for each based on current
+         status"*). It was *Archive course* alone — one of four transitions, and
+         the only one a row could reach, so publishing a draft meant opening the
+         builder to do a thing the menu could have done. A submenu that offers
+         only the moves THIS course can make is also the honest shape: the options
+         are not a list of statuses, they are a list of transitions, and which
+         exist depends on where the course is now.
+         "Archive", not "Retire", since 2026-09-30: `retired` is gone from the
+         course vocabulary (owner: *"there is nothing called retired, its
+         archived"*), closing §12.35. */
+      /* 🚩 GONE INSIDE AN ARCHIVED SPACE (owner call 2026-10-28). The row reads
+         *Archived* because its SPACE is; its own status is untouched
+         underneath. A transition picked from here would be computed off the
+         derived value and written as the record's real one — *Unarchive* on a
+         course that is actually Published. Hidden, not disabled, which is this
+         menu's own rule for Delete; the move is available after unarchiving the
+         space. */
+      /* 🚩 FLAT ON THE ROW, NOT UNDER *Change status* (owner call 2026-12-10:
+         *"keep the change status options outside itself like other LOs"*).
+         `OBJ-01`'s row lists *Unpublish* / *Archive* / *Unarchive* as plain
+         items, and `ILT-01`'s row does the same (`lms-ilt-actions.js`: a
+         submenu on a row kebab is a second hover to reach one word). The moves
+         are still only the ones this course can make (`STATUS_MOVES`), in their
+         own group under a divider. Page kebabs (`CRS-10`, `CRS-03`) keep the
+         submenu, as `ILT-02` / `ILT-03` do. */
+    ].concat(LMSSpaceStore.archivedBySpace(row)
+      ? []
+      : [{ separator: true }].concat(statusItems(row))
+    /* 🚩 AUDIT LOG AT THE BOTTOM (owner call 2026-12-15: *"move audit log at the
+       bottom"*) — after the status moves, in its own group. *Delete course*,
+       where a row offers it, stays BELOW it: a destructive item is last in
+       every row menu in the product (`OBJ-01`, `ASM-01`, `ILT-01`), and a
+       menu that ended on a read-only report after it would put Delete in the
+       middle. `DOM-115`, the same panel `CRS-03`'s record kebab opens. */
+    ).concat([{ separator: true }, { value: 'audit', label: 'Audit log' }]
+    ).concat(canDelete(row)
+      ? [{ separator: true }, { value: 'delete', label: 'Delete course', danger: true }]
+      /* 🚩 THE SEPARATOR GOES WITH IT. A trailing divider under the last item is
+         a menu that looks like it failed to render its final row. */
+      : []),
+    v => runRowAction(v, rowId), { align: 'right' });
+    return;
+  }
+});
+
+/* ---- selection ------------------------------------------------------------ */
+document.addEventListener('input', e=>{
+  /* The search lived here; `GLB-23` owns it now. */
+});
+
+document.addEventListener('change', e => {
+  if (e.target.id === 'selAll'){
+    // Acts on the current page only — selecting 10 visible rows must not
+    // silently select 23 records the admin never saw.
+    pagedCourses().forEach(c=>c.selected = e.target.checked); renderTable();
+  } else if (e.target.dataset.sel){
+    courses.find(c=>c.id===e.target.dataset.sel).selected = e.target.checked; renderTable();
+  }
+});
+
+/* ---- DOM-68 modal · four modes -------------------------------------------
+   One dialog, because all four questions are the same two fields in different
+   combinations — a name, a parent, or both. Four dialogs would be four copies of
+   the depth cap and the duplicate-name check.
+
+     create    name + parent      the original
+     rename    name only          a category keeps its place when it is renamed
+     move      parent only        and its name when it is moved
+     contents  parent only        where its COURSES go; the category stays put
+   -------------------------------------------------------------------------- */
+let cfMode = 'create';
+let cfFolderId = null;
+
+const CF_MODE = {
+  create:   { title: 'Create category', save: 'Create', name: true,  parent: true,
+              parentLabel: 'Parent category', none: 'None — create at top level' },
+  rename:   { title: 'Rename category', save: 'Save',   name: true,  parent: false },
+  move:     { title: 'Move category',   save: 'Move',   name: false, parent: true,
+              parentLabel: 'New parent category', none: 'None — move to top level' },
+  contents: { title: 'Move contents',   save: 'Move',   name: false, parent: true,
+              parentLabel: 'Move the courses to', none: 'No category — leave them unfiled' },
+};
+
+function openModal(mode, folderId){
+  cfMode = mode || 'create';
+  cfFolderId = folderId || null;
+  const m = CF_MODE[cfMode];
+  const f = cfFolderId ? folders.find(x=>x.id===cfFolderId) : null;
+
+  $('cf-title').textContent = cfMode === 'create' ? m.title : `${m.title} — ${f ? f.name : ''}`;
+  $('cfSave').textContent = m.save;
+  $('cfInput').closest('.cf-field').hidden = !m.name;
+  $('cfParentDd').closest('.cf-field').hidden = !m.parent;
+  $('cfInput').value = cfMode === 'rename' && f ? f.name : '';
+  /* Move opens on where the category IS, not on nothing: the picker is being used
+     to change a value that already exists, and blanking it first would make "no
+     change" look like a choice the admin had to re-make. */
+  cfParentId = cfMode === 'move' && f ? (f.parentId || null) : null;
+  if (m.parentLabel) {
+    $('cfParentDd').closest('.cf-field').querySelector('.cf-field__label').textContent = m.parentLabel;
+  }
+  setHint(null);
+  $('cfBlanket').hidden=false; $('cfModal').hidden=false;
+  renderCfParent();
+  setCfParentOpen(false);
+  (m.name ? $('cfInput') : $('cfParentTrigger')).focus();
+}
+function closeModal(){ $('cfBlanket').hidden=true; $('cfModal').hidden=true; setCfParentOpen(false); }
+
+/* ---- The category row menu ------------------------------------------------ */
+function openCategoryMenu(id, anchor){
+  const f = folders.find(x=>x.id===id);
+  if (!f) return;
+  const courses_n = courses.filter(c=>c.folderId===id).length;
+  const kids = folders.filter(x=>x.parentId===id).length;
+  anchor.classList.add('is-open');
+  LMSMenu.open(anchor, [
+    { value:'rename',   label:'Rename' },
+    { value:'move',     label:'Move' },
+    /* Nothing to move is stated, not hidden: a missing row reads as a missing
+       feature where a disabled one reads as an empty category. */
+    courses_n
+      ? { value:'contents', label:'Move contents', hint:`${courses_n} course${courses_n===1?'':'s'}` }
+      : { label:'Move contents', disabled:true, hint:'No courses filed here' },
+    { separator:true },
+    { value:'access',   label:'Manage access' },
+    { separator:true },
+    /* Delete refuses a non-empty category rather than taking its contents with
+       it — and the menu says which, so the refusal is not a surprise from a
+       dialog. `Move contents` directly above it is the way out. */
+    (courses_n || kids)
+      ? { label:'Delete', disabled:true, danger:true,
+          hint: courses_n && kids ? 'Holds courses and sub-categories'
+              : courses_n ? `Holds ${courses_n} course${courses_n===1?'':'s'}`
+              : `Holds ${kids} sub-categor${kids===1?'y':'ies'}` }
+      : { value:'delete', label:'Delete', danger:true },
+  ], value => {
+    anchor.classList.remove('is-open');
+    if (value === 'rename' || value === 'move' || value === 'contents') { openModal(value, id); return; }
+    if (value === 'access') { openCategoryAccess(id); return; }
+    if (value === 'delete') { deleteCategory(f); }
+  }, { align:'left' });
+}
+
+function openCategoryAccess(id){
+  LMSFolderAccess.open(id, {
+    folders: () => folders,
+    setFolders: next => { folders = next; },
+    rootLabel: 'All Courses',
+    noun: 'category',
+    onChange: () => { recountFolders(); renderFolderList(); renderTable(); },
+  });
+}
+
+function deleteCategory(f){
+  LMSConfirm.open({
+    title: `Delete “${f.name}”?`,
+    body: 'The category is removed. Nothing else changes — it holds no courses and no sub-categories.',
+    confirmLabel: 'Delete',
+    danger: true,
+    onConfirm(){
+      folders = folders.filter(x=>x.id!==f.id);
+      /* Standing in the category that just went is not a place. Walk up. */
+      if (selectedFolderId === f.id) { selectedFolderId = f.parentId || null; currentPage = 1; }
+      recountFolders(); renderFolderList(); renderTable();
+      toast(`Category “${f.name}” deleted.`);
+    },
+  });
+}
+
+/* Parent picker — SDS Dropdown, not a native select. */
+let cfParentId = null;
+function renderCfParent(){
+  /* The empty option's wording is the mode's, not one string for all four:
+     "create at top level" is a lie in Move and nonsense in Move contents. */
+  const none = (CF_MODE[cfMode] || CF_MODE.create).none || 'None';
+  $('cfParentLabel').textContent = cfParentId ? folderName(cfParentId) : none;
+  // Only folders that can still take a child are offerable as a parent — the
+  // shared module applies the depth cap, so it is not restated here.
+  let rows = LMSFolders.parentOptions();
+  /* Moving a category: its own branch cannot be its destination. `saveMove` still
+     checks — a guard that only hides the bad options is a guard that stops
+     working the moment something else calls the save — but an option that can
+     only ever be refused should not be in the list to begin with. */
+  if (cfMode === 'move' && cfFolderId) {
+    const sub = LMSFolders.subtreeIds(cfFolderId);
+    rows = rows.filter(f => !sub.has(f.id));
+  }
+  $('cfParentList').innerHTML =
+    `<button class="folder-filter__option${cfParentId===null?' folder-filter__option--selected':''}" type="button" data-cfparent="">
+       <span class="folder-filter__option-name">${esc(none)}</span>
+     </button>` +
+    rows.map(f=>`
+      <button class="folder-filter__option${cfParentId===f.id?' folder-filter__option--selected':''}"
+              type="button" data-cfparent="${f.id}" role="treeitem" aria-level="${f.depth+1}"
+              style="padding-left:${8+f.depth*16}px">
+        <span class="folder-filter__option-name">${esc(f.name)}</span>
+      </button>`).join('');
+}
+function setCfParentOpen(open){
+  $('cfParentDd').classList.toggle('folder-filter--open', open);
+  $('cfParentList').hidden = !open;
+  $('cfParentTrigger').setAttribute('aria-expanded', String(open));
+}
+$('cfParentTrigger').addEventListener('click', e=>{
+  e.stopPropagation();
+  setCfParentOpen($('cfParentList').hidden);
+});
+$('cfParentList').addEventListener('click', e=>{
+  const opt = e.target.closest('[data-cfparent]');
+  if (!opt) return;
+  cfParentId = opt.dataset.cfparent || null;
+  setCfParentOpen(false);
+  renderCfParent();
+});
+// Clicking elsewhere in the modal closes the picker.
+$('cfModal').addEventListener('click', e=>{
+  if (!e.target.closest('#cfParentDd')) setCfParentOpen(false);
+});
+function setHint(err){
+  $('cfHint').textContent = err || 'Courses can belong to one category at a time.';
+  $('cfHint').classList.toggle('cf-field__hint--error', !!err);
+  $('cfInput').classList.toggle('cf-field__input--error', !!err);
+}
+$('cfSave').addEventListener('click', ()=>{
+  if (cfMode === 'rename') return saveRename();
+  if (cfMode === 'move') return saveMove();
+  if (cfMode === 'contents') return saveMoveContents();
+
+  const name = $('cfInput').value.trim();
+  if (!name) return setHint('Category name is required.');
+  if (folders.some(f=>f.name.toLowerCase()===name.toLowerCase())) return setHint('A category with this name already exists.');
+  const parentId = cfParentId;
+  const parent = folders.find(f=>f.id===parentId);
+  const created = { id:'fld_'+Date.now(), name, parentId, depth: parent ? parent.depth+1 : 0, courseCount:0 };
+  folders = [...folders, created];
+  closeModal();
+  recountFolders(); renderFolderList(); renderTable();
+  toast(`Category “${created.name}” created.`, { type:'success' });
+});
+
+function saveRename(){
+  const name = $('cfInput').value.trim();
+  const f = folders.find(x=>x.id===cfFolderId);
+  if (!f) { closeModal(); return; }
+  if (!name) return setHint('Category name is required.');
+  /* Itself excluded from the clash check — saving a category under the name it
+     already has is a no-op, not a collision. */
+  if (folders.some(x=>x.id!==f.id && x.name.toLowerCase()===name.toLowerCase())) {
+    return setHint('A category with this name already exists.');
+  }
+  if (name === f.name) { closeModal(); return; }
+  folders = folders.map(x=>x.id===f.id ? {...x, name} : x);
+  closeModal();
+  recountFolders(); renderFolderList(); renderTable();
+  toast(`Renamed to “${name}”.`);
+}
+
+/**
+ * Move the category itself.
+ *
+ * Three ways this corrupts the tree and all three are refused by name rather
+ * than by a disabled button with no reason: into itself, into one of its own
+ * descendants (which would orphan the whole branch), and into a parent deep
+ * enough that this category's own subtree would breach the 3-level cap.
+ */
+function saveMove(){
+  const f = folders.find(x=>x.id===cfFolderId);
+  if (!f) { closeModal(); return; }
+  const target = cfParentId;
+  if (target === (f.parentId || null)) { closeModal(); return; }
+  if (target === f.id) return setHint('A category cannot be moved into itself.');
+
+  const sub = LMSFolders.subtreeIds(f.id);
+  if (target && sub.has(target)) return setHint('That category is inside this one.');
+
+  const parent = target ? folders.find(x=>x.id===target) : null;
+  const newDepth = parent ? parent.depth + 1 : 0;
+  /* The deepest thing under this category decides whether the move fits, not the
+     category itself — moving a two-level branch one level down is what breaks
+     the cap. */
+  const own = Math.max(...[...sub].map(id => (folders.find(x=>x.id===id)||{}).depth || 0));
+  const span = own - f.depth;
+  if (newDepth + span >= LMSFolders.MAX_DEPTH) {
+    return setHint(`Too deep — this category's own contents would pass ${LMSFolders.MAX_DEPTH} levels.`);
+  }
+
+  const shift = newDepth - f.depth;
+  folders = folders.map(x => {
+    if (x.id === f.id) { return {...x, parentId: target, depth: newDepth}; }
+    /* The whole branch moves with it: a descendant keeps its place relative to
+       this category and therefore shifts by the same amount. */
+    return sub.has(x.id) ? {...x, depth: x.depth + shift} : x;
+  });
+  closeModal();
+  recountFolders(); renderFolderList(); renderTable();
+  toast(`“${f.name}” moved to ${parent ? `“${parent.name}”` : 'the top level'}.`);
+}
+
+/** Move the COURSES out and leave the category standing. */
+function saveMoveContents(){
+  const f = folders.find(x=>x.id===cfFolderId);
+  if (!f) { closeModal(); return; }
+  const target = cfParentId;
+  if (target === f.id) return setHint('Pick somewhere other than this category.');
+  /* Direct contents only. "Contents" of a category the admin is looking at means
+     the courses filed IN it — pulling a sub-category's courses out too would
+     empty branches they did not open. */
+  const moving = courses.filter(c=>c.folderId===f.id);
+  if (!moving.length) { closeModal(); return; }
+  moving.forEach(c=>{ c.folderId = target; });
+  const to = target ? folderName(target) : 'No category';
+  closeModal();
+  recountFolders(); renderFolderList(); renderTable();
+  toast(`${moving.length} course${moving.length===1?'':'s'} moved to ${to}.`);
+}
+$('cfCancel').addEventListener('click', closeModal);
+$('cfClose').addEventListener('click', closeModal);
+$('cfBlanket').addEventListener('click', closeModal);
+$('cfInput').addEventListener('keydown', e=>{ if(e.key==='Enter') $('cfSave').click(); });
+document.addEventListener('keydown', e=>{
+  if (e.key !== 'Escape') { return; }
+  if (!$('caModal').hidden) { closeCourseAction(); return; }
+  closeModal();
+});
+
+/* The kebab's destinations. A FUNCTION, not a delegated listener (2026-10-03):
+   the row menu is `DOM-99` now, and `DOM-99` hands the picked value to a callback
+   rather than leaving a `[data-crs-act]` button in the document to be caught on
+   the way past. The bodies below are unchanged — only the way they are reached. */
+function runRowAction(action, id) {
+  const c = courses.find(x=>x.id===id);
+
+  /* Preview opens the learner view in its own tab — the same target the title
+     carries, and the same `noopener` it carries, because a menu item that opened
+     it in place would contradict the affordance on the name. */
+  if (action === 'preview' && id) {
+    window.open(`course-preview.html?id=${encodeURIComponent(id)}`, '_blank', 'noopener');
+    return;
+  }
+
+  /* 🚩 TO `CRS-10`'s LEARNER MANAGEMENT, not the builder (owner call 2026-10-03:
+     *"assign users should redirect to learner management"*). It used to point at
+     `CRS-03.3`, the builder's Assignments tab — which was right when that tab was
+     where assigning happened, and that is no longer true: `CRS-11` opens from
+     `CRS-10`'s toolbar, the roster it writes to is on `CRS-10`, and §12.138 has
+     been holding the question of whether the builder's tab should exist at all.
+     Sending an admin into the BUILDER to add learners also puts them one tab away
+     from editing the course's content, which is not what they asked for.
+     🚩 Relabelled *Assign learners* in the same pass — §11's word, settled on
+     2026-10-01 when the tab became Learner Management and the panel became Assign
+     learners. This was the last *users* left on a control. */
+  if (action === 'assign' && id) {
+    location.href = LMSSpaceStore.go(`course-management.html?id=${encodeURIComponent(id)}&tab=users`);
+    return;
+  }
+
+  /* The submenu's leaves arrive here as `status:<key>` — namespaced because a
+     bare `published` and the menu's own `preview`/`move` would be two kinds of
+     word in one switch, and the next person adding a row should not have to know
+     which ones are statuses. */
+  if (action.indexOf('status:') === 0 && c) {
+    const to = action.slice(7);
+    /* Archiving goes through the same gate the bulk bar and `CRS-03` use — it
+       is the one move with learners on the other side of it. */
+    if (to === 'archived' && window.LMSConfirm) {
+      LMSConfirm.open({
+        title: `Archive “${c.title}”?`,
+        body: 'It comes out of the catalog and nobody new can enrol. Anyone part-way through keeps their progress, and you can restore it later.',
+        confirmLabel: 'Archive course',
+        onConfirm: () => setCourseStatus(c, to),
+      });
+      return;
+    }
+    setCourseStatus(c, to);
+    return;
+  }
+
+  /* 🚩 `GLB-29` IN `mode: 'spaces'`, THE SAME DIALOG `OBJ-01` USES (owner call
+     2026-10-03: *"we already have a move to space popup which we are using in LO
+     move to space popup, use that component everywhere whenever it is about
+     moving to a space"*).
+     This page had been opening an `LMSMenu` of space names instead — defensible
+     on its own terms (a short list of named places IS a menu's job) and wrong
+     across the product: moving an OBJECT to a space opened a dialog with search,
+     the current space marked and *No space* as a destination, while moving a
+     COURSE to a space opened a flat list with none of it. One verb, two
+     interactions, and the course one quietly got worse as the space list grew
+     past what a menu can hold.
+     The host keeps the two halves that are genuinely its own, exactly as
+     `OBJ-01` does: what a move WRITES, and the toast that reports it. */
+  if (action === 'move' && id) {
+    if (!window.LMSMoveTo || !window.LMSSpaceStore) { return; }
+    LMSMoveTo.open({
+      ids: [id],
+      mode: 'spaces',
+      noun: 'courses',
+      itemSpaceId: cid => {
+        const sp = LMSSpaceStore.spaceOf('course', cid);
+        return sp ? sp.id : null;
+      },
+      onMoveItems: (moveIds, spaceId, where) => {
+        moveIds.forEach(cid => LMSSpaceStore.place('course', cid, spaceId));
+        /* A move is an access change — see the identical note in `CRS-03`. */
+        if (window.LMSAuditLog) {
+          moveIds.forEach(cid => LMSAuditLog.append({
+            entityType: 'course', entityId: cid,
+            action: 'course.moved', summary: `Moved to ${where}.`,
+          }));
+        }
+        /* 🚩 SAY WHERE IT WENT, because inside a space the row VANISHES: this
+           page is `LMSSpaceStore.scope`d, so moving a course out of the space you
+           are standing in removes it from the list you are looking at. A bare
+           "Moved" would read as the row having been deleted. */
+        toast(`“${(c || {}).title || 'Course'}” moved to ${where}.`, { type: 'success' });
+        courses = LMSSpaceStore.scope('course', courses);
+        renderTable();
+      },
+    });
+    return;
+  }
+
+  /* `DOM-154` — the name-and-space dialog. The module owns the copy rules (what
+     carries over, what resets) because `CRS-10`'s kebab opens the same thing;
+     this page owns the two halves that are its own, as everywhere else: the
+     re-render and the toast. */
+  if (action === 'duplicate' && c) {
+    if (!window.LMSDuplicateCourse) { return; }
+    LMSDuplicateCourse.open({
+      id: c.id,
+      title: c.title,
+      onDone: (newId, name) => {
+        /* Two entries on two records — the copy says where it came from, the
+           original says it was taken. See the identical pair in `CRS-03`. */
+        if (window.LMSAuditLog) {
+          LMSAuditLog.append({
+            entityType: 'course', entityId: newId, action: 'course.created',
+            summary: `Created as a draft by cloning “${c.title}”. Nothing is shared with the`
+                   + ' original — it is a separate record from this point on.',
+          });
+          LMSAuditLog.append({
+            entityType: 'course', entityId: c.id, action: 'course.cloned',
+            summary: `Cloned as “${name}”, which starts as a draft at v1.`,
+          });
+        }
+        applyCourseStore();
+        courses = LMSSpaceStore ? LMSSpaceStore.scope('course', courses) : courses;
+        renderTable();
+        /* 🚩 NAMES THE STATUS, because the copy is NOT what the admin was just
+           looking at: a duplicate of a published course is a draft, and a toast
+           saying only "created" would leave them to find that out from the
+           Status column — or not to. */
+        toast(`“${name}” created as a draft.`, { type: 'success' });
+      },
+    });
+    return;
+  }
+
+  if (action === 'audit' && c) { openCourseAudit(c); return; }
+  
+  if (action === 'delete' && c) {
+    /* The menu does not offer this for a non-draft, and the handler checks it
+       anyway: `runRowAction` is reachable by value, and a gate that lives only
+       in the markup is a gate the next caller walks around. */
+    if (!canDelete(c)) {
+      toast('Only a draft can be deleted. Archive this course instead — it keeps every record.', { type: 'error' });
+      return;
+    }
+    openCourseAction('delete', c);
+    return;
+  }
+
+  toast(`${action} — not built yet.` + (c ? ` Would open for “${c.title}”.` : ''));
+}
+
+/* =============================================================================
+   Version history — DOM-115, through the shared module
+   -----------------------------------------------------------------------------
+   Same panel `CRS-03` opens, same rule. This page supplies the history and does
+   the write; the module owns the shape.
+
+   Restoring from HERE has one difference worth stating: `CRS-03` restores into a
+   live editor, so the admin sees the change immediately in front of them. From the
+   listing there is no editor open, so the write goes straight through `GLB-20` and
+   the row repaints — and the toast offers Open, because checking what you just
+   restored is the obvious next thing.
+   ============================================================================= */
+
+const crsStore = () => window.LMSCourseStore
+  ? LMSCourseStore.init(window.LMS_COURSE_DETAILS, window.LMS_COURSE_OUTLINES)
+  : null;
+
+function courseVersionsFor(id) {
+  const rec = crsStore() && LMSCourseStore.get(id);
+  const stored = rec && rec.details && rec.details.versions;
+  return ((stored && stored.length) ? stored : ((window.LMS_COURSE_VERSIONS || {})[id] || []))
+    .slice().sort((a, b) => b.no - a.no);
+}
+
+/* 🚩 `openCourseVersions` IS GONE (2026-10-21, the `DOM-115` merge) — its three
+   arguments moved into `openCourseAudit` above and the row kebab's *Version
+   history* item went with it. DELETED rather than flagged: a second opener that
+   still works is how the second panel comes back one surface at a time.
+   `restoreCourseVersion` below is unchanged and still does the write. */
+
+/**
+ * Restore = write the snapshot as a NEW version on top. Nothing is removed.
+ *
+ * Goes through `GLB-20` so `CRS-03` and `CRS-04` see it immediately, and mirrors
+ * the row so the table does not have to be reloaded to show the new title.
+ */
+function restoreCourseVersion(c, no) {
+  const store = crsStore();
+  if (!store) { return null; }
+  const list = courseVersionsFor(c.id);
+  const v = list.find(x => x.no === no);
+  if (!v) { return null; }
+
+  const rec = LMSCourseStore.get(c.id) || { details: {}, outline: [] };
+  const details = Object.assign({}, rec.details, (v.snapshot && v.snapshot.details) || {});
+  const outline = (v.snapshot && v.snapshot.outline) || rec.outline || [];
+
+  const next = list.reduce((n, x) => Math.max(n, x.no), 0) + 1;
+  const entry = {
+    no: next,
+    at: new Date().toISOString().slice(0, 16),
+    /* 🚩 No auth model in the preview, so every save is the same person. §12.36. */
+    by: { name: 'You', imageUrl: null },
+    snapshot: { details: { ...(v.snapshot && v.snapshot.details) }, outline },
+  };
+  details.versions = [entry].concat(list);
+  details.versionNo = next;
+  LMSCourseStore.save(c.id, details, outline);
+
+  /* The row is this page's own copy, so it is updated alongside the store rather
+     than left showing the pre-restore title until the next reload. */
+  if (details.title) { c.title = details.title; }
+  if (details.status) { c.status = details.status; }
+  renderTable();
+
+  toast(`v.${no} restored as v.${next}. Nothing was removed — v.${no} is still in the history.`, {
+    type: 'success', actionLabel: 'Open',
+    onAction: () => { location.href = LMSSpaceStore.go(`course-builder.html?id=${encodeURIComponent(c.id)}`); },
+  });
+  return details.versions;
+}
+
+/* =============================================================================
+   Archive / Delete a course — DOM-113
+   -----------------------------------------------------------------------------
+   Both actions turn on one fact: how many learners are already enrolled. That
+   number belongs in front of the decision, not in a toast after it, so the two
+   share a dialog rather than each getting a bare confirm.
+
+   The rule between them is not a warning, it is a gate:
+
+     · **Archive is always available.** It is reversible, it destroys nothing, and
+       it is the right answer for a course that has run its course.
+     · **Delete is blocked once anybody is enrolled.** `GLB-14` makes completions
+       and any verified proficiency already written immutable, so deleting the
+       course they point at would leave records referring to nothing. The dialog
+       does not warn and then let it happen — it refuses, and offers Archive,
+       which is what the admin actually wants in that moment.
+
+   🚩 What archiving does to an in-progress learner is an owner call, not mine —
+   the dialog states the assumption it is built on rather than hiding it. §12.35.
+   ============================================================================= */
+
+let caKind = null, caCourse = null;
+
+function openCourseAction(kind, c) {
+  caCourse = c;
+  const enrolled = c.enrolledCount || 0;
+  /* Delete with enrolments is not offered as a choice, so the dialog switches to
+     its blocked shape rather than presenting a button that must then refuse. */
+  caKind = (kind === 'delete' && enrolled > 0) ? 'delete_blocked' : kind;
+
+  const title = { archive: 'Archive course', delete: 'Delete course',
+                  delete_blocked: 'This course cannot be deleted' }[caKind];
+  $('ca-title').textContent = title;
+
+  const confirm = $('caConfirm');
+  /* No red variant for Delete (OC-2): the label carries the meaning. */
+  confirm.textContent = { archive: 'Archive course', delete: 'Delete course',
+                          delete_blocked: 'Archive instead' }[caKind];
+  $('caCancel').textContent = caKind === 'delete_blocked' ? 'Cancel' : 'Cancel';
+
+  const who = enrolled === 1 ? '1 learner is' : `${enrolled} learners are`;
+
+  if (caKind === 'archive') {
+    $('caBody').innerHTML =
+      `<p class="crs-act__lead">Archive <strong>${esc(c.title)}</strong>?</p>` +
+      (enrolled
+        ? `<p class="crs-act__warn">${who} enrolled. Archiving takes the course out of the
+             catalog and stops new enrolments. Anyone already part-way through keeps
+             access until they finish.</p>`
+        : `<p class="crs-act__note">Nobody is enrolled, so nothing changes for any learner.</p>`) +
+      `<p class="crs-act__note">Archiving is reversible — the course keeps its content,
+         its history and its reporting.</p>`;
+  } else if (caKind === 'delete_blocked') {
+    $('caBody').innerHTML =
+      `<p class="crs-act__lead"><strong>${esc(c.title)}</strong> has <strong>${enrolled}</strong>
+         enrolment${enrolled === 1 ? '' : 's'}.</p>` +
+      `<p class="crs-act__warn">A course with learner records cannot be deleted. Completions and
+         any verified proficiency already written are immutable, and deleting the course they
+         point at would leave those records referring to nothing.</p>` +
+      `<p class="crs-act__note">Archive it instead: it comes out of the catalog and takes no new
+         enrolments, and every record stays intact.</p>`;
+  } else {
+    $('caBody').innerHTML =
+      `<p class="crs-act__lead">Delete <strong>${esc(c.title)}</strong>?</p>` +
+      `<p class="crs-act__note">Nobody is enrolled and nothing has been completed, so there are no
+         records to keep. This removes the course and its outline.</p>`;
+  }
+
+  $('caBlanket').hidden = false;
+  $('caModal').hidden = false;
+  requestAnimationFrame(() => $('caCancel').focus());
+}
+
+function closeCourseAction(){ $('caBlanket').hidden = true; $('caModal').hidden = true; caCourse = null; caKind = null; }
+$('caCancel').addEventListener('click', closeCourseAction);
+$('caClose').addEventListener('click', closeCourseAction);
+$('caBlanket').addEventListener('click', closeCourseAction);
+
+$('caConfirm').addEventListener('click', () => {
+  const c = caCourse, kind = caKind;
+  if (!c) { return; }
+
+  /* The blocked dialog's confirm is Archive — the admin came to remove the course
+     from circulation, and this is the way that is actually available. */
+  if (kind === 'delete_blocked') { closeCourseAction(); openCourseAction('archive', c); return; }
+
+  if (kind === 'archive') {
+    c.status = 'archived';
+    closeCourseAction();
+    renderTable();
+    toast(`“${c.title}” archived.`);
+    return;
+  }
+
+  courses = courses.filter(x => x.id !== c.id);
+  closeCourseAction();
+  currentPage = 1;
+  recountFolders(); renderFolderList(); renderTable();
+  toast(`“${c.title}” deleted.`);
+});
+
+document.addEventListener('click', e=>{
+  if (!e.target.closest('.bulk-bar__menu-wrap')) closeBulkMenus();
+});
+
+// Fixed coordinates go stale the moment anything scrolls, so dismiss rather
+// than trying to track. Capture phase catches the table's own scroll too.
+window.addEventListener('scroll', (e) => {
+  // Scrolling *inside* an open overlay is not a reason to dismiss it — only
+  // scrolling the page or the table behind it invalidates the coordinates.
+  const t = e.target;
+  if (t && t.closest && t.closest('.folder-cell__list, .row-actions__menu, .bab-menu, .views-menu, .folder-filter__list, .sds-tooltip-card')) return;
+  document.querySelectorAll('.row-actions__menu').forEach(m=>m.remove());
+  document.querySelectorAll('[data-kebab]').forEach(b=>{ b.classList.remove('row-actions__btn--active'); b.setAttribute('aria-expanded','false'); });
+  closeBulkMenus();
+}, true);
+
+/* Collapsible search. Collapses again only when empty, so a live query is
+   never dismissed by an accidental click elsewhere. */
+/* The bar is always open now; this stays as a focus helper for the cross-link
+   path, which wants the caret in the box on arrival. */
+function setSearchOpen(open){ if (open) $('searchInput').focus(); }
+$('searchInput').addEventListener('input', e=>{
+  searchTerm = e.target.value;
+  $('searchClear').hidden = !searchTerm;
+  currentPage = 1;                 // a new query invalidates the current page
+  renderTable();
+});
+$('searchClear').addEventListener('click', e=>{
+  e.stopPropagation();
+  searchTerm=''; $('searchInput').value=''; $('searchClear').hidden=true;
+  currentPage=1; renderTable(); $('searchInput').focus();
+});
+$('searchInput').addEventListener('keydown', e=>{
+  // Escape clears rather than closing — there is no closed state to return to.
+  if (e.key==='Escape'){
+    searchTerm=''; e.target.value=''; $('searchClear').hidden=true;
+    currentPage=1; renderTable();
+  }
+});
+
+/* ---- Tooltip portal ------------------------------------------------------
+   The tooltip portal is `GLB-16` (`lms-tooltip.js`), loaded by the page — the
+   private copy that used to sit here is gone. `GLB-16`'s header says it was
+   extracted FROM these copies, so the extraction landed and the originals were
+   never deleted; four pages went on running a fork of a registered component,
+   missing everything added to the module since. */
+
+/* Hover cards are placed by `GLB-33` (`lms-hover-card.js`), loaded by the page.
+   The private copy that used to sit here — `placeHoverCard`, `placeSideCard` and
+   the two delegates — is gone (2026-11-13). It was the same function, bound to
+   the same two events, with ONE difference: it matched `.course-table
+   .sds-tooltip-wrapper` only, so a card outside a table was never placed and
+   opened at the top-left corner of the window. That is the fork master reference
+   §12.92 records; this closes it for this page. Nothing else called either
+   function — checked across the file. */
+
+/* ---- Saved views ----------------------------------------------------------
+ * DOM-76 lives in `lms-views.js` and is shared with OBJ-01/ASM-01/QBK-01/ILT-01.
+ * The wiring — what this page counts as its read-state — is at the foot of this
+ * script, where every `let` it captures has already been initialised.
+ * ------------------------------------------------------------------------- */
+
+/* ---- Filter panel ---------------------------------------------------------
+ * Facets mirror the table's own columns. Edits are staged in `draftFilters`
+ * and only committed on "Apply filters", matching calibration — so a
+ * half-built filter never disturbs the table underneath.
+ * ------------------------------------------------------------------------- */
+const MODIFIED_FACETS = [
+  { id:'7d',  label:'Last 7 days',   match:c=>daysSince(c)<=7 },
+  { id:'30d', label:'Last 30 days',  match:c=>daysSince(c)<=30 },
+  { id:'90d', label:'Last 90 days',  match:c=>daysSince(c)<=90 },
+  { id:'old', label:'Over 90 days',  match:c=>daysSince(c)>90 },
+];
+function daysSince(c){
+  const [d,m,y] = c.lastModified.split('/').map(Number);
+  return Math.floor((TODAY - new Date(y, m-1, d)) / 86400000);
+}
+const TODAY = new Date(2026, 7, 14);   // fixed so the preview is deterministic
+
+const FACETS = [
+  /* SPACE, FIRST AND ONLY IN `CRS-09` (owner call 2026-09-30: *"add spaces as a
+     additional filter in this panel"*). Spliced in the same way and on the same
+     flag as the Space COLUMN, so the two appear and disappear together — a facet
+     for something the table does not show is a filter you cannot read the result
+     of, and inside a space it would offer exactly one value.
+
+     It leads the list for the column's reason: across spaces it is the widest cut
+     you can make, and Category is filing WITHIN a space, so asking it second is
+     the order the questions actually nest in. Being first also makes it the open
+     accordion — `renderFilterPanel` expands `i === 0` — which is right for the
+     facet this page exists to offer.
+
+     `spaceOf` per course per value is a scan of every space's membership, and it
+     is called once per row per option to build the counts. Fine at 23 courses and
+     6 spaces; if either grows, memoise `spaceOf` before this becomes the reason
+     the panel is slow. */
+  ...(window.CRS_ALL_SPACES ? [{
+    key:'space', label:'Space',
+    values:()=>[...new Set(courses.map(c=>{
+      const sp = LMSSpaceStore.spaceOf('course', c.id); return sp ? sp.id : null;
+    }).filter(Boolean))],
+    labelFor:v=>{ const sp = LMSSpaceStore.get(v); return sp ? sp.name : v; },
+    match:(c,v)=>{ const sp = LMSSpaceStore.spaceOf('course', c.id); return !!sp && sp.id === v; },
+  }] : []),
+  /* CATEGORY (owner call 2026-09-09) — the tree panel is hidden, so the question
+     it used to answer is asked here. Values are the ones in USE: a facet row
+     that returns nothing is a dead row. */
+  { key:'folder',       label:'Category',      values:()=>[...new Set(courses.map(c=>c.folderId).filter(Boolean))],
+    labelFor:v=>folderName(v)||v,                    match:(c,v)=>c.folderId===v },
+  { key:'status',       label:'Status',        values:()=>[...new Set(courses.map(c=>c.status))],
+    labelFor:v=>STATUS_META[v].label,               match:(c,v)=>c.status===v },
+  { key:'contributor',  label:'Contributor',   values:()=>[...new Set(courses.flatMap(c=>c.contributors.map(x=>x.name)))],
+    labelFor:v=>v,                                   match:(c,v)=>c.contributors.some(x=>x.name===v) },
+  { key:'language',     label:'Language',      values:()=>[...new Set(courses.flatMap(c=>c.languages))],
+    labelFor:v=>v,                                   match:(c,v)=>c.languages.includes(v) },
+  { key:'type',         label:'Course Type',   values:()=>[...new Set(courses.map(c=>c.deliveryType))],
+    labelFor:v=>TYPE_LABEL[v],                       match:(c,v)=>c.deliveryType===v },
+  { key:'lastModified', label:'Last Modified', values:()=>MODIFIED_FACETS.map(f=>f.id),
+    labelFor:v=>MODIFIED_FACETS.find(f=>f.id===v).label,
+    match:(c,v)=>MODIFIED_FACETS.find(f=>f.id===v).match(c) },
+];
+const emptyFilters = () => Object.fromEntries(FACETS.map(f=>[f.key, []]));
+let activeFilters = emptyFilters();   // committed
+let draftFilters  = emptyFilters();   // staged in the panel
+
+function matchesFilters(c, set){
+  return FACETS.every(f=>{
+    const chosen = set[f.key];
+    return !chosen.length || chosen.some(v=>f.match(c, v));
+  });
+}
+function activeFilterCount(){ return FACETS.reduce((n,f)=>n+activeFilters[f.key].length, 0); }
+
+function renderFilterPanel(){
+  $('filterPanelBody').innerHTML = FACETS.map((f,i)=>{
+    const chosen = draftFilters[f.key];
+    const badge = chosen.length ? `<span class="filter-accordion-count">${chosen.length}</span>` : '';
+    const rows = f.values().map(v=>{
+      // Counts reflect the other facets, so they show what this option would add.
+      const others = { ...draftFilters, [f.key]: [] };
+      const n = courses.filter(c=>matchesFilters(c, others) && f.match(c, v)).length;
+      return `<label class="sds-check-row">
+        <input type="checkbox" ${chosen.includes(v)?'checked':''} data-facet="${f.key}" data-value="${esc(String(v))}">
+        <span>${esc(f.labelFor(v))}</span><span class="ck-meta">${n}</span>
+      </label>`;
+    }).join('');
+    return `<section class="filter-section">
+      <button type="button" class="csp-accordion-trigger${i===0?'':' is-collapsed'}"
+              data-acc aria-expanded="${i===0}">
+        <span class="filter-accordion-label">${f.label}${badge}</span>
+        <svg class="csp-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="csp-accordion-body${i===0?'':' is-hidden'}">${rows}</div>
+    </section>`;
+  }).join('');
+}
+function setFilterPanelOpen(open){
+  if (open) { draftFilters = JSON.parse(JSON.stringify(activeFilters)); renderFilterPanel(); }
+  $('filterPanel').classList.toggle('is-open', open);
+  $('cspBackdrop').classList.toggle('is-open', open);
+  $('filterPanel').setAttribute('aria-hidden', String(!open));
+}
+function syncFilterBadge(){
+  const n = activeFilterCount();
+  let dot = $('filterToggle').querySelector('.filter-dot');
+  if (!n){ dot && dot.remove(); return; }
+  if (!dot){ dot = document.createElement('span'); dot.className='filter-dot'; $('filterToggle').appendChild(dot); }
+  dot.textContent = n;
+}
+$('filterToggle').addEventListener('click', e=>{ e.stopPropagation(); setFilterPanelOpen(true); });
+$('filterClose').addEventListener('click', ()=>setFilterPanelOpen(false));
+$('filterPanel').addEventListener('click', e=>{
+  const acc = e.target.closest('[data-acc]');
+  if (acc){
+    const collapsed = acc.classList.toggle('is-collapsed');
+    acc.setAttribute('aria-expanded', String(!collapsed));
+    const body = acc.nextElementSibling;
+    if (body) body.classList.toggle('is-hidden', collapsed);
+    return;
+  }
+});
+$('filterPanelBody').addEventListener('change', e=>{
+  const { facet, value } = e.target.dataset;
+  if (!facet) return;
+  const list = draftFilters[facet];
+  e.target.checked ? list.push(value) : draftFilters[facet] = list.filter(v=>v!==value);
+  renderFilterPanel();
+});
+$('filterClear').addEventListener('click', ()=>{ draftFilters = emptyFilters(); renderFilterPanel(); });
+$('filterApply').addEventListener('click', ()=>{
+  activeFilters = JSON.parse(JSON.stringify(draftFilters));
+  currentPage = 1; syncFilterBadge(); setFilterPanelOpen(false); renderTable();
+});
+
+/* ---- Settings panel: display density + column visibility ------------------ */
+const DENSITIES = [['compact','Compact'],['comfort','Comfort'],['extended','Extended']];
+const DEFAULT_HIDDEN = ['type', 'language', 'objective'];
+let density = 'comfort';
+let hiddenCols = new Set(DEFAULT_HIDDEN);
+/* Selection and the row actions are structural — they are not hideable. */
+const LOCKED_COLS = new Set(['select','title']);
+
+function visibleColumns(){ return COLUMNS.filter(c=>!hiddenCols.has(c.key)); }
+
+function renderSettings(){
+  $('cspDensity').innerHTML = DENSITIES.map(([v,label])=>
+    `<label class="csp-radio-row" data-density="${v}">
+       <span class="csp-radio-input${density===v?' is-selected':''}"><span class="csp-radio-dot"></span></span>
+       <span class="csp-radio-label">${label}</span>
+     </label>`).join('');
+  $('cspColList').innerHTML = COLUMNS.filter(c=>c.key!=='select').map(c=>{
+    const locked = LOCKED_COLS.has(c.key);
+    return `<div class="csp-col-row${locked?' is-locked':''}">
+      <input type="checkbox" id="col-${c.key}" ${hiddenCols.has(c.key)?'':'checked'} ${locked?'disabled':''} data-col="${c.key}">
+      <label for="col-${c.key}">${esc(c.label)}${locked?' (always shown)':''}</label>
+    </div>`;
+  }).join('');
+}
+function setSettingsOpen(open){
+  $('cspPanel').classList.toggle('is-open', open);
+  $('cspBackdrop').classList.toggle('is-open', open);
+  $('cspPanel').setAttribute('aria-hidden', String(!open));
+  if (open) renderSettings();
+}
+$('settingsToggle').addEventListener('click', e=>{ e.stopPropagation(); setSettingsOpen(true); });
+$('cspClose').addEventListener('click', ()=>setSettingsOpen(false));
+$('cspDone').addEventListener('click', ()=>setSettingsOpen(false));
+$('cspBackdrop').addEventListener('click', ()=>{ setSettingsOpen(false); setFilterPanelOpen(false); });
+$('cspPanel').addEventListener('click', e=>{
+  const acc = e.target.closest('[data-accordion]');
+  if (acc){
+    acc.classList.toggle('is-collapsed');
+    acc.nextElementSibling.classList.toggle('is-hidden');
+    return;
+  }
+  const row = e.target.closest('[data-density]');
+  if (row){ density = row.dataset.density; renderSettings(); renderTable(); return; }
+});
+$('cspColList').addEventListener('change', e=>{
+  const key = e.target.dataset.col; if(!key) return;
+  e.target.checked ? hiddenCols.delete(key) : hiddenCols.add(key);
+  renderTable();
+});
+$('cspResetCols').addEventListener('click', ()=>{ hiddenCols = new Set(DEFAULT_HIDDEN); renderSettings(); renderTable(); });
+$('cspReset').addEventListener('click', ()=>{
+  density='comfort'; hiddenCols=new Set(DEFAULT_HIDDEN); renderSettings(); renderTable();
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ setSettingsOpen(false); setFilterPanelOpen(false); } });
+
+/* `CRS-06` is registered in the sitemap and not built — what a course import
+   reads is still open (master reference §12.38). Names the surface rather than
+   opening an empty panel. */
+/* DOM-76 · what a saved view means on CRS-01. The category scope is part of it:
+   "Compliance, past due, dense" is a place as much as a filter. */
+LMSViews.init({
+  key: 'lms.views.crs01.v1',
+  resetLabel: 'See all courses',
+  capture: () => ({
+    folderId: selectedFolderId, search: searchTerm,
+    filters: activeFilters, sortKey, sortDir,
+    density, hiddenCols: [...hiddenCols], pageSize,
+  }),
+  apply: v => {
+    selectedFolderId = v.folderId ?? null;
+    searchTerm       = v.search || '';
+    activeFilters    = { ...emptyFilters(), ...(v.filters || {}) };
+    sortKey          = v.sortKey ?? null;
+    sortDir          = v.sortDir || 'asc';
+    density          = v.density || 'comfort';
+    hiddenCols       = new Set(v.hiddenCols || []);
+    pageSize         = v.pageSize || 25;
+    currentPage      = 1;
+    $('searchInput').value = searchTerm;
+    $('searchClear').hidden = !searchTerm;
+    if (searchTerm) setSearchOpen(true);
+    $('pgSize').value = String(pageSize);
+    syncFilterBadge(); renderFolderList(); renderTable();
+  },
+});
+recountFolders();
+// Parents open on arrival, so the tree reads as a tree rather than a flat list.
+folders.filter(f => hasChildren(f.id)).forEach(f => LMSFolders.expanded.add(f.id));
+
+/* Arriving from another module's cross-link — ASM-01 sends the attach target's
+   title over as `?q=`. Prefilling the search is what makes the link land on the
+   row it promised rather than on page 1 of everything. */
+(function applyIncomingQuery(){
+  const q = new URLSearchParams(location.search).get('q');
+  if (!q) { return; }
+  searchTerm = q;
+  $('searchInput').value = q;
+  $('searchClear').hidden = false;
+  setSearchOpen(true);
+})();
+
+renderFolderList();
+renderTable();
+</script>
+</body>
+</html>

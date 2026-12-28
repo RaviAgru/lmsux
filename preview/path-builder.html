@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PTH-02 · Learning Path Builder — SDS preview</title>
+
+<link rel="stylesheet" href="../src/styles/sds-tokens.css">
+<link rel="stylesheet" href="../src/styles/sds-tokens-supplement.css">
+<!-- Shared with every other preview page. `CRS-03` adds no page-local CSS: the
+     builder's own rules live in lms-preview.css beside the components they style,
+     because a second module will consume this shell. -->
+<link rel="stylesheet" href="lms-preview.css">
+</head>
+<body>
+
+<!-- [SDS: Global Header — node-id=14919-151837] ported from calibration-sds -->
+<header class="sds-global-header" role="banner">
+  <div class="sds-app-switcher" role="button" tabindex="0" aria-label="App switcher">
+    <img src="../src/assets/img/globalmenu.png" alt="" class="sds-app-switcher-img">
+  </div>
+  <div class="sds-brand">
+    <img src="../src/assets/img/dblogo.png" alt="darwinbox" class="sds-brand-img">
+  </div>
+  <div class="sds-global-search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" placeholder="Search" aria-label="Global search">
+  </div>
+  <div class="sds-header-actions">
+    <button class="sds-icon-btn" aria-label="Recent activity">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    </button>
+    <button class="sds-icon-btn" aria-label="Notifications">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+      <span class="sds-count-badge">3</span>
+    </button>
+    <button class="sds-icon-btn" data-ai-toggle type="button" aria-label="Assistant" aria-expanded="false" aria-controls="lmsAiPanel">
+      <!-- Darwin AI, the suite's AI mark [Figma qQgKJmYhSgDt0UUZdRoMWW node 276-14068].
+         An exported asset rather than an inline glyph: it is a two-part sparkle with
+         a gradient fill, which `currentColor` cannot express — and it should NOT
+         inherit the icon rail's colour, because it is a brand mark. 20px to match
+         its siblings in the rail; the 32:24 outer-to-leaf ratio is preserved by
+         scaling the whole composed box through its viewBox. -->
+      <img src="../src/assets/img/sds-icon-darwin-ai.svg" width="20" height="20" alt="">
+    </button>
+    <div class="sds-avatar" aria-label="Account menu" role="button" tabindex="0"></div>
+  </div>
+</header>
+
+<!-- `GLB-15`, builder variant: the module links give way to this record's
+     breadcrumb and actions. Same charcoal strip, same height — rendered by
+     LMSNav.builder() in course-builder.js, not written here. -->
+<nav class="sub-nav sub-nav--builder" id="subNav" aria-label="Learning path"></nav>
+<!-- =============================================================================
+     PTH-02 · Learning path builder — `[LP-PRD]` §6c
+     -----------------------------------------------------------------------------
+     `CRS-03`'s shell, unchanged: the record bar, `.cb-grid`, the 346px rail and
+     the pane. The rail is `DOM-97` in its `steps` variant (three steps, no
+     outline); the pane holds the chosen step. See `path-builder.js`.
+     ============================================================================= -->
+<section class="course-builder cb-shell" id="cbShell">
+  <div class="lc-with-panel cb-grid" id="cbContent">
+    <aside class="fpanel spanel" id="structurePanel" aria-label="Learning path steps"></aside>
+    <div class="lc-with-panel__main cb-main">
+      <div class="cb-pane" id="cbPane">
+        <div class="cb-pane__body sds-scroll" id="cbPaneBody"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="sds-tip" id="sdsTip" role="tooltip"></div>
+
+<script src="lms-ai-panel.js"></script>
+<script src="_course-folders.seed.js"></script>
+<script src="_courses.seed.js"></script>
+<script src="_course-outlines.seed.js"></script>
+<script src="lms-course-store.js"></script>
+<script src="_skills.seed.js"></script>
+<script src="_objects.seed.js"></script>
+<script src="_assessments.seed.js"></script>
+<script src="_assessment-folders.seed.js"></script>
+<script src="_content-folders.seed.js"></script>
+<script src="lms-content-folders.js"></script>
+<script src="_versions.seed.js"></script>
+<script src="_ilt.seed.js"></script>
+<script src="_paths.seed.js"></script>
+<script src="_spaces.seed.js"></script>
+<script src="lms-space-store.js"></script>
+<script src="lms-nav.js"></script>
+<script src="lms-toast.js"></script>
+<script src="lms-menu.js"></script>
+<script src="lms-confirm.js"></script>
+<script src="lms-empty-state.js"></script>
+<script src="lms-tooltip.js"></script>
+<script src="lms-pager.js"></script>
+<script src="lms-dropdown.js"></script>
+<script src="lms-folders.js"></script>
+<script src="lms-settings-fields.js"></script>
+<script src="lms-add-to-course.js"></script>
+<script src="lms-content-picker.js"></script>
+<script src="lms-cert-preview.js"></script>
+<script src="lms-structure-panel.js"></script>
+<script src="lms-audit-log.js"></script>
+<script src="lms-path-store.js"></script>
+<script src="lms-path-timeline.js"></script>
+<script src="path-builder.js"></script>
+</body>
+</html>

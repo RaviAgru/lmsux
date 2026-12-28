@@ -1,0 +1,165 @@
+@use '../../../src/styles/sds-typography' as sds;
+
+:host { display: inline-block; position: relative; }
+
+.folder-filter { position: relative; }
+
+.folder-filter__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sds-gap-8);
+  width: 227px;
+  height: var(--sds-size-32);
+  padding: 0 var(--sds-padding-8);
+  background: var(--sds-bg-neutralWhite-default);
+  border: var(--sds-border-weight-small) solid var(--sds-border-neutralGrey-default);
+  border-radius: var(--sds-border-radius-4);
+  color: var(--sds-text-neutral-body);
+  cursor: pointer;
+  @include sds.sds-body-m-book;
+
+  &:hover:not(:disabled) { background: var(--sds-bg-neutralGrey-light2); }
+  &:disabled { cursor: not-allowed; opacity: 0.5; }
+
+  // SDS dropdown overlay geometry: trigger squares off its bottom corners
+  // while the list is open so the two read as one surface.
+  &--open { border-radius: var(--sds-border-radius-4) var(--sds-border-radius-4) 0 0; }
+}
+
+.folder-filter__value {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-gap-8);
+  min-width: 0;
+}
+
+.folder-filter__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-filter__count {
+  flex: none;
+  padding: 0 var(--sds-padding-4);
+  min-width: 25px;
+  text-align: center;
+  background: var(--sds-bg-neutralGrey-light2);
+  color: var(--sds-text-neutral-label);
+  border-radius: var(--sds-border-radius-24);
+  @include sds.sds-caption-medium;
+}
+
+.folder-filter__chevron {
+  flex: none;
+  display: inline-flex;
+  color: var(--sds-icon-neutral-label);
+  transition: transform 120ms ease;
+
+  .folder-filter--open & { transform: rotate(180deg); }
+}
+
+.folder-filter__list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 20;
+  width: 227px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: var(--sds-padding-4) 0;
+  background: var(--sds-bg-neutralWhite-default);
+  border: var(--sds-border-weight-small) solid var(--sds-border-neutralGrey-default);
+  border-top: none;
+  border-radius: 0 0 var(--sds-border-radius-8) var(--sds-border-radius-8);
+  box-shadow: var(--sds-boxShadow-level1);
+}
+
+.folder-filter__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sds-gap-8);
+  width: 100%;
+  padding: var(--sds-padding-6) var(--sds-padding-8);
+  background: none;
+  border: none;
+  text-align: left;
+  color: var(--sds-text-neutral-body);
+  cursor: pointer;
+  @include sds.sds-body-m-book;
+
+  &:hover { background: var(--sds-bg-neutralBlue-light1); }
+
+  &--selected {
+    background: var(--sds-bg-neutralBlue-light1);
+    color: var(--sds-text-link-default);
+  }
+}
+
+.folder-filter__option-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-filter__option-count {
+  flex: none;
+  color: var(--sds-text-neutral-label);
+  @include sds.sds-body-s-book;
+}
+
+.folder-filter__divider {
+  height: var(--sds-border-weight-small);
+  margin: var(--sds-padding-4) 0;
+  background: var(--sds-border-neutralGrey-light2);
+}
+
+.folder-filter__create {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-gap-8);
+  width: 100%;
+  padding: var(--sds-padding-6) var(--sds-padding-8);
+  background: none;
+  border: none;
+  text-align: left;
+  color: var(--sds-text-link-default);
+  cursor: pointer;
+  @include sds.sds-body-m-medium;
+
+  &:hover { background: var(--sds-bg-neutralBlue-light1); }
+}
+
+// Nested folders — indentation comes from a bound padding-left so depth is
+// data-driven rather than a stack of CSS classes.
+.folder-filter__option-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sds-gap-4);
+}
+
+.folder-filter__chev {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sds-size-16);
+  height: var(--sds-size-16);
+  margin-right: 2px;
+  border-radius: var(--sds-border-radius-2);
+  color: var(--sds-text-neutral-label);
+  cursor: pointer;
+  transition: transform 120ms ease;
+
+  &:hover {
+    background: var(--sds-bg-neutralGrey-light2);
+    color: var(--sds-text-neutral-title);
+  }
+
+  &--open { transform: rotate(90deg); }
+
+  // Leaves keep the same indent as siblings that do have a chevron.
+  &--leaf { cursor: default; pointer-events: none; }
+}

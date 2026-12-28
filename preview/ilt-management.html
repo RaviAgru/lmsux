@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ILT-03 · ILT Management — SDS preview</title>
+
+<link rel="stylesheet" href="../src/styles/sds-tokens.css">
+<link rel="stylesheet" href="../src/styles/sds-tokens-supplement.css">
+<link rel="stylesheet" href="lms-preview.css">
+</head>
+<!-- 🚩 `crm-page` IS `CRS-10`'s SHELL CLASS AND IS REUSED ON PURPOSE. The owner
+     asked for this page by naming that one (*"We have done this when you click
+     on a course"*), and the two surfaces have the same anatomy: a charcoal
+     record strip, a white tab row, a body on the page's own grey. A second set
+     of identical rules under an `ilm-` prefix would be a fork of a layout, which
+     is the thing this project's rules exist to prevent. The prefix reads as
+     course-management and is historical; what the handover reads is the
+     REGISTRY, where the shell belongs to neither page. -->
+<body class="crm-page">
+
+<!-- [SDS: Global Header — node-id=14919-151837] -->
+<header class="sds-global-header" role="banner">
+  <div class="sds-app-switcher" role="button" tabindex="0" aria-label="App switcher">
+    <img src="../src/assets/img/globalmenu.png" alt="" class="sds-app-switcher-img">
+  </div>
+  <div class="sds-brand"><img src="../src/assets/img/dblogo.png" alt="darwinbox" class="sds-brand-img"></div>
+  <div class="sds-global-search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" placeholder="Search" aria-label="Global search">
+  </div>
+  <div class="sds-header-actions">
+    <button class="sds-icon-btn" aria-label="Recent activity"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+    <button class="sds-icon-btn" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span class="sds-count-badge">3</span></button>
+    <button class="sds-icon-btn" data-ai-toggle type="button" aria-label="Assistant" aria-expanded="false" aria-controls="lmsAiPanel">
+      <img src="../src/assets/img/sds-icon-darwin-ai.svg" width="20" height="20" alt=""></button>
+    <div class="sds-avatar" aria-label="Account menu" role="button" tabindex="0"></div>
+  </div>
+</header>
+
+<!-- `GLB-15`, builder variant — `ILTs / <event name>` with the event's status
+     badge and ONE action, *Edit* (was *Edit ILT* until 2026-11-11 — the crumb
+     beside it already names the record). Rendered by `ilt-management.js`. -->
+<nav class="sub-nav sub-nav--builder" id="subNav" aria-label="ILT event"></nav>
+
+<!-- ===========================================================================
+     `ILT-03` · ILT event management
+     ---------------------------------------------------------------------------
+     What an admin does with an event ONCE IT EXISTS — who holds a seat, who is
+     queued, who turned up — as against `ILT-02`, which is what the event IS.
+     Opening an event from `ILT-01` lands here; *Edit* is the way on to the
+     builder. ONE body, no tab row — see the JS header for why, and for
+     §12.244's stand-in on whose names these are.
+     ======================================================================== -->
+<section class="crm" id="ilmShell">
+  <!-- 🚩 NO `.crm__bar` AND NO TAB ROW (owner call 2026-11-11: *"we dont need a
+       separate registrations tab, we can manage registration from the first tab
+       itself so dont have tabs"*). This is where the page departs from `CRS-10`,
+       and the reason is the one thing the two do not share: a COURSE is several
+       subjects and a tab row is how you choose between them; an EVENT is one.
+       Registration and attendance are not two views of it — they are two
+       controls on a BATCH, and both sit on the batch's own card. See the JS
+       header. -->
+  <!-- 🚩 WHITE, NOT `--canvas` (owner call 2026-11-24: *"use white page
+       background"*), reversing 2026-11-12's grey. The body is no longer all
+       cards: the batch list has a table view since today, and a table on grey
+       reads as a card floating in a page rather than the page's content. The
+       session cards keep their own border and grey head, which is what
+       separates them on white. `CRS-10`'s Sessions tab still sets `--canvas`
+       per tab; that is its own call. -->
+  <div class="crm__body" id="ilmBody"></div>
+</section>
+
+<div class="sds-tip" id="sdsTip" role="tooltip"></div>
+
+<!-- 🚩 NO PANEL MARKUP ON THIS PAGE AT ALL, and that is the point of the
+     2026-11-11 lift: `DOM-159` and `DOM-160` build their own DOM and mint their
+     own backdrop in `lms-ilt-roster.js`. A host carries one `<script>` tag. -->
+
+<script src="lms-ai-panel.js"></script>
+<!-- The library's other seeds, so the space store can derive counts and the
+     breadcrumb can name a space. Order matters: seeds before the stores that
+     read them, stores before `lms-nav.js`. -->
+<script src="_objects.seed.js"></script>
+<script src="_assessments.seed.js"></script>
+<script src="_ilt.seed.js"></script>
+<!-- The shelves an event is filed on — `ILT-01` loads the same seed to name a
+     Category, and `ILT-03`'s summary prints that name (2026-11-12). -->
+<script src="_content-folders.seed.js"></script>
+<script src="_course-folders.seed.js"></script>
+<script src="_courses.seed.js"></script>
+<!-- `LMS_COURSE_OUTLINES` — read to find which courses PLACE this event, which
+     is what orders the pool. See the JS header on §12.244(b). -->
+<script src="_course-outlines.seed.js"></script>
+<script src="lms-course-store.js"></script>
+<script src="_spaces.seed.js"></script>
+<script src="lms-space-store.js"></script>
+<!-- The people. 🚩 AFTER `_courses.seed.js`: the seed groups fifty-one real
+     enrolments by COURSE TITLE and resolves them to ids off the course seed, so
+     loading it first yields an empty roster and a page of empty registers. -->
+<script src="_roster.seed.js"></script>
+<script src="lms-nav.js"></script>
+<script src="lms-toast.js"></script>
+<script src="lms-menu.js"></script>
+<!-- `DOM-132`, for the no-sessions state — and required, not optional: see the
+     README on what `file://` does to a missing one. -->
+<script src="lms-empty-state.js"></script>
+<script src="lms-people.js"></script>
+<script src="lms-hover-card.js"></script>
+<script src="lms-tooltip.js"></script>
+<script src="lms-dropdown.js"></script>
+<!-- `DOM-145` supplies BOTH the B6 record (`fromSeed`) and the session card
+     this page draws (`sessionCardHtml`, in its `admin` mode). The builder is
+     loaded for its renderer, not to mount one — this page edits no event.
+     `_ilt-defaults.seed.js` comes with it because `fromSeed` copies the tier's
+     five session globals (§12.229). -->
+<script src="_ilt-defaults.seed.js"></script>
+<script src="lms-course-outline.js"></script>
+<script src="lms-lo-preview.js"></script>
+<script src="lms-materials.js"></script>
+<!-- `GLB-55` beside session names in the session table (2026-12-02). -->
+<script src="lms-change-mark.js"></script>
+<script src="_approval.seed.js"></script>
+<script src="lms-approval.js"></script>
+<script src="lms-ilt-builder.js"></script>
+<script src="lms-rte.js"></script>
+<!-- `DOM-159` + `DOM-160`, shared with `CRS-10`. After the builder, whose
+     record shape it is handed; before the page that initialises it. -->
+<!-- `DOM-158`, the pill quick-filter. `lms-ilt-roster.js` draws a COURSE pill
+     when its host passes a `scope` — `ILT-03` does, `CRS-10` deliberately does
+     not (owner call 2026-11-11). Loaded on both because the module feature-tests
+     for it, and a host that silently dropped the filter would be a page-level
+     answer to a component-level question. -->
+<script src="lms-pill-filter.js"></script>
+<!-- `DOM-71` (2026-11-26): the registrations and attendance tables page. -->
+<script src="lms-pager.js"></script>
+<script src="lms-ilt-roster.js"></script>
+<!-- Assign learners (2026-11-23): `CRS-11`'s panel and the segments seed its
+     first route searches — the two pieces of its load list this page lacked. -->
+<script src="_segments.seed.js"></script>
+<script src="_employees.seed.js"></script>
+<script src="lms-assign-users.js"></script>
+<!-- `DOM-162` (2026-11-26): *Move to another session* in `DOM-159`'s row
+     kebab opens it, worded as a move. Needs `GLB-23` (loaded above). -->
+<script src="lms-assign-session.js"></script>
+<!-- 🚩 THE RECORD KEBAB'S DEPENDENCIES (2026-11-12, owner call: *"have these
+     options in a kebab menu beside edit here for ILT as well like we have for
+     courses"*). `ILT-01` already loads this exact set in this exact order and
+     the comments there are the long version: `GLB-29` needs `lms-folders.js`
+     above it, `DOM-128` needs its seed before the module, and `GLB-51` (store)
+     must come before `GLB-52` (actions), which writes through it. -->
+<script src="lms-confirm.js"></script>
+<script src="lms-folders.js"></script>
+<script src="lms-move-to.js"></script>
+<script src="_audit.seed.js"></script>
+<script src="lms-audit-log.js"></script>
+<script src="lms-ilt-store.js"></script>
+<script src="lms-ilt-actions.js"></script>
+<script src="ilt-management.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+@use '../../../src/styles/sds-typography' as sds;
+
+// Anatomy ported verbatim from calibration-sds so the two modules read as one
+// product. Notably: the active page is GREY, not blue, and page numbers are
+// not zero-padded.
+
+:host { display: block; }
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sds-padding-12) var(--sds-padding-16);
+  background: var(--sds-bg-neutralWhite-default);
+  border-radius: 0 0 var(--sds-border-radius-8) var(--sds-border-radius-8);
+  border-top: var(--sds-border-weight-small) solid var(--sds-border-neutralGrey-light2);
+  color: var(--sds-text-neutral-body);
+  flex-shrink: 0;
+  @include sds.sds-body-m-book;
+}
+
+.pages { display: flex; align-items: center; gap: 2px; }
+
+.page-btn {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sds-border-radius-4);
+  background: transparent;
+  border: none;
+  color: var(--sds-text-neutral-body);
+  cursor: pointer;
+  font-family: inherit;
+  @include sds.sds-body-m-book;
+
+  &:hover:not(:disabled) { background: var(--sds-bg-neutralGrey-light2); }
+  &:disabled { opacity: 0.35; cursor: default; }
+
+  &.is-active {
+    background: var(--sds-bg-neutralGrey-light2);
+    color: var(--sds-text-neutral-title);
+    @include sds.sds-body-m-medium;
+
+    &:hover { background: var(--sds-bg-neutralGrey-hover); }
+  }
+
+  &--arrow { color: var(--sds-icon-neutral-label); }
+}
+
+.page-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 28px;
+  color: var(--sds-text-neutral-label);
+  user-select: none;
+  @include sds.sds-body-m-book;
+}
+
+.show-per-page {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-gap-6);
+
+  select {
+    height: 28px;
+    padding: 0 var(--sds-padding-8);
+    border: var(--sds-border-weight-small) solid var(--sds-border-primary-default);
+    border-radius: var(--sds-border-radius-4);
+    font-family: inherit;
+    cursor: pointer;
+    @include sds.sds-body-m-book;
+  }
+}
