@@ -391,6 +391,37 @@
   /* `GLB-57`'S APPROVER SIDE (owner call 2026-12-02) — the held changes on
      this event were submitted by somebody else and wait on this admin. */
   function reviewing() { return !!(window.LMSApproval && live.id && LMSApproval.reviewing('ilt', live.id)); }
+  /* 🚩 WHAT IS WAITING, SESSION BY SESSION (owner call 2026-12-29). An ILT
+     publishes at the session, so a submission names its parts:
+       { event: true|false, sessions: { <id>: 'first-publish' | 'changes' |
+                                        'cancel' } }
+     — the maker's own (`LMSApproval.submit`) while it is pending, or the one
+     waiting on this approver (`LMS_APPROVAL_REVIEWS.ilt`). One shape, so the
+     builder's strips and the review below read either side the same way. */
+  function submissionFor(id) {
+    if (!window.LMSApproval || !id) { return null; }
+    const rec = LMSApproval.reviewOf('ilt', id)
+      || (LMSApproval.isPending('ilt', id) ? LMSApproval.pendingOf('ilt', id) : null);
+    return rec ? { event: !!rec.event, sessions: rec.sessions || {} } : null;
+  }
+  /** Ids of the submitted sessions of one kind. */
+  const idsOf = (sub, kind) => Object.keys((sub && sub.sessions) || {}).filter(k => sub.sessions[k] === kind);
+  const sessionsOf = (sub, kind) => {
+    const ids = idsOf(sub, kind);
+    return (live.sessions || []).filter(sx => ids.includes(sx.id));
+  };
+
+  /** Every maker send comes through here — the event's from the bar, a
+      session's from its own menu. Records it, says so, locks the form. */
+  function sendForApproval(o) {
+    const firstPublish = live.status !== 'published';
+    LMSApproval.submit('ilt', live.id, { scope: { event: o.event, sessions: o.sessions }, firstPublish });
+    live.dirty = false;
+    const tail = o.kind === 'cancel' ? 'The session stays scheduled until the cancellation is approved.'
+      : (firstPublish || o.kind === 'first-publish') ? 'It is published once approved.' : '';
+    LMSApproval.toast('ilt', live.id, o.name, tail);
+    applyApprovalLock();
+  }
 
   /* Submitted and waiting (owner call 2026-12-24: *"apply the same lock to LO,
      assessment and ILT"*): read only until recalled. */
@@ -446,13 +477,27 @@
      chips mark what changed. Otherwise it is the bar's *Approve and Publish*
      (Cancel and *Approve and publish*).
      ======================================================================= */
-  /** The submission's cards — the review and the reject dialog show the same. */
+  /** The submission's cards — the review and the reject dialog show the same,
+      and each is the body the MAKER confirmed (2026-12-29):
+      · an event that was never live  → its first-publish card and sessions;
+      · one session's first publish   → that session's card and time slots;
+      · a cancellation                → its status change and who it touches;
+      · anything else                 → the change cards. */
   function reviewBodyHtml() {
-    const evRows = baseline ? eventRows() : [];
-    const cards = builder.publishSummaryHtml({ scope: 'event', event: evRows, sessions: builder.heldSessions() });
-    return `<div class="pub-ilt">${cards
-      || '<p class="pub-ilt__none">No changes to the event since it was published.</p>'}</div>`;
+    const sub = submissionFor(live.id) || { event: false, sessions: {} };
+    const drafts = sessionsOf(sub, 'first-publish');
+    const held = sessionsOf(sub, 'changes');
+    const cancels = sessionsOf(sub, 'cancel');
+    if (sub.event && !baseline) { return `<div class="pub-ilt">${firstPublishHtml(drafts)}</div>`; }
+    if (!sub.event && !held.length && !cancels.length && drafts.length === 1) {
+      return `<div class="pub-ilt">${builder.firstSessionHtml(drafts[0])}</div>`;
+    }
+    const cards = builder.publishSummaryHtml({ scope: 'event', event: sub.event && baseline ? eventRows() : [],
+      sessions: held, drafts });
+    const parts = (cards ? [`<div class="pub-ilt">${cards}</div>`] : []).concat(cancels.map(sx => builder.cancelSummaryHtml(sx)));
+    return parts.join('') || '<div class="pub-ilt"><p class="pub-ilt__none">No changes to the event since it was published.</p></div>';
   }
+
   function openReview(landing) {
     LMSApproval.reviewSummary({
       kind: 'ilt',
@@ -460,14 +505,101 @@
       name: String(live.name || '').trim() || 'Untitled event',
       bodyHtml: reviewBodyHtml(),
       landing,
-      onApprove: approve,
+      /* 🚩 READ BEFORE THE DECISION IS RECORDED (bug, 2026-12-29).
+         `reviewSummary` marks the review approved and THEN calls this, so by
+         the time it runs `reviewOf` is null and nothing says what was asked
+         for: approving a cancellation published nothing and cancelled nothing.
+         The submission is captured as the dialog opens. */
+      onApprove: (sub => () => approve(sub))(submissionFor(live.id)),
     });
   }
 
-  /** The approval goes live exactly as the maker's publish would have. */
-  function approve() {
-    const heldRes = builder.publishHeldSessions({ approval: false });
-    finishPublish(null, heldRes, { approved: true });
+  /** The approval runs each part of the submission as the maker's own publish
+      would have, and nothing that was not sent: a draft or an edit the maker
+      left out stays where it is. */
+  function approve(sub) {
+    const cancels = sessionsOf(sub, 'cancel');
+    const names = cancels.map(sessName);
+    cancels.forEach(sx => builder.cancelSession(sx.id));
+    const drafts = idsOf(sub, 'first-publish');
+    const held = idsOf(sub, 'changes');
+    const res = drafts.length ? builder.publishDraftSessions({ ids: drafts }) : null;
+    const heldRes = held.length ? builder.publishHeldSessions({ ids: held }) : null;
+    const onlyCancel = names.length && !sub.event && !drafts.length && !held.length;
+    /* The toast names what was decided on: the session, when it was only one. */
+    const one = !sub.event && Object.keys(sub.sessions).length === 1
+      ? sessionsOf(sub, sub.sessions[Object.keys(sub.sessions)[0]])[0] : null;
+    finishPublish(res, heldRes, { approved: true, name: one ? sessName(one) : null,
+                                  did: onlyCancel ? 'cancelled' : null });
+  }
+
+  /* ONE SESSION OF THE SUBMISSION (owner call 2026-12-29: *"on the approver
+     side there should be a green check and red cross at a session level as
+     well to approve only that sessions changes. on clicking, show the change
+     summary/ first time publish popup for that session only with
+     approve/reject buttons"*).
+     The check opens that session's review with *Reject* and *Approve*; the
+     cross goes straight to the reject dialog, same summary over the mandatory
+     reason. The rest of the submission keeps waiting, and the admin stays on
+     the page to decide it.
+     🚩 A SESSION CANNOT BE LIVE IN AN ILT THAT IS NOT (owner call 2026-12-03),
+     so approving a first publish inside a draft ILT approves the ILT with it;
+     the popup says so. */
+  function sessionReviewHtml(sx, kind, act) {
+    if (kind === 'cancel') { return builder.cancelSummaryHtml(sx); }
+    if (kind === 'changes') {
+      return `<div class="pub-ilt"><p class="pub-ilt__name">${escH(sessName(sx))}</p>${
+        builder.publishSummaryHtml({ scope: 'session', sessions: [sx] })}</div>`;
+    }
+    const withEvent = act === 'approve' && live.status !== 'published';
+    return `<div class="pub-ilt">${builder.firstSessionHtml(sx)}${withEvent ? builder.scopeAlertHtml({
+      title: 'The ILT is also published and becomes available to use. Its other sessions are not changed.' }) : ''}</div>`;
+  }
+  function reviewSession(sessId, act) {
+    const sx = (live.sessions || []).find(x => x.id === sessId);
+    const kind = ((submissionFor(live.id) || {}).sessions || {})[sessId];
+    if (!sx || !kind || !reviewing()) { return; }
+    const done = () => { renderNav(); builder.render(); };
+    if (act === 'reject') {
+      LMSApproval.openReject({ kind: 'ilt', id: live.id, part: sessId, name: sessName(sx),
+        bodyHtml: sessionReviewHtml(sx, kind, act), confirmLabel: 'Reject', onDone: done });
+      return;
+    }
+    if (kind !== 'cancel') {
+      const { blocked } = builder.checkSessions([sx]);
+      if (blocked.length) {
+        builder.render();
+        LMSToast.error(`This session needs ${blocked[0].why.join(', ')} before it can be approved.`);
+        return;
+      }
+    }
+    LMSApproval.reviewSummary({ kind: 'ilt', id: live.id, part: sessId, name: sessName(sx),
+      bodyHtml: sessionReviewHtml(sx, kind, act), confirmLabel: 'Approve', cancelLabel: 'Reject',
+      onCancel: how => { if (how === 'cancel') { reviewSession(sessId, 'reject'); } },
+      onApprove: () => {
+        if (kind === 'cancel') { builder.cancelSession(sessId); }
+        if (kind === 'changes') { builder.publishHeldSessions({ ids: [sessId] }); }
+        if (kind === 'first-publish') {
+          builder.publishDraftSessions({ ids: [sessId] });
+          if (live.status !== 'published') {
+            publishEventInPlace();
+            LMSApproval.decidePart('ilt', live.id, 'event', 'approved');
+          }
+        }
+        LMSApproval.approvedToast('ilt', live.id, sessName(sx), kind === 'cancel' ? 'cancelled' : null);
+        done();
+      } });
+  }
+
+  /** The event goes live without leaving the page: a session of it was
+      published first, by its author or by an approver. */
+  function publishEventInPlace() {
+    if (live.id && window.LMSIltActions && LMSIltActions.recordOf(live.id)) {
+      LMSIltActions.setStatus(live.id, 'published');
+    }
+    live.status = 'published';
+    baseline = snapOf(live);
+    renderNav();
   }
 
   /** *Reject* — `GLB-57`'s dialog: the cards, a mandatory reason, *Confirm*
@@ -578,8 +710,8 @@
       `DOM-145` draws beside the builder). The right column is one line per
       session — name, Draft tag, *date · N time slots · mode* — under a
       *Sessions* heading; the per-slot breakdown went. */
-  function firstPublishHtml() {
-    const list = (live.sessions || []).filter(sx => !sx.cancelled);
+  function firstPublishHtml(only) {
+    const list = only || (live.sessions || []).filter(sx => !sx.cancelled);
     /* SESSIONS ONLY (owner call 2026-11-27: *"just keep sessions here,
        nothing else adds value"*) — slots, mode and provider came out. */
     const facts = [`${list.length} session${list.length === 1 ? '' : 's'}`];
@@ -607,7 +739,8 @@
         <span class="pub-ilt__meta">${firstDay(sx) ? `Starts ${escH(dayOf(firstDay(sx)))}` : 'No date yet'}, ${
           sl.length} time slot${sl.length === 1 ? '' : 's'}</span>
       </div>`;
-    }).join('') : '<p class="pub-ilt__none">No sessions yet — learners will see the event with nothing to register for.</p>';
+    }).join('') : `<p class="pub-ilt__none">${only ? 'No sessions are waiting for approval with this ILT.'
+      : 'No sessions yet — learners will see the event with nothing to register for.'}</p>`;
     return `
       <div class="pub-split pub-split--half">
         <div class="pub-split__card">${card}</div>
@@ -640,9 +773,12 @@
        a draft that is not ready is still refused by its own gate and named in
        the toast (`publishDraftSessions`). Unticked, the rows grey and nothing
        but the event goes.
-       Under maker/checker the drafts are left out (scheduling them is the
-       approver's call), so the box covers held edits only. */
-    const n = approval ? 0 : drafts.length;
+       🚩 DRAFTS COUNT UNDER MAKER/CHECKER TOO SINCE 2026-12-29 (owner call:
+       *"it should be same first time publish popup with send for approval …
+       if publish all sessions is unchecked then only the top banner will be
+       there"*). They were left out until then. Ticked, each is sent with the
+       event and carries its own strip; unticked, only the event is sent. */
+    const n = drafts.length;
     const h = held.length;
     let withAll = true;
     const total = n + h;
@@ -655,17 +791,16 @@
       : ` Untick to leave ${one ? 'it' : 'them'} for now and publish ${one ? 'it from its' : 'each from its own'} menu later.`;
     const waitHtml = total ? builder.scopeAlertHtml({
       title: `${total} session${one ? ' is' : 's are'} waiting to be published`,
-      names: held.map(sx => `${sessName(sx)} (edited)`).concat((approval ? [] : drafts).map(sx => `${sessName(sx)} (new)`)),
+      names: held.map(sx => `${sessName(sx)} (edited)`).concat(drafts.map(sx => `${sessName(sx)} (new)`)),
       text: `${kinds.join(' and ')}.${later}`,
       check: { attr: 'data-pub-ilt-all', checked: withAll,
                label: approval ? `Send ${one ? 'it' : 'them'} for approval with the ILT`
                                : (one ? 'Publish it with the ILT' : total === 2 ? 'Publish both with the ILT' : `Publish all ${total} with the ILT`) },
     }) : '';
     /* New draft sessions are listed in the Sessions card too (2026-12-03),
-       greyed until their box is ticked — not under maker/checker, where the
-       box is withheld and they do not go. */
+       greyed until their box is ticked. */
     const cards = first ? '' : builder.publishSummaryHtml({ scope: 'event', event: evRows, sessions: held, heldKey: 'sessions',
-      drafts: approval ? [] : drafts, draftKey: 'drafts' });
+      drafts, draftKey: 'drafts' });
     const body = first
       ? firstPublishHtml()
       : (cards || '<p class="pub-ilt__none">No changes to the event since it was published.</p>');
@@ -686,16 +821,28 @@
       over: true,
       onConfirm: () => {
         unbind();
-        const heldRes = (withAll && h) ? builder.publishHeldSessions({ approval }) : null;
         if (approval) {
-          live.dirty = false;
-          renderNav();
-          builder.render();
-          LMSApproval.submit('ilt', live.id);
-          LMSApproval.toast('ilt', live.id, String(live.name || '').trim() || 'Untitled event');
-          applyApprovalLock();
+          /* Only what the approver could publish is sent; the rest is named. */
+          const okHeld = builder.checkSessions(withAll ? held : []);
+          const okDraft = builder.checkSessions(withAll ? drafts : []);
+          const blocked = okHeld.blocked.concat(okDraft.blocked);
+          const sessions = {};
+          okHeld.done.forEach(id => { sessions[id] = 'changes'; });
+          okDraft.done.forEach(id => { sessions[id] = 'first-publish'; });
+          const event = first || !!evRows.length;
+          if (blocked.length) {
+            LMSToast.error(`${blocked.length} session${blocked.length === 1 ? '' : 's'} could not be sent for approval: `
+              + blocked.map(x => `${x.name} (needs ${x.why.join(', ')})`).join('; ') + '.');
+          }
+          if (!event && !Object.keys(sessions).length) {
+            if (!blocked.length) { LMSToast.neutral('No changes detected — nothing to send for approval.'); }
+            builder.render();
+            return;
+          }
+          sendForApproval({ event, sessions, name: String(live.name || '').trim() || 'Untitled event' });
           return;
         }
+        const heldRes = (withAll && h) ? builder.publishHeldSessions() : null;
         const res = (withAll && n) ? builder.publishDraftSessions() : null;
         finishPublish(res, heldRes);
       },
@@ -748,7 +895,7 @@
     const left = drafts ? ` ${drafts} session${drafts === 1 ? '' : 's'} still draft.` : '';
     /* The approver's toast names the maker instead (`GLB-57`, 2026-12-02). */
     if (approved) {
-      LMSApproval.approvedToast('ilt', live.id, String(live.name || '').trim() || 'Untitled event');
+      LMSApproval.approvedToast('ilt', live.id, opts.name || String(live.name || '').trim() || 'Untitled event', opts.did);
     } else {
       LMSToast.success(drafts
         ? `Event published.${left}${going ? ' Redirecting to management…' : ''}`
@@ -813,6 +960,12 @@
       ? LMSApproval.reviewBannerText('ilt', record.id) : ''),
     pendingBanner: () => (window.LMSApproval ? LMSApproval.pendingBanner('ilt', record.id) : null),
     eventId: record.id || null,
+    /* What is waiting, session by session, and the way a session's own menu
+       sends one (2026-12-29) — see `submissionFor` / `sendForApproval`. */
+    submission: () => submissionFor(record.id),
+    onSubmit: sendForApproval,
+    /* The approver's check and cross on one session (2026-12-29). */
+    onReviewSession: reviewSession,
     /* A session's first publish in a draft event publishes the event too
        (owner call 2026-12-03 — see `publishFirstSession` in the builder). The
        event's gate is this page's (`flagName`), and so is the write: `GLB-51`
@@ -821,14 +974,7 @@
        publishing sessions one at a time. Read at press time, so `builder`
        and `live` exist by then. */
     canPublishEvent: () => builder.flagName(),
-    onEventPublish: () => {
-      if (live.id && window.LMSIltActions && LMSIltActions.recordOf(live.id)) {
-        LMSIltActions.setStatus(live.id, 'published');
-      }
-      live.status = 'published';
-      baseline = snapOf(live);
-      renderNav();
-    },
+    onEventPublish: () => publishEventInPlace(),
     onChange: () => renderNav(),
   });
 
@@ -850,8 +996,16 @@
      were mutating something live. */
   const live = builder.record();
   /* `DOM-163`'s baseline — the event as this page opened it, when it has been
-     live (see `openPublishSummary`). */
-  baseline = (live.status === 'published' || live.status === 'unpublished') ? snapOf(live) : null;
+     live (see `openPublishSummary`).
+     🚩 A SEEDED `publishedWas` MOVES THE BASELINE BACK (2026-12-29) — for the
+     approver scenarios (`ilte_007`), the event's own fields were
+     edited before the page opened, so the page-open snapshot is the NEW value
+     and would diff to nothing. Laying `live.publishedWas` over a copy makes the
+     baseline the OLD value, so `eventRows()` shows the Event details change the
+     maker submitted. Preview-only; a real store keeps this snapshot on publish. */
+  baseline = (live.status === 'published' || live.status === 'unpublished')
+    ? snapOf(live.publishedWas && !(window.LMSApproval && LMSApproval.decisionOf('ilt', live.id, 'event') === 'approved') ? Object.assign({}, live, live.publishedWas) : live)
+    : null;
 
   /* ---- `GLB-52`'s host wiring ---------------------------------------------
      The module owns the verbs; this page owns the bar and the card. `changed`

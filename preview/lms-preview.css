@@ -16203,7 +16203,17 @@ html.lms-ai-open .overlay-panel { right: var(--lms-ai-w); }
   font-size: var(--sds-body-s-medium-font-size); line-height: var(--sds-body-s-medium-line-height);
   font-weight: var(--sds-body-s-medium-font-weight); color: var(--sds-text-neutral-title);
 }
-.iev-sess__strip > svg { flex: none; color: var(--sds-icon-feedback-warning); }
+.iev-sess__strip-text { display: inline-flex; align-items: center; gap: var(--sds-gap-8); min-width: 0; }
+.iev-sess__strip-text > svg { flex: none; color: var(--sds-icon-feedback-warning); }
+/* THE APPROVER'S CHECK AND CROSS (owner call 2026-12-29: *"a green check and
+   red cross at a session level"*) — `sds-btn-icon--s`, at the strip's right
+   edge and in the table row's actions. Sentiment colour on the glyph only; the
+   hover fill is the white surface, since the neutral one is lost on yellow. */
+.iev-review__acts { display: inline-flex; align-items: center; gap: var(--sds-gap-8); flex: none; }
+.iev-sess__strip .iev-review__acts { margin-left: auto; }
+.iev-review--approve, .iev-review--approve:hover { color: var(--sds-icon-feedback-success); }
+.iev-review--reject, .iev-review--reject:hover { color: var(--sds-icon-feedback-error); }
+.iev-sess__strip .iev-review:hover { background: var(--sds-bg-neutralWhite-default); }
 /* The event banner sits first in the card body; `.lms-unpub` brings its own
    20px bottom margin, the gap to the chrome row below. */
 .iev-sess.is-collapsed .iev-sess__head { border-bottom: 0; }

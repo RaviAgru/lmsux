@@ -651,7 +651,10 @@ function locationCell(s) {
    the tooltip says *pending approval*, as the builder's strip does. */
 function eventChangeMark(ev) {
   if (!window.LMSChangeMark) { return ''; }
-  const held = (window.LMS_ILT_SESSIONS || []).some(s =>
+  /* A submission is waiting too when nothing on the seed row differs — a first
+     publish, a cancellation, an event-only edit (2026-12-29). */
+  const waiting = !!(window.LMSApproval && (LMSApproval.isPending('ilt', ev.id) || LMSApproval.reviewing('ilt', ev.id)));
+  const held = waiting || (window.LMS_ILT_SESSIONS || []).some(s =>
     s.eventId === ev.id && s.publishedWas && s.status !== 'cancelled' && s.status !== 'draft');
   return LMSChangeMark.html({
     unpublished: held,

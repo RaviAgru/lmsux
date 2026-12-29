@@ -60,13 +60,27 @@
      ------------------------------------------------------------------------- */
   const MAYA = { name: 'Maya Rao', role: 'Senior manager, Branch Operations',
                  imageUrl: 'https://i.pravatar.cc/48?img=45' };
+  /* 🚩 AN ILT SUBMISSION SAYS WHAT WAS SENT (owner calls 2026-12-29). ILT
+     publishes at the session, so `event` (the ILT's own details) and
+     `sessions` (`{ id: 'first-publish' | 'changes' | 'cancel' }`) name the
+     parts — the shape `LMSApproval.submit` records on the maker's side. The
+     scenario pairs are listed in `_ilt.seed.js`. */
   window.LMS_APPROVAL_REVIEWS = {
     object:     { obj_110:  { by: MAYA, at: '2026-12-01T10:20:00+05:30',
                               note: 'Tightened the checklist wording after the November review. Please check the new duration.' } },
     assessment: { asm_016:  { by: MAYA, at: '2026-12-01T11:05:00+05:30',
                               note: 'Raised the pass mark to match the new branch audit standard.' } },
-    ilt:        { ilte_007: { by: MAYA, at: '2026-12-01T14:40:00+05:30',
-                              note: 'Moved the second batch to a larger room and added a time slot.' } },
+    ilt:        {
+      /* 1 · first publish of a whole draft ILT */
+      ilte_015: { by: MAYA, at: '2026-12-28T15:20:00+05:30', event: true,
+                  sessions: { ilts_044: 'first-publish', ilts_045: 'first-publish', ilts_046: 'first-publish' },
+                  note: 'New complaint-handling ILT for the branches, with the first three batches.' },
+      /* 2, 3, 4 · a new draft session, changes to a live one, a cancellation,
+         with the ILT's own details (one ILT since 2026-12-29) */
+      ilte_007: { by: MAYA, at: '2026-12-28T14:40:00+05:30', event: true,
+                  sessions: { ilts_030: 'cancel', ilts_031: 'changes', ilts_050: 'first-publish' },
+                  note: 'Pune moves to a larger room with a debrief, and Mumbai is a new batch. Bengaluru clashes with the branch audit.' },
+    },
     course:     { crs_25:   { by: MAYA, at: '2026-12-02T09:15:00+05:30',
                               note: 'Updated the description and objectives for the 2027 cycle.' } },
   };
@@ -74,7 +88,7 @@
   window.LMS_APPROVAL_RULES = {
     object:     { obj_105: ARUN_OBJ },
     assessment: { asm_012: ARUN_HEAD },
-    ilt:        { ilte_004: ARUN_HEAD },
+    ilt:        { ilte_004: ARUN_HEAD, ilte_012: ARUN_HEAD },
     course:     { crs_1: ARUN_HEAD },
   };
 })();

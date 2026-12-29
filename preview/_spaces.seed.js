@@ -136,7 +136,7 @@ window.LMS_SPACES = [
        the four `GLB-57` maker/checker records, now in one place. */
     objectIds: ['obj_013', 'obj_016', 'obj_023', 'obj_031', 'obj_033', 'obj_101', 'obj_104', 'obj_109', 'obj_105', 'obj_110'],   /* `obj_110` is `GLB-57`'s approver object, 2026-12-02 */
     assessmentIds: ['asm_003', 'asm_007', 'asm_012', 'asm_013', 'asm_015', 'asm_016'],   /* `asm_015` is the draft, 2026-11-27; `asm_016` is `GLB-57`'s approver record, 2026-12-02 */
-    iltEventIds: ['ilte_002', 'ilte_004', 'ilte_006', 'ilte_007'],   /* `ilte_006` is the draft event, 2026-11-27; `ilte_007` the approver's ILT, 2026-12-02 */
+    iltEventIds: ['ilte_002', 'ilte_004', 'ilte_006', 'ilte_007', 'ilte_012', 'ilte_015'],   /* `ilte_006` is the draft event, 2026-11-27; `ilte_007` the approver's ILT, 2026-12-02; `ilte_012` and `ilte_015` a draft ILT's first publish, maker and approver, 2026-12-29 */
     courseIds: ['crs_1', 'crs_6', 'crs_8', 'crs_13', 'crs_15', 'crs_20', 'crs_22', 'crs_24', 'crs_25'],   /* `crs_24` is the draft, 2026-11-27; `crs_25` the approver's course, 2026-12-02 */
     pathIds: ['pth_001', 'pth_002'],
   },

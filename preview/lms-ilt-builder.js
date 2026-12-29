@@ -266,6 +266,11 @@ window.LMSIltBuilder = (function () {
        moves into the store where it can be overwritten instead of sitting here
        where it could not. */
     record.status = ev.status || 'published';
+    /* 🚩 EVENT-LEVEL `publishedWas` (2026-12-29) — the event's own field
+       baseline for the approver's *Event details* diff, the mirror of a
+       session's `publishedWas`. Preview-only, like the session one; `ILT-02`
+       lays it over the page-open snapshot (§12.88 / §12.295(4)). */
+    record.publishedWas = ev.publishedWas || null;
 
     /* THE SEED IS FLAT and B6's model is not: a seeded session carries
        `startAt`/`endAt`/`roomId`/`virtualLink`/`delivery` directly, because it
@@ -341,7 +346,7 @@ window.LMSIltBuilder = (function () {
   /* A session as published: a deep copy without the view flags and the
      baseline itself. `was` lays earlier values over it — session keys
      directly, slot keys under `slots: { <slotId>: {...} }`. */
-  const SNAP_SKIP = ['publishedSnapshot', 'tried', 'approvalPending'];
+  const SNAP_SKIP = ['publishedSnapshot', 'tried'];
   function sessionBaseline(sess, was) {
     const copy = JSON.parse(JSON.stringify(sess, (k, v) => (SNAP_SKIP.includes(k) ? undefined : v)));
     const w = was || {};
@@ -1785,7 +1790,10 @@ window.LMSIltBuilder = (function () {
     if (!window.LMSChangeMark) { return ''; }
     const row = (window.LMS_ILT_SESSIONS || []).find(r => r.id === sess.id) || {};
     const held = o.changes ? !!o.changes(sess) : !!(row.publishedWas && sess.published && !sess.cancelled);
-    const approval = !!o.approval || !!(window.LMSApproval && row.eventId && LMSApproval.needs('ilt', row.eventId));
+    /* A function answers per session (2026-12-29): `DOM-145` knows which ones
+       were sent, so an unsent edit beside them reads *unpublished*. */
+    const approval = typeof o.approval === 'function' ? !!o.approval(sess)
+      : !!o.approval || !!(window.LMSApproval && row.eventId && LMSApproval.needs('ilt', row.eventId));
     return LMSChangeMark.html({ unpublished: held, approval });
   }
 
@@ -1833,7 +1841,7 @@ window.LMSIltBuilder = (function () {
              the pencil and kebab are tertiary. The same afternoon tried Primary
              *+ Slot* with a Secondary pencil and reverted it within minutes:
              *"make slot button secondary and edit back to tertiary"*. */''}
-        <span class="iev-tbl__acts">
+        <span class="iev-tbl__acts">${o.rowActs ? o.rowActs(sess) : ''}
           <button class="cf-btn cf-btn--secondary cf-btn--sm" type="button" data-iev-act="add-slot" data-iev-id="${esc(sess.id)}"
                   aria-label="Add a time slot to ${esc(sess.name || 'this session')}">${ICONS.plus}Slot</button>
           ${/* EDIT (owner call 2026-11-25: *"have a edit icon also at session
@@ -1873,7 +1881,7 @@ window.LMSIltBuilder = (function () {
       <div class="course-table iev-tbl${admin ? ' iev-tbl--admin' : ''}">
         <div class="course-table__scroll">
           <table class="course-table__table" aria-label="Sessions and time slots">
-            <colgroup>${TABLE_COLS.map(c => `<col${c.width ? ` style="width:${c.width}px"` : ''}>`).join('')}${admin ? (o.assign ? '<col style="width:88px">' /* assign + kebab, Small: 24 + 8 + 24 + 24 padding + 1 rule = 81 (2026-11-26; was 56) */ : '') : '<col style="width:160px">' /* + Slot · edit · kebab: 67 + 8 + 24 + 8 + 24 + 24 padding + 1 rule = 156, on the 8-grid 160 (2026-11-26: was 180, sized for *Add slot*; owner: *"fix column width, there is left blank space in it"*) */}</colgroup>
+            <colgroup>${TABLE_COLS.map(c => `<col${c.width ? ` style="width:${c.width}px"` : ''}>`).join('')}${admin ? (o.assign ? '<col style="width:88px">' /* assign + kebab, Small: 24 + 8 + 24 + 24 padding + 1 rule = 81 (2026-11-26; was 56) */ : '') : `<col style="width:${o.rowActs && list.some(x => o.rowActs(x)) ? 224 : 160}px">` /* 224 while a row carries the approver's check and cross (2026-12-29: + 2 × 32); + Slot · edit · kebab: 67 + 8 + 24 + 8 + 24 + 24 padding + 1 rule = 156, on the 8-grid 160 (2026-11-26: was 180, sized for *Add slot*; owner: *"fix column width, there is left blank space in it"*) */}</colgroup>
             <thead><tr>${TABLE_COLS.map(c => c.key === 'expand'
               ? `<th class="course-table__cell--expand">${expandable.length ? `
                   <button class="asm-exp asm-exp--all" type="button" data-iev-act="rows-expand-all"
@@ -2865,7 +2873,7 @@ window.LMSIltBuilder = (function () {
                                shown: list.length, total: state.sessions.length })
         + (list.length
           ? sessionTableHtml(list, { closed: state.tableClosed, isDraft: isDraftSession,
-              changes: sessionPending, approval: needsApproval() || !!reviewText() })
+              changes: sess => sessionPending(sess) || !!sentAs(sess), approval: sess => !!sentAs(sess), rowActs: reviewBtnsHtml })
           : sessNoMatchHtml());
     }
     if (!list.length) { return sessNoMatchHtml(); }
@@ -3375,7 +3383,7 @@ window.LMSIltBuilder = (function () {
     /* A live session's edits are HELD (2026-12-01), so the toast says what
        makes them live. */
     LMSToast.success(sessionPending(sess)
-      ? `“${sess.name.trim() || sess.no}” saved. ${needsApproval() ? 'Send the changes for approval to publish them.' : 'Publish the changes to make them live.'}`
+      ? `“${sess.name.trim() || sess.no}” saved. Publish the changes to make them live.`
       : `“${sess.name.trim() || sess.no}” saved.`);
   }
 
@@ -3686,11 +3694,20 @@ window.LMSIltBuilder = (function () {
     const st = sessionState(sess);
     const items = [];
 
-    if (!sess.published && !sess.cancelled) {
+    /* 🚩 A SESSION THAT IS IN THE SUBMISSION UNDER REVIEW HAS NO ACTS OF ITS OWN
+       (2026-12-29): the approver decides it from the bar, so publishing,
+       cancelling or deleting it here would go round the review. */
+    const inReview = !!reviewText() && !!sentAs(sess);
+    if (!sess.published && !sess.cancelled && !inReview) {
+      /* 🚩 THE ROW NAMES THE ACTION, NEVER THE FLOW (owner call 2026-12-29:
+         *"these options will always be publish session, approval flows are
+         triggered based on permission. the action user takes does not
+         change"*). Whether it publishes or is sent for approval is the popup's
+         to say. *Publish changes* below follows the same rule. */
       items.push({ value: 'publish', label: 'Publish session' });
     }
-    /* HELD CHANGES (2026-12-01): publish them, or send them to the checker
-       under `GLB-57`, and a way back to the published values. */
+    /* HELD CHANGES (2026-12-01): publish them (sent to the checker under
+       `GLB-57`), and a way back to the published values. */
     /* 🚩 NEITHER ROW FOR THE APPROVER (owner call 2026-12-02). The held
        changes are the maker's, submitted for the EVENT: they are released
        together from the bar's *Approve and Publish* or refused together with
@@ -3698,7 +3715,7 @@ window.LMSIltBuilder = (function () {
        submission behind the review, and a discard would throw away somebody
        else's work without a word to them. */
     if (sessionPending(sess) && !reviewText()) {
-      items.push({ value: 'publish-changes', label: needsApproval() ? 'Send for approval' : 'Publish changes' });
+      items.push({ value: 'publish-changes', label: 'Publish changes' });
       items.push({ value: 'discard-changes', label: 'Discard changes' });
       items.push({ separator: true });
     }
@@ -3718,7 +3735,9 @@ window.LMSIltBuilder = (function () {
        Anything else is a cancellation."* Both are offered, and which one is
        DESTRUCTIVE-labelled depends on the state, so the menu never presents
        delete as a way out of a session people are booked onto. */
-    if (st === 'draft' && !(sess.registered > 0)) {
+    if (inReview) {
+      items.pop();   /* the separator above, with nothing left under it */
+    } else if (st === 'draft' && !(sess.registered > 0)) {
       items.push({ value: 'delete', label: 'Delete session', danger: true });
     } else if (!sess.cancelled) {
       items.push({ value: 'cancel', label: 'Cancel session', danger: true });
@@ -3772,7 +3791,7 @@ window.LMSIltBuilder = (function () {
         copy.no = nextNo('SES', state.sessions, 'no');
         copy.name = `${sess.name.trim() || sess.no} (copy)`;
         copy.published = false; copy.cancelled = false; copy.registered = 0;
-        delete copy.publishedSnapshot; delete copy.approvalPending;
+        delete copy.publishedSnapshot;
         copy.slots = (copy.slots || []).map(s => Object.assign({}, s, { id: uid('slot'), started: false }));
         state.sessions.splice(state.sessions.indexOf(sess) + 1, 0, copy);
         state.openSessions[copy.id] = true; delete state.closedSessions[copy.id];
@@ -3798,6 +3817,8 @@ window.LMSIltBuilder = (function () {
         return;
       }
       if (v === 'cancel') {
+        /* Under maker/checker a cancellation is a REQUEST (2026-12-29). */
+        if (needsApproval()) { requestCancel(sess); return; }
         LMSConfirm.open({
           title: 'Cancel This Session?',
           bodyHtml: `<p class="pub-lead">Registered learners, the instructors and their managers are
@@ -5007,30 +5028,67 @@ window.LMSIltBuilder = (function () {
     touch(); render(); renderPanel();
   }
 
-  /** The words for the strip and the banner: held, or held for a checker. */
-  const pendingWords = () => (reviewText()
-    ? { strip: 'Changes pending your approval', banner: reviewText() }
-    : needsApproval()
-      ? { strip: 'Changes pending approval', banner: 'This ILT has changes pending approval before publishing' }
-      : { strip: 'Unpublished changes', banner: 'This ILT has unpublished changes' });
+  /* ===========================================================================
+     WHAT WAS SENT FOR APPROVAL (owner call 2026-12-29)
+     ---------------------------------------------------------------------------
+     *"once sent, every session card will have pending approval banner and at
+     the top level the banner will be there with recall functionality. here if
+     publish all sessions is unchecked then only the top banner will be there
+     and not the session level banner since the sessions will not be sent for
+     approval in this case"*
 
-  /** The yellow strip across the top of a session card. */
+     `cfg.submission()` is the host's submission record while one is waiting:
+       { event: true|false, sessions: { <session id>: 'first-publish' |
+                                        'changes' | 'cancel' } }
+     The same shape on both sides of `GLB-57`: the maker's own submission
+     (`LMSApproval.submit`) and the one waiting on this approver
+     (`LMS_APPROVAL_REVIEWS`). The strip follows THIS record, not the diff, so
+     a draft or a cancellation can carry one and a session left out does not.
+     ======================================================================= */
+  const submission = () => (typeof cfg.submission === 'function' ? cfg.submission() : null) || null;
+  const sentAs = sess => ((submission() || {}).sessions || {})[sess.id] || null;
+  const SENT_STRIP = {
+    'first-publish': { maker: 'Pending approval', checker: 'Pending your approval' },
+    changes: { maker: 'Changes pending approval', checker: 'Changes pending your approval' },
+    cancel: { maker: 'Cancellation pending approval', checker: 'Cancellation pending your approval' },
+  };
+
+  /** The yellow strip across the top of a session card: what was sent, or
+      else edits nobody has sent yet. */
   function sessionStripHtml(sess) {
-    if (!sessionPending(sess)) { return ''; }
-    return `<div class="iev-sess__strip" role="status">${ICONS.warn}<span>${esc(pendingWords().strip)}</span></div>`;
+    const sent = SENT_STRIP[sentAs(sess)];
+    if (!sent && !sessionPending(sess)) { return ''; }
+    const text = sent ? (reviewText() ? sent.checker : sent.maker) : 'Unpublished changes';
+    return `<div class="iev-sess__strip"><span class="iev-sess__strip-text" role="status">${ICONS.warn}<span>${esc(text)}</span></span>${
+      reviewBtnsHtml(sess)}</div>`;
+  }
+  /** The approver's own answer to one session (owner call 2026-12-29: *"a green
+      check and red cross at a session level as well"*), on the strip and in the
+      table row. Sentiment colours, because each IS the sentiment. */
+  function reviewBtnsHtml(sess) {
+    if (!reviewText() || !sentAs(sess) || typeof cfg.onReviewSession !== 'function') { return ''; }
+    const btn = (act, label, icon) => `<button class="sds-btn-icon sds-btn-icon--s iev-review iev-review--${act}" type="button"
+        data-iev-act="review-${act}" data-iev-id="${esc(sess.id)}"
+        aria-label="${label} ${esc(sessTitle(sess))}" data-tooltip="${label} session">${icon}</button>`;
+    return `<span class="iev-review__acts">${/* The check on the RIGHT (owner call 2026-12-29), where the popup keeps *Approve*. */''}${btn('reject', 'Reject', ICONS.close)}${btn('approve', 'Approve', ICONS.check)}</span>`;
   }
 
-  /** The event card's banner: any session holding changes, or the host's own
+  /** The event card's banner: the submission's, on either side of the
+      approval; else any session holding changes, or the host's own
       event-level ones (`cfg.eventPending`). */
   function eventPendingBannerHtml() {
+    if (!window.LMSUnpublished) { return ''; }
     /* Submitted and waiting on the approver (`GLB-57`, owner call 2026-12-24):
-       the host's banner, whatever is held. */
+       the host's banner with *Recall*, whatever is held. */
     const waiting = typeof cfg.pendingBanner === 'function' ? cfg.pendingBanner() : null;
-    if (waiting && window.LMSUnpublished) { return LMSUnpublished.bannerHtml(waiting); }
+    if (waiting) { return LMSUnpublished.bannerHtml(waiting); }
+    /* Waiting on THIS admin: always said, held session edits or not. */
+    if (reviewText()) { return LMSUnpublished.bannerHtml({ text: reviewText(), discard: false }); }
     const any = state.sessions.some(sessionPending)
       || (typeof cfg.eventPending === 'function' && cfg.eventPending());
-    if (!any || !window.LMSUnpublished) { return ''; }
-    return LMSUnpublished.bannerHtml({ text: pendingWords().banner, discard: false });
+    if (!any) { return ''; }
+    return LMSUnpublished.bannerHtml({ discard: false, text: needsApproval()
+      ? 'This ILT has changes pending approval before publishing' : 'This ILT has unpublished changes' });
   }
 
   /* ---- `DOM-128` entries (owner call 2026-12-02: *"audit log is recorded
@@ -5222,21 +5280,73 @@ window.LMSIltBuilder = (function () {
   /** Sessions that are live and hold changes learners do not have yet. */
   const heldSessions = () => state.sessions.filter(sx => sx.published && !sx.cancelled && sessionPending(sx));
 
-  /** The held changes go live (or to the checker) — one session's, through
-      its gate. Returns `{ ok, why }`; the callers own the toast. */
-  function commitSessionChanges(sess, approval) {
-    if (approval) {
-      sess.approvalPending = { at: new Date().toISOString() };
-      return { ok: true, rows: [] };
-    }
+  /** What stops this session being scheduled, in words; empty when nothing
+      does. The one gate for publishing it AND for sending it for approval: a
+      session the approver could not publish must not reach them. */
+  function sessionBlockers(sess) {
     sess.tried = true;
     const gaps = sessionGaps(sess);
-    const bad = Object.keys(sessionErrors(sess));
-    if (gaps.length || bad.length) { return { ok: false, why: gaps.length ? gaps : ['incomplete session settings'] }; }
+    if (gaps.length) { return gaps; }
+    return Object.keys(sessionErrors(sess)).length ? ['incomplete session settings'] : [];
+  }
+
+  /** The held changes go live — one session's, through its gate. Returns
+      `{ ok, why }`; the callers own the toast. */
+  function commitSessionChanges(sess) {
+    const why = sessionBlockers(sess);
+    if (why.length) { return { ok: false, why }; }
     const rows = changeRows(sess);
     sess.publishedSnapshot = sessionBaseline(sess);
-    delete sess.approvalPending;
     return { ok: true, rows };
+  }
+
+  /** One session sent for approval from its own menu (owner call 2026-12-29).
+      The HOST records it (`cfg.onSubmit`), because the record, the lock and
+      the *Recall* banner are the page's. `event` is true when approving it
+      also publishes an event that is not live yet. */
+  function submitSession(sess, kind, event) {
+    if (typeof cfg.onSubmit !== 'function') { return; }
+    cfg.onSubmit({ event: !!event, sessions: { [sess.id]: kind }, name: sessTitle(sess), kind });
+  }
+
+  /* CANCELLING UNDER MAKER/CHECKER (owner call 2026-12-29: *"if someone is
+     requesting cancellation … it should show a popup for send for approval as
+     a status change at session level"*). `GLB-45`'s change card holding one
+     row, *Status: Cancelled (Scheduled)*, over what it does to the people
+     booked. The approver's review draws the same body. */
+  const CANCEL_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5 22 20H2L12 3.5Z" fill="currentColor"/><path d="M12 9.5v4.4M12 16.6v.2" stroke="var(--sds-icon-neutralGrey-negative)" stroke-width="2.1" stroke-linecap="round"/></svg>';
+  function cancelSummaryHtml(sess) {
+    const roster = sess.roster || {};
+    const enrolled = Array.isArray(roster.registered) ? roster.registered.length : (sess.registered || 0);
+    const waiting = Array.isArray(roster.waitlisted) ? roster.waitlisted.length : 0;
+    const first = (sess.slots || []).map(x => x.start).filter(Boolean).sort()[0] || null;
+    const cards = LMSUnpublished.cardsHtml([], [{ label: 'Session details', icon: 'list', rows: [
+      { heading: [sessTitle(sess), first ? `Starts ${fmtDate(first)}` : ''].filter(Boolean).join(' · ') },
+      { change: { label: 'Status', currentText: SESSION_STATE_META.cancelled.label,
+                  previousText: SESSION_STATE_META[sessionState(sess)].label } },
+    ] }]);
+    const people = [
+      enrolled ? `${enrolled} enrolled ${enrolled === 1 ? 'learner returns' : 'learners return'} to the course to pick another session.` : '',
+      waiting ? `${waiting} waitlisted ${waiting === 1 ? 'learner is' : 'learners are'} released.` : '',
+      'Instructors and managers are notified. Course enrolment is kept.',
+    ].filter(Boolean).join(' ');
+    return `<div class="pub-ilt"><div class="pubimp">${cards}</div>
+      <div class="sds-alert sds-alert--warning sds-alert--single" role="status">
+        <span class="sds-alert__icon">${CANCEL_ICON}</span>
+        <div class="sds-alert__body">
+          <p class="sds-alert__title">The session is cancelled once approved</p>
+          <p class="sds-alert__text">${esc(people)}</p>
+        </div>
+      </div></div>`;
+  }
+  function requestCancel(sess) {
+    LMSConfirm.open({
+      title: 'Send for Approval',
+      bodyHtml: cancelSummaryHtml(sess),
+      confirmLabel: 'Send for approval',
+      over: true,
+      onConfirm: () => submitSession(sess, 'cancel', false),
+    });
   }
 
   /** Kebab: the subsystem publish — this session's summary, then its changes
@@ -5303,15 +5413,24 @@ window.LMSIltBuilder = (function () {
       LMSToast.error('The ILT needs a name before its first session can be published.');
       return;
     }
+    /* The same popup under maker/checker, sent instead of published (owner
+       call 2026-12-29: *"it will show the same first time publish popup that
+       we have at session level with send for approval"*). */
+    const approval = needsApproval();
     LMSConfirm.open({
-      title: 'Publish Session',
+      title: approval ? 'Send for Approval' : 'Publish Session',
       bodyHtml: `<div class="pub-ilt">${firstSessionHtml(sess)}${scopeAlertHtml({
-        title: withEvent
-          ? 'The ILT is also published and becomes available to use. Its other sessions stay draft; publish them separately.'
-          : 'Only this session is published. The ILT and its other sessions are not changed.' })}</div>`,
-      confirmLabel: 'Publish',
+        title: approval
+          ? (withEvent
+            ? 'The ILT is sent with this session and is published once approved. Its other sessions stay draft; send them separately.'
+            : 'Only this session is sent for approval. The ILT and its other sessions are not changed.')
+          : (withEvent
+            ? 'The ILT is also published and becomes available to use. Its other sessions stay draft; publish them separately.'
+            : 'Only this session is published. The ILT and its other sessions are not changed.') })}</div>`,
+      confirmLabel: approval ? 'Send for approval' : 'Publish',
       over: true,
       onConfirm: () => {
+        if (approval) { submitSession(sess, 'first-publish', withEvent); return; }
         sess.published = true;
         sess.publishedSnapshot = sessionBaseline(sess);
         auditLog('ilt.sessions_published', firstPublishRows(sess));
@@ -5335,18 +5454,17 @@ window.LMSIltBuilder = (function () {
     const name = String(sess.name || '').trim() || 'This session';
     const approval = needsApproval();
     /* The gate runs BEFORE the summary: a dialog listing changes that then
-       refuses to publish them is a question asked with no answer. */
-    if (!approval) {
-      sess.tried = true;
-      const gaps = sessionGaps(sess);
-      const bad = Object.keys(sessionErrors(sess));
-      if (gaps.length || bad.length) {
-        render();
-        LMSToast.error(gaps.length
-          ? `This session needs ${gaps.join(', ')} before its changes can be published.`
-          : 'Some session settings are incomplete. Open the session to see which.');
-        return;
-      }
+       refuses to publish them is a question asked with no answer. It runs for
+       a submission too since 2026-12-29 — the approver has no way to fix it. */
+    sess.tried = true;
+    const gaps = sessionGaps(sess);
+    const bad = Object.keys(sessionErrors(sess));
+    if (gaps.length || bad.length) {
+      render();
+      LMSToast.error(gaps.length
+        ? `This session needs ${gaps.join(', ')} before its changes can be ${approval ? 'sent for approval' : 'published'}.`
+        : 'Some session settings are incomplete. Open the session to see which.');
+      return;
     }
     const cards = publishSummaryHtml({ scope: 'session', sessions: [sess] });
     LMSConfirm.open({
@@ -5358,13 +5476,8 @@ window.LMSIltBuilder = (function () {
       confirmLabel: approval ? 'Send for approval' : 'Publish',
       over: true,
       onConfirm: () => {
-        const res = commitSessionChanges(sess, approval);
-        if (approval) {
-          render();
-          if (window.LMSApproval && cfg.eventId) { LMSApproval.toast('ilt', cfg.eventId, name); }
-          else { LMSToast.success(`“${name}” sent for approval.`); }
-          return;
-        }
+        if (approval) { submitSession(sess, 'changes', false); return; }
+        const res = commitSessionChanges(sess);
         if (!res.ok) { render(); LMSToast.error(`This session needs ${res.why.join(', ')} before its changes can be published.`); return; }
         auditLog('ilt.sessions_published', res.rows);
         touch(); render();
@@ -5388,7 +5501,6 @@ window.LMSIltBuilder = (function () {
         const snap = JSON.parse(JSON.stringify(sess.publishedSnapshot));
         Object.keys(snap).forEach(k => { sess[k] = snap[k]; });
         sess.publishedSnapshot = sessionBaseline(sess);
-        delete sess.approvalPending;
         touch(); render();
         LMSToast.success(`Changes to “${name}” discarded.`);
       },
@@ -6499,6 +6611,8 @@ window.LMSIltBuilder = (function () {
         exp.forEach(x => { if (allOpen) { state.tableClosed[x.id] = true; } else { delete state.tableClosed[x.id]; } });
         render(); return;
       }
+      /* The approver's check and cross (2026-12-29); the host owns the popups. */
+      if (key === 'review-approve' || key === 'review-reject') { cfg.onReviewSession(id, key.slice(7)); return; }
       if (key === 'add-slot') { addSlot(id); return; }
       /* The slot accordion (2026-11-25). */
       if (key === 'slot-add-another') { if (state.panel) { addSlot(slotOwnerId()); } return; }
@@ -6962,18 +7076,18 @@ window.LMSIltBuilder = (function () {
        that could not be scheduled from its row is not scheduled from here
        either. Returns who went live and who was held, with why. */
     draftSessions: () => state.sessions.filter(sx => !sx.published && !sx.cancelled),
-    publishDraftSessions() {
+    /* `opts.ids` (2026-12-29): only these — an approval publishes what was
+       SENT, never a draft the maker left out. */
+    publishDraftSessions(opts) {
+      const ids = (opts && opts.ids) || null;
       const done = [];
       const blocked = [];
       const rows = [];
-      state.sessions.filter(sx => !sx.published && !sx.cancelled).forEach(sess => {
+      state.sessions.filter(sx => !sx.published && !sx.cancelled && (!ids || ids.includes(sx.id))).forEach(sess => {
         applyAutoName(sess);
-        sess.tried = true;
-        const gaps = sessionGaps(sess);
-        const bad = Object.keys(sessionErrors(sess));
-        if (gaps.length || bad.length) {
-          blocked.push({ name: String(sess.name || '').trim() || 'Untitled session',
-                         why: gaps.length ? gaps : ['incomplete session settings'] });
+        const why = sessionBlockers(sess);
+        if (why.length) {
+          blocked.push({ name: String(sess.name || '').trim() || 'Untitled session', why });
           return;
         }
         sess.published = true;
@@ -6994,13 +7108,30 @@ window.LMSIltBuilder = (function () {
     publishSummaryHtml,
     scopeAlertHtml,
     heldSessions,
+    /* Which of these may be sent for approval, and which not, with why — the
+       same `{ done, blocked }` the two publishes return, but `done` is ids
+       and nothing is published (2026-12-29). */
+    checkSessions(list) {
+      const done = [];
+      const blocked = [];
+      (list || []).forEach(sess => {
+        applyAutoName(sess);
+        const why = sessionBlockers(sess);
+        if (why.length) { blocked.push({ name: sessTitle(sess), why }); } else { done.push(sess.id); }
+      });
+      return { done, blocked };
+    },
+    /* The bodies the approver's review draws, so it reads as the maker's own
+       popup did (2026-12-29). */
+    firstSessionHtml,
+    cancelSummaryHtml,
     publishHeldSessions(opts) {
-      const approval = !!(opts && opts.approval);
+      const ids = (opts && opts.ids) || null;
       const done = [];
       const blocked = [];
       const rows = [];
-      heldSessions().forEach(sess => {
-        const res = commitSessionChanges(sess, approval);
+      heldSessions().filter(sx => !ids || ids.includes(sx.id)).forEach(sess => {
+        const res = commitSessionChanges(sess);
         if (!res.ok) { blocked.push({ name: sessTitle(sess), why: res.why }); return; }
         rows.push(...res.rows);
         done.push(sessTitle(sess));
@@ -7008,6 +7139,20 @@ window.LMSIltBuilder = (function () {
       if (rows.length) { auditLog('ilt.sessions_published', rows); }
       touch(); render();
       return { done, blocked };
+    },
+    /* 🚩 CANCEL A SESSION FROM OUTSIDE THE KEBAB (2026-12-29) — the approver's
+       *Approve and Publish* on a cancellation request runs the same
+       write the kebab's *Cancel session* does, minus the confirm dialog (the
+       approval IS the confirmation). Returns `{ ok }`. */
+    cancelSession(sessId) {
+      const sess = state.sessions.find(sx => sx.id === sessId);
+      if (!sess || sess.cancelled) { return { ok: false }; }
+      const was = sessionState(sess);
+      sess.cancelled = true;
+      auditLog('ilt.session_status', [{ label: 'Status', from: was, to: 'cancelled' }],
+        `Cancelled session “${sessLabel(sess)}” on approval.`);
+      touch(); render();
+      return { ok: true };
     },
     openEventSettings: () => togglePanel({ level: 'event' }),
     openPreview,

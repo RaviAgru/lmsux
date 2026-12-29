@@ -207,18 +207,65 @@ window.LMS_ILT_EVENTS = [
      change summary popup … seed these in branch operations itself with same
      names as once seeded for save and submit scenarios with "approval" as
      suffix"*). A copy of `ilte_004` — the maker's ILT — filed in Branch
-     Operations (`lof_005`, and `spc_001` in `_spaces.seed.js`), published,
-     with Maya Rao's held edits on its Pune batch (`ilts_031`'s
-     `publishedWas`): the room moved to the larger Training Hall and a fourth
-     time slot added, which is what her note in `LMS_APPROVAL_REVIEWS` says.
+     Operations (`lof_005`, and `spc_001` in `_spaces.seed.js`), published.
+     Maya Rao sent all of it at once (2026-12-29): the description, Pune's
+     edits (`ilts_031`), a cancellation of Bengaluru (`ilts_030`) and a new
+     Mumbai batch (`ilts_050`), as her note in `LMS_APPROVAL_REVIEWS` says.
      `LMS_ME` is the CHECKER here, so `ILT-02` opens on `GLB-57`'s review
      summary. Not in `LMS_APPROVAL_RULES` — Priya does not submit this one. */
   { id: 'ilte_007', code: 'ILT-COACH-02',
     name: 'Coaching Conversations Lab Approval',
-    description: 'Practice, not theory: managers run three recorded conversations and get feedback on each.',
+    description: 'Practice, not theory: managers run three recorded conversations, get feedback on each, and agree next steps in a debrief.',
+    publishedWas: { description: 'Practice, not theory: managers run three recorded conversations and get feedback on each.' },
     provider: 'Deloitte L&D', trainingType: 'in_person', folderId: 'lof_005',
     owner: { name: 'Maya Rao', imageUrl: 'https://i.pravatar.cc/48?img=45' },
-    createdAt: '2026-11-18', lastModified: '2026-12-01',
+    createdAt: '2026-11-18', lastModified: '2026-12-28',
+    modifiedBy: { name: 'Maya Rao', imageUrl: 'https://i.pravatar.cc/48?img=45' } },
+  /* 🚩 THE ILT APPROVAL SCENARIOS (owner calls 2026-12-29: *"I want these
+     scenarios clearly and simply seeded for ILTs … for all this scenarios, i
+     want the approver side scenarios as well"*, then *"reduce the no. of ILTs
+     here to reduce the clutter and keep only once that are required"*). TWO
+     ILTS PER SIDE cover all of them:
+
+                                          maker       approver
+       1  first publish of a draft ILT    ilte_012    ilte_015
+       2  one draft session               ilts_049    ilts_050
+       3  changes to a live session       ilts_006    ilts_031
+       4  cancelling a live session       ilts_007    ilts_030
+
+     2 to 4 all sit in `ilte_004` (maker) and `ilte_007` (approver, whose own
+     details changed too). The approver decides session by session, so one
+     submission can carry every kind. The maker has one submission per ILT, so
+     *Recall* comes between scenarios there.
+     MAKER rows: `LMS_ME` (Priya) edits, Arun Sethi approves, and the id is in
+     `LMS_APPROVAL_RULES.ilt`. APPROVER rows: Maya Rao submitted, Priya
+     approves, and the id is in `LMS_APPROVAL_REVIEWS.ilt` with what was sent.
+     No id is in both. All in Branch Operations (`spc_001`).
+     `ilte_008`–`ilte_011`, `ilte_013` and `ilte_014` held one scenario each
+     until that call; do not reuse the ids.
+     🚩 `publishedWas` AT THE EVENT LEVEL (`ilte_007`) is the event's own field
+     baseline — what was live before the held edits — read by `fromSeed` into
+     `record.publishedWas` and by `ILT-02` into its `DOM-163` baseline, so the
+     *Event details* card can diff a name, description or provider the way a
+     session's `publishedWas` diffs a batch. It partly answers §12.88 /
+     §12.295(4) for the preview. */
+  { id: 'ilte_012', code: 'ILT-COMP-01',
+    name: 'Customer Complaint Handling',
+    /* SCENARIO 1, MAKER — a draft ILT with three complete draft sessions. */
+    description: 'How to take a complaint at the counter: listen, log it, and close it inside the service window.',
+    provider: 'Internal L&D', trainingType: 'in_person', folderId: 'lof_005',
+    status: 'draft',
+    owner: { name: 'Priya Sharma', imageUrl: 'https://i.pravatar.cc/48?img=47' },
+    createdAt: '2026-12-14', lastModified: '2026-12-28',
+    modifiedBy: { name: 'Priya Sharma', imageUrl: 'https://i.pravatar.cc/48?img=47' } },
+  { id: 'ilte_015', code: 'ILT-COMP-02',
+    name: 'Customer Complaint Handling Approval',
+    /* SCENARIO 1, APPROVER — Maya sent the whole draft ILT, all three sessions. */
+    description: 'How to take a complaint at the counter: listen, log it, and close it inside the service window.',
+    provider: 'Internal L&D', trainingType: 'in_person', folderId: 'lof_005',
+    status: 'draft',
+    owner: { name: 'Maya Rao', imageUrl: 'https://i.pravatar.cc/48?img=45' },
+    createdAt: '2026-12-14', lastModified: '2026-12-28',
     modifiedBy: { name: 'Maya Rao', imageUrl: 'https://i.pravatar.cc/48?img=45' } },
 ];
 
@@ -628,8 +675,8 @@ window.LMS_ILT_SESSIONS = [
   /* --- `ilte_007` · Coaching Conversations Lab Approval — the approver's
          scenario (owner call 2026-12-02). Copies of `ilts_006` / `ilts_007`,
          four and six weeks later so they do not clash with the originals'
-         instructor. Bengaluru is live as published; Pune holds Maya Rao's
-         submitted edits. ----------------------------------------------------- */
+         instructor. Maya Rao asked to cancel Bengaluru; Pune holds her
+         submitted edits; Mumbai (`ilts_050`) is her new draft. ----------------------------------------------------- */
   { id: 'ilts_030', eventId: 'ilte_007', code: 'COACH-1026-BLR',
     notStartedFrom: 0,
     title: 'Coaching Conversations Lab — Bengaluru', slotName: 'Three recorded conversations',
@@ -801,6 +848,169 @@ window.LMS_ILT_SESSIONS = [
     description: 'Trainer still to be confirmed.',
     qrAttendance: 1, qrActivatesMinutesBefore: 15,
     reservedSeats: [],
+    multiSessionName: null, linkedTo: null,
+    skills: [{ name: 'Branch Operations', level: 2 }],
+    status: 'draft',
+    registrations: { registered: 0, attended: 0, partial: 0, absent: 0 } },
+
+  /* --- THE APPROVAL SCENARIOS' SESSIONS (2026-12-29), listed scenario by
+         scenario in the event block above. ---------------------------------- */
+  /* Scenario 2, maker: a draft batch that passes the publish gate. */
+  { id: 'ilts_049', eventId: 'ilte_004', code: 'COACH-1226-MUM',
+    notStartedFrom: 0,
+    title: 'Coaching Conversations Lab — Mumbai', slotName: 'Three recorded conversations',
+    fullBehaviour: 'waitlist',
+    delivery: 'in_person',
+    startAt: '2026-12-01T10:00', endAt: '2026-12-01T16:00', timezone: 'Asia/Kolkata',
+    roomId: 'rm_001', virtualLink: null,
+    instructorIds: ['ins_007'], provider: 'Deloitte L&D',
+    capacityMax: 8, registrationClosesAt: '2026-11-27T18:00',
+    description: 'Three recorded conversations per participant.',
+    qrAttendance: 0, qrActivatesMinutesBefore: null,
+    reservedSeats: [],
+    slots: [
+      { name: 'Conversation 1 — the check-in', start: '2026-12-01T10:00', end: '2026-12-01T11:30' },
+      { name: 'Conversation 2 — the difficult message', start: '2026-12-01T12:00', end: '2026-12-01T14:00' },
+      { name: 'Conversation 3 — the follow-up', start: '2026-12-01T14:30', end: '2026-12-01T16:00' },
+    ],
+    multiSessionName: null, linkedTo: null,
+    skills: [{ name: 'Coaching & Feedback', level: 3 }],
+    status: 'draft',
+    registrations: { registered: 0, attended: 0, partial: 0, absent: 0 } },
+  /* Scenario 2, approver: the draft batch Maya sent. */
+  { id: 'ilts_050', eventId: 'ilte_007', code: 'COACH-1226-MUM-2',
+    notStartedFrom: 0,
+    title: 'Coaching Conversations Lab — Mumbai', slotName: 'Three recorded conversations',
+    fullBehaviour: 'waitlist',
+    delivery: 'in_person',
+    startAt: '2026-12-02T10:00', endAt: '2026-12-02T16:00', timezone: 'Asia/Kolkata',
+    roomId: 'rm_001', virtualLink: null,
+    instructorIds: ['ins_007'], provider: 'Deloitte L&D',
+    capacityMax: 8, registrationClosesAt: '2026-11-28T18:00',
+    description: 'Three recorded conversations per participant.',
+    qrAttendance: 0, qrActivatesMinutesBefore: null,
+    reservedSeats: [],
+    slots: [
+      { name: 'Conversation 1 — the check-in', start: '2026-12-02T10:00', end: '2026-12-02T11:30' },
+      { name: 'Conversation 2 — the difficult message', start: '2026-12-02T12:00', end: '2026-12-02T14:00' },
+      { name: 'Conversation 3 — the follow-up', start: '2026-12-02T14:30', end: '2026-12-02T16:00' },
+    ],
+    multiSessionName: null, linkedTo: null,
+    skills: [{ name: 'Coaching & Feedback', level: 3 }],
+    status: 'draft',
+    registrations: { registered: 0, attended: 0, partial: 0, absent: 0 } },
+  /* `ilte_012`, scenario 1 maker: three drafts, all ready to publish. */
+  { id: 'ilts_037', eventId: 'ilte_012', code: 'COMP-0127-A',
+    notStartedFrom: 0,
+    title: 'Customer Complaint Handling — Mumbai', slotName: 'Taking the complaint',
+    delivery: 'in_person',
+    startAt: '2027-01-12T09:30', endAt: '2027-01-12T13:00', timezone: 'Asia/Kolkata',
+    roomId: 'rm_001', virtualLink: null,
+    instructorIds: ['ins_001'], provider: 'Internal L&D',
+    capacityMax: 12, registrationClosesAt: '2027-01-08T18:00',
+    description: 'Half a day on complaints at the counter, with two practice calls each.',
+    qrAttendance: 1, qrActivatesMinutesBefore: 15,
+    reservedSeats: [],
+    slots: [
+      { name: 'Taking the complaint', start: '2027-01-12T09:30', end: '2027-01-12T11:00' },
+      { name: 'Logging it and closing it', start: '2027-01-12T11:30', end: '2027-01-12T13:00' },
+    ],
+    multiSessionName: null, linkedTo: null,
+    skills: [{ name: 'Branch Operations', level: 2 }],
+    status: 'draft',
+    registrations: { registered: 0, attended: 0, partial: 0, absent: 0 } },
+  { id: 'ilts_038', eventId: 'ilte_012', code: 'COMP-0127P-A',
+    notStartedFrom: 0,
+    title: 'Customer Complaint Handling — Pune', slotName: 'Taking the complaint',
+    delivery: 'in_person',
+    startAt: '2027-01-20T09:30', endAt: '2027-01-20T13:00', timezone: 'Asia/Kolkata',
+    roomId: 'rm_005', virtualLink: null,
+    instructorIds: ['ins_004'], provider: 'Internal L&D',
+    capacityMax: 10, registrationClosesAt: '2027-01-16T18:00',
+    description: 'Half a day on complaints at the counter, with two practice calls each.',
+    qrAttendance: 1, qrActivatesMinutesBefore: 15,
+    reservedSeats: [],
+    slots: [
+      { name: 'Taking the complaint', start: '2027-01-20T09:30', end: '2027-01-20T11:00' },
+      { name: 'Logging it and closing it', start: '2027-01-20T11:30', end: '2027-01-20T13:00' },
+    ],
+    multiSessionName: null, linkedTo: null,
+    skills: [{ name: 'Branch Operations', level: 2 }],
+    status: 'draft',
+    registrations: { registered: 0, attended: 0, partial: 0, absent: 0 } },
+  { id: 'ilts_039', eventId: 'ilte_012', code: 'COMP-0227-A',
+    notStartedFrom: 0,
+    title: 'Customer Complaint Handling — Bengaluru', slotName: 'Taking the complaint',
+    delivery: 'in_person',
+    startAt: '2027-02-09T09:30', endAt: '2027-02-09T13:00', timezone: 'Asia/Kolkata',
+    roomId: 'rm_003', virtualLink: null,
+    instructorIds: ['ins_001'], provider: 'Internal L&D',
+    capacityMax: 14, registrationClosesAt: '2027-02-05T18:00',
+    description: 'Half a day on complaints at the counter, with two practice calls each.',
+    qrAttendance: 1, qrActivatesMinutesBefore: 15,
+    reservedSeats: [],
+    slots: [
+      { name: 'Taking the complaint', start: '2027-02-09T09:30', end: '2027-02-09T11:00' },
+      { name: 'Logging it and closing it', start: '2027-02-09T11:30', end: '2027-02-09T13:00' },
+    ],
+    multiSessionName: null, linkedTo: null,
+    skills: [{ name: 'Branch Operations', level: 2 }],
+    status: 'draft',
+    registrations: { registered: 0, attended: 0, partial: 0, absent: 0 } },
+  /* `ilte_015`, scenario 1 approver: the same three drafts, sent by Maya. */
+  { id: 'ilts_044', eventId: 'ilte_015', code: 'COMP-0127-B',
+    notStartedFrom: 0,
+    title: 'Customer Complaint Handling — Mumbai', slotName: 'Taking the complaint',
+    delivery: 'in_person',
+    startAt: '2027-01-12T09:30', endAt: '2027-01-12T13:00', timezone: 'Asia/Kolkata',
+    roomId: 'rm_001', virtualLink: null,
+    instructorIds: ['ins_001'], provider: 'Internal L&D',
+    capacityMax: 12, registrationClosesAt: '2027-01-08T18:00',
+    description: 'Half a day on complaints at the counter, with two practice calls each.',
+    qrAttendance: 1, qrActivatesMinutesBefore: 15,
+    reservedSeats: [],
+    slots: [
+      { name: 'Taking the complaint', start: '2027-01-12T09:30', end: '2027-01-12T11:00' },
+      { name: 'Logging it and closing it', start: '2027-01-12T11:30', end: '2027-01-12T13:00' },
+    ],
+    multiSessionName: null, linkedTo: null,
+    skills: [{ name: 'Branch Operations', level: 2 }],
+    status: 'draft',
+    registrations: { registered: 0, attended: 0, partial: 0, absent: 0 } },
+  { id: 'ilts_045', eventId: 'ilte_015', code: 'COMP-0127P-B',
+    notStartedFrom: 0,
+    title: 'Customer Complaint Handling — Pune', slotName: 'Taking the complaint',
+    delivery: 'in_person',
+    startAt: '2027-01-20T09:30', endAt: '2027-01-20T13:00', timezone: 'Asia/Kolkata',
+    roomId: 'rm_005', virtualLink: null,
+    instructorIds: ['ins_004'], provider: 'Internal L&D',
+    capacityMax: 10, registrationClosesAt: '2027-01-16T18:00',
+    description: 'Half a day on complaints at the counter, with two practice calls each.',
+    qrAttendance: 1, qrActivatesMinutesBefore: 15,
+    reservedSeats: [],
+    slots: [
+      { name: 'Taking the complaint', start: '2027-01-20T09:30', end: '2027-01-20T11:00' },
+      { name: 'Logging it and closing it', start: '2027-01-20T11:30', end: '2027-01-20T13:00' },
+    ],
+    multiSessionName: null, linkedTo: null,
+    skills: [{ name: 'Branch Operations', level: 2 }],
+    status: 'draft',
+    registrations: { registered: 0, attended: 0, partial: 0, absent: 0 } },
+  { id: 'ilts_046', eventId: 'ilte_015', code: 'COMP-0227-B',
+    notStartedFrom: 0,
+    title: 'Customer Complaint Handling — Bengaluru', slotName: 'Taking the complaint',
+    delivery: 'in_person',
+    startAt: '2027-02-09T09:30', endAt: '2027-02-09T13:00', timezone: 'Asia/Kolkata',
+    roomId: 'rm_003', virtualLink: null,
+    instructorIds: ['ins_001'], provider: 'Internal L&D',
+    capacityMax: 14, registrationClosesAt: '2027-02-05T18:00',
+    description: 'Half a day on complaints at the counter, with two practice calls each.',
+    qrAttendance: 1, qrActivatesMinutesBefore: 15,
+    reservedSeats: [],
+    slots: [
+      { name: 'Taking the complaint', start: '2027-02-09T09:30', end: '2027-02-09T11:00' },
+      { name: 'Logging it and closing it', start: '2027-02-09T11:30', end: '2027-02-09T13:00' },
+    ],
     multiSessionName: null, linkedTo: null,
     skills: [{ name: 'Branch Operations', level: 2 }],
     status: 'draft',

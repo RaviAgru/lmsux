@@ -58,7 +58,12 @@ window.LMSApproval = (function () {
   /** Record the submission; returns the approver. */
   /* `opts.keepVersion` — the maker's *Publish without version change* (owner
      call 2026-12-29), sent with the submission because publishing is the
-     approver's act and the choice would otherwise be lost. */
+     approver's act and the choice would otherwise be lost.
+     `opts.scope` — WHAT was sent, for a record that publishes in parts (owner
+     call 2026-12-29; only the ILT today): `{ event, sessions: { <id>:
+     'first-publish' | 'changes' | 'cancel' } }`. `LMS_APPROVAL_REVIEWS` seeds
+     the same two keys, so both sides read one shape. `opts.firstPublish` —
+     nothing is live yet, so *Recall* does not mention a live version. */
   function submit(kind, id, opts) {
     const approver = approverFor(kind, id);
     if (!approver) { return null; }
@@ -66,6 +71,8 @@ window.LMSApproval = (function () {
     all[`${kind}:${id}`] = { state: 'pending', sentAt: new Date().toISOString(), approver,
                              by: (window.LMS_ME && window.LMS_ME.name) || null,
                              keepVersion: !!(opts && opts.keepVersion) };
+    if (opts && opts.scope) { Object.assign(all[`${kind}:${id}`], { event: !!opts.scope.event, sessions: opts.scope.sessions || {} }); }
+    if (opts && opts.firstPublish) { all[`${kind}:${id}`].firstPublish = true; }
     write(all);
     return approver;
   }
@@ -117,7 +124,8 @@ window.LMSApproval = (function () {
     const noun = opt.noun || 'record';
     window.LMSConfirm.open({
       title: PENDING.recallTitle,
-      body: `${who} will no longer see these changes for approval. You can edit the ${noun} and submit it again. The live version stays as it is.`,
+      body: `${who} will no longer see these changes for approval. You can edit the ${noun} and submit it again.${
+        p && p.firstPublish ? '' : ' The live version stays as it is.'}`,
       confirmLabel: PENDING.recallConfirm,
       onConfirm: () => {
         recall(opt.kind, opt.id);
@@ -127,12 +135,14 @@ window.LMSApproval = (function () {
     });
   }
 
-  /** SDS success toast — Noun + past verb, naming who acts next. */
-  function toast(kind, id, name) {
+  /** SDS success toast — Noun + past verb, naming who acts next. `tail`
+      replaces the second sentence where *the live version* is not the fact to
+      give (a first publish, a cancellation). */
+  function toast(kind, id, name, tail) {
     const a = approverFor(kind, id);
     if (!window.LMSToast) { return; }
     LMSToast.success(`“${name || 'This record'}” sent to ${a ? a.name : 'the approver'} for approval. `
-      + 'The live version stays as it is until it is approved.');
+      + (tail || 'The live version stays as it is until it is approved.'));
   }
 
   /* ===========================================================================
@@ -189,22 +199,76 @@ window.LMSApproval = (function () {
     if (!seed) { return null; }
     const done = read()[reviewKey(kind, id)];
     if (done && done.state !== 'pending') { return null; }
-    return Object.assign({ kind, id }, seed);
+    const out = Object.assign({ kind, id }, seed);
+    /* The parts already decided one by one no longer wait (2026-12-29). */
+    const parts = (done && done.parts) || {};
+    if (seed.sessions) {
+      out.sessions = {};
+      Object.keys(seed.sessions).forEach(k => { if (!parts[k]) { out.sessions[k] = seed.sessions[k]; } });
+    }
+    if (parts.event) { out.event = false; }
+    return out;
   }
   const reviewing = (kind, id) => !!reviewOf(kind, id);
 
   function decide(kind, id, state, extra) {
     const all = read();
+    const was = all[reviewKey(kind, id)] || {};
     all[reviewKey(kind, id)] = Object.assign({ state, at: new Date().toISOString(),
-      by: (window.LMS_ME && window.LMS_ME.name) || null }, extra || {});
+      by: (window.LMS_ME && window.LMS_ME.name) || null }, was.parts ? { parts: was.parts } : {}, extra || {});
     write(all);
   }
-  /** Demo reset — the record waits for review again. */
+  /* 🚩 ONE PART DECIDED ON ITS OWN (owner call 2026-12-29: *"there should be a
+     green check and red cross at a session level as well to approve only that
+     sessions changes"*). `part` is a session id, or `event` for the ILT's own
+     details. The review stays open for whatever is left and closes itself with
+     the last part. */
+  function decidePart(kind, id, part, state, extra) {
+    const seed = (reviewSeed()[kind] || {})[id];
+    if (!seed) { return; }
+    const all = read();
+    const rec = all[reviewKey(kind, id)] || { state: 'pending' };
+    rec.parts = Object.assign({}, rec.parts, { [part]: Object.assign({ state, at: new Date().toISOString(),
+      by: (window.LMS_ME && window.LMS_ME.name) || null }, extra || {}) });
+    const left = Object.keys(seed.sessions || {}).some(k => !rec.parts[k]) || (seed.event && !rec.parts.event);
+    if (!left) {
+      rec.state = Object.keys(rec.parts).some(k => rec.parts[k].state === 'approved') ? 'approved' : 'rejected';
+    }
+    all[reviewKey(kind, id)] = rec;
+    write(all);
+  }
+  /** `'approved'` | `'rejected'` | null while it still waits. `part` asks
+      about one session (or `event`), which may be decided on its own. */
+  const decisionOf = (kind, id, part) => {
+    const rec = read()[reviewKey(kind, id)] || {};
+    const own = part && rec.parts && rec.parts[part];
+    return own ? own.state : (rec.state && rec.state !== 'pending' ? rec.state : null);
+  };
+  /** Demo reset — the record waits for review again. `?reset=1` on any page
+      (`lms-nav.js`) puts the whole preview back instead. */
   function resetReview(kind, id) {
     const all = read();
     delete all[reviewKey(kind, id)];
     write(all);
   }
+  /* 🚩 AN APPROVED ILT READS AS APPROVED AFTER A RELOAD (2026-12-29). Nothing
+     stores a session (§12.88), so approving sends the admin on to `ILT-03`,
+     which reads the seed and would still show a cancelled session *Scheduled*.
+     The decision IS stored, and the seed says what was asked for, so the
+     outcome is laid over the seeded rows once, as this file loads — after the
+     seeds and before any page script. Preview only. */
+  (function applyIltDecisions() {
+    const reviews = reviewSeed().ilt || {};
+    Object.keys(reviews).forEach(id => {
+      const asked = reviews[id].sessions || {};
+      (window.LMS_ILT_SESSIONS || []).forEach(row => {
+        if (row.eventId !== id || !asked[row.id] || decisionOf('ilt', id, row.id) !== 'approved') { return; }
+        if (asked[row.id] === 'cancel') { row.status = 'cancelled'; }
+        if (asked[row.id] === 'first-publish') { row.status = 'scheduled'; }
+        if (asked[row.id] === 'changes') { delete row.publishedWas; }
+      });
+    });
+  })();
 
   /** `GLB-45`'s banner options while the record waits, or null. The button is
       caught by the lock below, so a host only has to draw the banner. */
@@ -350,6 +414,9 @@ window.LMSApproval = (function () {
    *   landing: false — opened from that bar button: Cancel and
    *                    **Approve and publish**.
    *
+   * `part` (2026-12-29) — one session of the submission: only that part is
+   * decided, and the host passes *Reject* as `cancelLabel`.
+   *
    * Approving records the decision and then calls `onApprove`, which is the
    * host's own publish — the approver's press puts the edits live exactly as
    * the maker's *Save and Publish* would have.
@@ -369,10 +436,12 @@ window.LMSApproval = (function () {
       window.LMSConfirm.open({
         title: REVIEW.title,
         bodyHtml: body,
-        confirmLabel: REVIEW.confirm,
+        confirmLabel: opt.confirmLabel || REVIEW.confirm,
+        cancelLabel: opt.cancelLabel,
         over: true,
         onConfirm: () => {
-          decide(opt.kind, opt.id, 'approved');
+          if (opt.part) { decidePart(opt.kind, opt.id, opt.part, 'approved'); }
+          else { decide(opt.kind, opt.id, 'approved'); }
           if (typeof opt.onApprove === 'function') { opt.onApprove(); }
         },
         onCancel: opt.onCancel,
@@ -395,12 +464,13 @@ window.LMSApproval = (function () {
     return `Changes from ${(r.by && r.by.name) || 'a colleague'} are waiting for your approval`;
   }
 
-  /** SDS success toast for the approval — Noun + past verb, naming the maker. */
-  function approvedToast(kind, id, name) {
+  /** SDS success toast for the approval — Noun + past verb, naming the maker.
+      `did` replaces *approved and published* where that is not what happened. */
+  function approvedToast(kind, id, name, did) {
     const r = (reviewSeed()[kind] || {})[id];
     const who = r && r.by ? r.by.name : null;
     if (!window.LMSToast) { return; }
-    window.LMSToast.success(`“${name || 'This record'}” approved and published.${
+    window.LMSToast.success(`“${name || 'This record'}” ${did || 'approved and published'}.${
       who ? ` ${who} has been notified.` : ''}`);
   }
 
@@ -432,7 +502,8 @@ window.LMSApproval = (function () {
     const who = (r && r.by && r.by.name) || 'the submitter';
     const name = opt.name || 'This record';
     const finish = (state, reason) => {
-      decide(opt.kind, opt.id, state, { reason });
+      if (opt.part) { decidePart(opt.kind, opt.id, opt.part, state, { reason }); }
+      else { decide(opt.kind, opt.id, state, { reason }); }
       if (window.LMSToast) {
         window.LMSToast.success(state === 'rejected'
           ? `Changes to “${name}” rejected. ${who} has been notified.`
@@ -454,7 +525,7 @@ window.LMSApproval = (function () {
         placeholder: `Tell ${who} why`,
         validate: v => (v.trim() ? '' : REASON_MISSING),
       },
-      confirmLabel: REVIEW.rejectConfirm,
+      confirmLabel: opt.confirmLabel || REVIEW.rejectConfirm,
       over: true,
       onConfirm: reason => finish('rejected', reason),
       onCancel: how => {
@@ -476,5 +547,5 @@ window.LMSApproval = (function () {
   return { approverFor, needs, primaryLabel, confirmLabel, title, submit, pendingOf, toast,
            PENDING, isPending, recall, openRecall, pendingBanner, bindLock, keptVersion,
            REVIEW, reviewOf, reviewing, reviewNoteHtml, reviewBannerText, reviewSummary, openReject,
-           approvedToast, resetReview };
+           approvedToast, resetReview, decisionOf, decidePart };
 })();
