@@ -11744,14 +11744,8 @@ function openPublishSummary(onConfirm, review) {
      same chips and the same green-is-where-you-land rule as the object dialog,
      because the two were already saying the same sentence in two typefaces.
 
-     🚩 THE REASON SURVIVES AS THE LINE'S `note`, and it is the one thing the
-     object dialog does not need: for an object major means the FILE and there
-     is only one of them, while a course can be made major by five different
-     things, four of which undo in one click. Naming which is what makes the
-     line worth reading rather than merely true.
-
-     🚩 AND THE `GLB-16` DOT STAYS ON THE NUMBERS (`after`, not on the label):
-     the sentence is about who gets `v4` and who stays on `v3`. */
+     🚩 `note` IS THE `GLB-16` DOT AFTER THE NUMBERS (owner call 2026-12-29): the
+     sentence is about who gets `v4` and who stays on `v3`. */
   const versionHtml = () => {
     if (!window.LMSUnpublished) { return ''; }
     const moves = upgrades && !keepVersion;
@@ -11759,7 +11753,6 @@ function openPublishSummary(onConfirm, review) {
       label: moves ? 'Upgraded' : 'No Change',
       from: moves ? version : null,
       to: moves ? version + 1 : version,
-      after: '',
       note: moves
         ? VERSION_NOTE
         : (keepVersion

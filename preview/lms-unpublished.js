@@ -856,9 +856,10 @@ window.LMSUnpublished = (function () {
    *                    dot, which belongs on the NUMBERS and not on the line
    * @param o.trailing  html pushed to the right end of the row — the object
    *                    dialog's *Publish without version change* toggle
-   * @param o.note      one line under it. `CRS-03` names WHY a course went
-   *                    major; the object dialog does not need to, because for
-   *                    an object major means the file and there is only one.
+   * @param o.note      what the version outcome means for learners, on an info
+   *                    dot (`GLB-16`) after the chips (owner call 2026-12-29:
+   *                    *"move this text into a info tooltip beside version
+   *                    impact"*). The object dialog has none.
    */
   function impactHtml(o) {
     const opt = o || {};
@@ -870,11 +871,12 @@ window.LMSUnpublished = (function () {
               ${opt.from ? `<span class="pubimp__vchip">v${opt.from}</span>${ICONS.arrow}` : ''}
               <span class="pubimp__vchip pubimp__vchip--next">v${opt.to}</span>
               ${opt.after || ''}
-            </span>
+            </span>${opt.note ? `
+            <span class="lms-info-dot" tabindex="0" role="note" aria-label="${esc(opt.note)}"
+                  data-tooltip="${esc(opt.note)}">${INFO_DOT}</span>` : ''}
           </p>
           ${opt.trailing || ''}
         </div>
-        ${opt.note ? `<p class="pubimp__impact-note">${esc(opt.note)}</p>` : ''}
       </div>`;
   }
 
