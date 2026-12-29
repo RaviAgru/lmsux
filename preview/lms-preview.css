@@ -22999,21 +22999,16 @@ body.apv-locked .cb-thumb-vid__add:disabled, body.apv-locked .cb-thumb-vid__add:
 .pubimp { display: flex; flex-direction: column; gap: var(--sds-gap-16); }
 
 /* ---- The version impact line ------------------------------------------- */
-/* The line and its one control on the same row, pushed apart. The checkbox is
-   RIGHT-ALIGNED and not beside the chips (the frames): it is an override of the
-   answer the chips are reporting, so the gap between them is the point — read
-   the outcome, then see there is a way to change it. */
-.pubimp__impact {
+/* The line and its one control share a row, pushed apart: the control overrides
+   the answer the chips report, so read the outcome, then see there is a way to
+   change it. 🚩 THE NOTE IS A ROW OF ITS OWN BELOW BOTH (owner call 2026-12-29:
+   *"place this in line with version impact so that the line below it can use the
+   full width"*). It used to sit in the line's column and wrap early beside the
+   toggle. */
+.pubimp__impact { display: flex; flex-direction: column; gap: var(--sds-gap-4); }
+.pubimp__impact-main {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--sds-gap-16); min-height: var(--sds-size-24);
-}
-/* The line and anything written UNDER it. `CRS-03` names why a course went
-   major (*Because the completion rule changed*); the object dialog does not —
-   for an object major means the file and there is only one of them — so this
-   wrapper is usually a column of one. */
-.pubimp__impact-main {
-  flex: 1 1 auto; min-width: 0;
-  display: flex; flex-direction: column; gap: var(--sds-gap-4);
 }
 /* The reason, and it is not a repeat of the chips: the chips say the version
    moved, this says which of five possible triggers moved it — four of which
@@ -23025,6 +23020,7 @@ body.apv-locked .cb-thumb-vid__add:disabled, body.apv-locked .cb-thumb-vid__add:
 /* `body/m/bold`. The only bold text in the dialog, because it is the only line
    that answers a question the admin cannot answer by looking at the cards. */
 .pubimp__impact-k {
+  flex: 1 1 auto;
   margin: 0; display: flex; align-items: center; gap: var(--sds-gap-4);
   flex-wrap: wrap; min-width: 0;
   font-size: 14px; line-height: 18px; font-weight: var(--sds-body-m-medium-font-weight);
@@ -23052,7 +23048,7 @@ body.apv-locked .cb-thumb-vid__add:disabled, body.apv-locked .cb-thumb-vid__add:
    borrow). It draws its own row now rather than inheriting one: the check row's
    8px gap and 6px vertical padding were the box's geometry, and the box is
    gone. `body/m/book`, matching the line it sits opposite.
-   🚩 `flex: none` STAYS. `.pubimp__impact` is `space-between` and the version
+   🚩 `flex: none` STAYS. `.pubimp__impact-main` is `space-between` and the version
    line is `flex: 1 1 auto` — this end must keep its natural width or the
    longer label would start winning space off the line it is answering. */
 .pubimp__keep {

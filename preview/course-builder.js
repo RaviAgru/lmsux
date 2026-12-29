@@ -8944,10 +8944,19 @@ function doSave(opts) {
  * attributed to the same person. In production this is the acting user. §12.36.
  */
 /**
- * @param {boolean} [moves] does this save advance the version number. Defaults
- *   to asking `courseVersionMoves()` of LIVE state, which is right for a plain
- *   Save; the publish path passes its own answer, decided BEFORE the baseline
- *   is re-stamped — see `doPublish`.
+ * @param {boolean} [moves] does this save advance the version number. The
+ *   publish path passes its own answer, decided BEFORE the baseline is
+ *   re-stamped — see `doPublish`; a restore passes `true`. Left out, it is a
+ *   plain save, and only a course that has never been published advances.
+ *   🚩 A DRAFT SAVE OF A LIVE COURSE NEVER MOVES THE NUMBER (2026-12-29). It
+ *   did, for a major change: re-order, *Save as draft*, and v3 became v4 with
+ *   learners still on v3, so *Publish without version change* had nothing left
+ *   to keep. The number moves when learners get something, and the publisher
+ *   decides (owner: *"so that user has the control of when to change the
+ *   version or not"*). `ASM-02.C`'s draft save has always worked this way.
+ * @param {boolean} [inPlace] published WITHOUT a version change: the current
+ *   entry takes the new content, so Restore and Preview of that version give
+ *   what learners on it now have.
  *
  * 🚩 **A MINOR SAVE WRITES NO VERSION AT ALL** (owner call 2026-10-21), and that
  * is a narrow amendment to `L13`, not a reversal of it.
@@ -8966,19 +8975,32 @@ function doSave(opts) {
  * either behaviour on its own: `GLB-14`'s Restore addresses a row by `no`.
  *
  * 🚩 ONLY ONCE THE COURSE HAS BEEN PUBLISHED. A draft has no published version
- * for a change to be minor relative to, so `courseVersionMoves()` returns true
- * there and every save is a version exactly as before. See its note.
+ * for a change to be minor relative to, so every save there is a version
+ * exactly as before.
  */
-function recordVersion(moves) {
+function versionSnapshot() {
+  return {
+    details: {
+      title: state.title, description: state.description,
+      fullDescription: state.fullDescription,
+      durationMinutes: state.durationMinutes, status: state.status,
+    },
+    outline: JSON.parse(JSON.stringify(state.outline || [])),
+  };
+}
+
+function recordVersion(moves, inPlace) {
   const seeded = (window.LMS_COURSE_VERSIONS || {})[state.id] || [];
   const list = (state.versions || seeded).slice();
-  const advance = moves === undefined ? courseVersionMoves() : !!moves;
+  const advance = moves === undefined ? !state[UNPUB_KEY] : !!moves;
   if (!advance) {
     /* The history is untouched and so is the number. Adopting the list is still
        worth doing: a seeded course had none in `state` until now, and the
        version panel reads `state.versions` before it falls back to the seed. */
-    state.versions = list;
     state.versionNo = list.reduce((n, v) => Math.max(n, v.no), 0) || state.versionNo || 1;
+    state.versions = inPlace
+      ? list.map(v => (v.no === state.versionNo ? Object.assign({}, v, { snapshot: versionSnapshot() }) : v))
+      : list;
     return;
   }
   const next = list.reduce((n, v) => Math.max(n, v.no), 0) + 1;
@@ -8986,22 +9008,16 @@ function recordVersion(moves) {
     no: next,
     at: new Date().toISOString().slice(0, 16),
     by: { name: 'You', imageUrl: null },
-    snapshot: {
-      details: {
-        title: state.title, description: state.description,
-        fullDescription: state.fullDescription,
-        durationMinutes: state.durationMinutes, status: state.status,
-      },
-      outline: JSON.parse(JSON.stringify(state.outline || [])),
-    },
+    snapshot: versionSnapshot(),
   });
   state.versions = list;
   state.versionNo = next;
 }
 
 /**
- * @param {{versionMoves?: boolean}} [opts] the publish path's own answer to
- *   *does this move the version*, decided before the baseline moved under it.
+ * @param {{versionMoves?: boolean, inPlace?: boolean}} [opts] the publish
+ *   path's own answers, decided before the baseline moved under them — see
+ *   `recordVersion`.
  */
 function persist(opts) {
   /* Read BEFORE the id is minted — everything below it needs to know whether this
@@ -9016,7 +9032,7 @@ function persist(opts) {
   ensureCode();
   state.savedAt = Date.now();
   state.dirty = false;
-  recordVersion(opts && opts.versionMoves);
+  recordVersion(opts && opts.versionMoves, opts && opts.inPlace);
   /* `GLB-55` · THE LISTING'S ANSWER, WRITTEN BY THE ONE PLACE THAT KNOWS IT
      (owner call 2026-11-25: a filled alert beside the course's name on
      `CRS-01` when it has unpublished changes). A course's changes are its
@@ -10410,40 +10426,6 @@ function courseVersionMoves() {
   return liveCourseChanges().some(c => !c.minor);
 }
 
-/**
- * WHY the version is moving, in the fewest words that are still true.
- *
- * A bare *Upgraded* leaves the admin to work out which of their twenty edits did
- * it, and the answer is never obvious — nineteen of them were minor. Naming the
- * reason is what makes the row worth reading: it is the line that tells them
- * whether to go and undo something before they publish.
- *
- * 🚩 ONLY the reasons that are true, and ALL of them. A publish that adds a
- * lesson AND moves the completion bar names both, because undoing one would not
- * keep the version still.
- */
-function courseMajorReasons() {
-  const out = [];
-  const content = contentDelta();
-  if (content) {
-    /* 🚩 THE NOUN IS SAID ONCE. Three separate clauses gave *Because 1 removed*
-       on its own — true, and not a sentence — and *1 learning object added and 1
-       learning object removed* when both moved, which is the noun twice in nine
-       words. Replacing a placement is exactly the both case (a remove and an add
-       in one gesture), so it is the one that has to read well. */
-    /* Each reason is a CLAUSE, because the row reads *Because <a, b and c>.* —
-       so the verb agrees with its own count here rather than being bolted on by
-       the sentence that joins them. */
-    const n = (k, word) => `${content[k]} learning object${content[k] === 1 ? ' was' : 's were'} ${word}`;
-    if (content.added && content.removed) { out.push(`${n('added', 'added')} and ${content.removed} removed`); }
-    else if (content.added) { out.push(n('added', 'added')); }
-    else if (content.removed) { out.push(n('removed', 'removed')); }
-    if (content.reordered) { out.push('the order changed'); }
-  }
-  if (liveCourseChanges().some(c => !c.minor)) { out.push('the completion rule changed'); }
-  return out;
-}
-
 /* =============================================================================
    WRITING THE COURSE'S LOG (owner call 2026-10-21: *"implement the same for
    course audit log as well"*)
@@ -11720,16 +11702,22 @@ function openPublishSummary(onConfirm, review) {
      one click, so the line that says WHICH is the line that makes the row worth
      reading rather than merely true.
 
-     🚩 NO *Create a new version* ESCAPE HERE. The object dialog offers one where
-     the severity is a judgement call — authored text, where the product counts
-     any edit as major and only the author knows a typo from a rewrite. Nothing
-     on a course is that shape: every major trigger the owner listed is a
-     structural fact (a lesson is there or it is not; the order is this or that)
-     or the completion rule, and none of them is an opinion.
+     🚩 *PUBLISH WITHOUT VERSION CHANGE* IS OFFERED WHENEVER THE VERSION WOULD
+     MOVE (owner call 2026-12-29: *"I want this toggle on the popups for
+     courses, assessments where there is a version upgrade … so that user has
+     the control of when to change the version or not"*). It was withheld here
+     because every major trigger on a course is a fact and not an opinion; the
+     publisher now decides anyway. Off by default, so the product's own answer
+     still stands unless somebody changes it.
+     🚩 NOT WHERE IT WOULD DO NOTHING: the approver's landing summary (*View
+     details* only) and the reject dialog publish nothing, so they show the
+     version line without it.
      ===================================================================== */
   const version = state.versionNo || 1;
-  const moves = courseVersionMoves();
-  const reasons = moves ? courseMajorReasons() : [];
+  const upgrades = courseVersionMoves();
+  const canKeep = republish && upgrades && !(review && (review.reject || review.landing));
+  /* A recalled submission reopens on the choice it was sent with. */
+  let keepVersion = canKeep && needsApproval() && LMSApproval.keptVersion('course', state.id);
   /* =========================================================================
      WHAT A COURSE VERSION UPGRADE DOES TO ENROLMENTS (owner call 2026-10-21).
      -------------------------------------------------------------------------
@@ -11764,15 +11752,22 @@ function openPublishSummary(onConfirm, review) {
 
      🚩 AND THE `GLB-16` DOT STAYS ON THE NUMBERS (`after`, not on the label):
      the sentence is about who gets `v4` and who stays on `v3`. */
-  const versionHtml = window.LMSUnpublished ? LMSUnpublished.impactHtml({
-    label: moves ? 'Upgraded' : 'No Change',
-    from: moves ? version : null,
-    to: moves ? version + 1 : version,
-    after: '',
-    note: moves
-      ? VERSION_NOTE
-      : 'Details and settings only — nobody has to re-take this course.',
-  }) : '';
+  const versionHtml = () => {
+    if (!window.LMSUnpublished) { return ''; }
+    const moves = upgrades && !keepVersion;
+    return LMSUnpublished.impactHtml({
+      label: moves ? 'Upgraded' : 'No Change',
+      from: moves ? version : null,
+      to: moves ? version + 1 : version,
+      after: '',
+      note: moves
+        ? VERSION_NOTE
+        : (keepVersion
+          ? `Your changes go live in v${version}. Learners already enrolled get them too.`
+          : 'Details and settings only — nobody has to re-take this course.'),
+      trailing: canKeep ? LMSUnpublished.keepToggleHtml(keepVersion) : '',
+    });
+  };
 
   const pubOpts = ({
     /* =====================================================================
@@ -11866,7 +11861,7 @@ function openPublishSummary(onConfirm, review) {
              the card restated it and the dialog is about the DELTA. Row 1 is the
              version impact alone. The first-publish shape below keeps the card. */''}
         <div class="pub-split--impact__head">
-          <div class="pub-split--impact__version">${versionHtml}</div>
+          <div class="pub-split--impact__version">${versionHtml()}</div>
         </div>
         <div class="pub-split--impact__changes">${changesHtml}</div>
         ${sideEffect}
@@ -11897,7 +11892,7 @@ function openPublishSummary(onConfirm, review) {
        close, land him on the course itself"*). `GLB-19`'s `reason` argument,
        added for that call, now has no consumer here; it is still used nowhere
        else, so it stays available rather than being removed. */
-    onConfirm,
+    onConfirm: () => onConfirm({ keepVersion }),
   });
   /* 🚩 THE APPROVER'S REVIEW (`GLB-57`, owner call 2026-12-02: *"when the
      approver lands, he sees the change summary popup with "approve and
@@ -11927,7 +11922,7 @@ function openPublishSummary(onConfirm, review) {
       kind: 'course', id: state.id, name: state.title.trim() || 'Untitled course',
       bodyHtml: pubOpts.bodyHtml,
       landing: !!review.landing,
-      onApprove: onConfirm,
+      onApprove: () => onConfirm({ keepVersion }),
     });
   } else {
     LMSConfirm.open(pubOpts);
@@ -11936,6 +11931,16 @@ function openPublishSummary(onConfirm, review) {
   /* `GLB-19` builds its modal synchronously, so the button exists by the time
      `open()` returns. The listener dies with the node when the dialog closes,
      which is why there is nothing to unbind. */
+  const verRow = canKeep && document.querySelector('.cf-modal .pub-split--impact__version');
+  if (verRow) {
+    verRow.addEventListener('click', e => {
+      if (!e.target.closest('[data-pubimp-keep]')) { return; }
+      keepVersion = !keepVersion;
+      verRow.innerHTML = versionHtml();
+      /* The row was replaced, and the switch that was pressed with it. */
+      verRow.querySelector('[data-pubimp-keep]').focus();
+    });
+  }
   const previewBtn = document.querySelector('.cf-modal .pub-card__preview');
   if (previewBtn) { previewBtn.addEventListener('click', () => handleAction('preview-full')); }
 
@@ -12047,14 +12052,14 @@ function doPublish(opts) {
   /* The form is clean, so the decision is the admin's rather than the form's.
      `DOM-131` reads back what is about to go live — including every setting they
      never opened a panel to choose — and asks. */
-  openPublishSummary(() => {
+  openPublishSummary(({ keepVersion }) => {
     /* 🚩 SEND FOR APPROVAL INSTEAD (`GLB-57`, owner call 2026-11-27). The
        edits are SAVED — held beside the live version, as a draft save holds
        them — and the submission is recorded; nothing goes live and no
        baseline moves, because publishing is the approver's act. */
     if (needsApproval()) {
       doSave({ silent: true });
-      LMSApproval.submit('course', state.id);
+      LMSApproval.submit('course', state.id, { keepVersion });
       LMSApproval.toast('course', state.id, state.title.trim() || 'Untitled course');
       /* Repainted INTO the lock (owner call 2026-12-24): no bar button, the
          pending banner with *Recall*, nothing editable. */
@@ -12070,7 +12075,7 @@ function doPublish(opts) {
        the admin just read was showing, which is the property that matters more:
        a summary that promises `v2 → v3` and a save that writes `v2` is worse
        than either outcome. */
-    const versionMoves = courseVersionMoves();
+    const versionMoves = courseVersionMoves() && !keepVersion;
     /* Read in the same breath and for the same reason — `stampCoursePublished()`
        below replaces the baseline all three of these are measured against. */
     const publishChanges = liveCourseChanges();
@@ -12146,7 +12151,7 @@ function doPublish(opts) {
     const pubBefore = { isNew: false, versionNo: state.versionNo, status: 'published' };
     const pubFields = changeNames(publishChanges);
     const pubContent = publishContent;
-    persist({ versionMoves });
+    persist({ versionMoves, inPlace: keepVersion });
     if (window.LMSAuditLog) {
       const bits = [];
       if (pubFields) { bits.push(`Changed ${pubFields}`); }
@@ -12154,6 +12159,7 @@ function doPublish(opts) {
       if (!bits.length) { bits.push('Published with no change since the last version'); }
       const moved = state.versionNo !== pubBefore.versionNo;
       if (moved) { bits.push(`New version v${state.versionNo}`); }
+      if (keepVersion) { bits.push(`Published without version change, still v${state.versionNo}`); }
       LMSAuditLog.append({
         entityType: 'course', entityId: state.id, action: 'course.published',
         summary: `${bits.join('. ')}.`,

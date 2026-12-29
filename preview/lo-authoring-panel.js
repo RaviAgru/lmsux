@@ -6782,10 +6782,18 @@ window.LOAuthoringPanel = (function () {
     if (prev && LMSUnpublished.published(prev)) {
       const against = Object.assign({}, rec, { [LMSUnpublished.KEY]: prev[LMSUnpublished.KEY] });
       const changes = LMSUnpublished.diff(against, TRACKED);
-      if (keepVersion || LMSUnpublished.isMinor(changes)) {
+      /* 🚩 AND A DRAFT SAVE NEVER MOVES A LIVE OBJECT'S NUMBER (2026-12-29).
+         A swapped file saved as a draft took v1 to v2 with learners still on
+         v1, so *Publish without version change* had nothing left to keep. The
+         number moves on publish or restore — `CRS-03`'s rule of the same day. */
+      if (keepVersion || status !== 'published' || LMSUnpublished.isMinor(changes)) {
+        /* Kept on a publish: the current entry takes the new content, so
+           restoring that version gives what learners on it now have. */
+        const fresh = keepVersion && (rec.versions || [])[0];
         out = Object.assign({}, rec, {
           versionNo: prev.versionNo,
-          versions: versionHistoryFor(prev.id),
+          versions: versionHistoryFor(prev.id).map(v => (fresh && v.no === prev.versionNo
+            ? Object.assign({}, v, { note: fresh.note, snapshot: fresh.snapshot }) : v)),
         });
       }
     }

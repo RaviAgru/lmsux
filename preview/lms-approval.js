@@ -56,16 +56,22 @@ window.LMSApproval = (function () {
   }
 
   /** Record the submission; returns the approver. */
-  function submit(kind, id) {
+  /* `opts.keepVersion` — the maker's *Publish without version change* (owner
+     call 2026-12-29), sent with the submission because publishing is the
+     approver's act and the choice would otherwise be lost. */
+  function submit(kind, id, opts) {
     const approver = approverFor(kind, id);
     if (!approver) { return null; }
     const all = read();
     all[`${kind}:${id}`] = { state: 'pending', sentAt: new Date().toISOString(), approver,
-                             by: (window.LMS_ME && window.LMS_ME.name) || null };
+                             by: (window.LMS_ME && window.LMS_ME.name) || null,
+                             keepVersion: !!(opts && opts.keepVersion) };
     write(all);
     return approver;
   }
   const pendingOf = (kind, id) => read()[`${kind}:${id}`] || null;
+  /** What the last submission asked for — the dialog's start state on a resubmission. */
+  const keptVersion = (kind, id) => !!(pendingOf(kind, id) || {}).keepVersion;
 
   /* ===========================================================================
      WAITING ON THE APPROVER — LOCKED, WITH A WAY BACK (owner call 2026-12-24)
@@ -468,7 +474,7 @@ window.LMSApproval = (function () {
   };
 
   return { approverFor, needs, primaryLabel, confirmLabel, title, submit, pendingOf, toast,
-           PENDING, isPending, recall, openRecall, pendingBanner, bindLock,
+           PENDING, isPending, recall, openRecall, pendingBanner, bindLock, keptVersion,
            REVIEW, reviewOf, reviewing, reviewNoteHtml, reviewBannerText, reviewSummary, openReject,
            approvedToast, resetReview };
 })();

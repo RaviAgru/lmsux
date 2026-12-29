@@ -432,6 +432,13 @@ function save(status, opts) {
      for a PUBLISH; a draft save still records nothing, deliberately, because a
      draft is not a thing anybody has ever been shown. */
   if (entry) { rec.versions = [entry].concat(versionList()); }
+  /* Published without a version change: the current entry takes the new values,
+     so restoring that version gives what learners on it now have. */
+  if (status === 'published' && o.keepVersion) {
+    const no = currentVersionNo();
+    rec.versions = versionList().map(v => (v.no === no
+      ? Object.assign({}, v, { snapshot: versionSnapshotOf() }) : v));
+  }
   record.id = rec.id;
   record.status = status;
   record.mode = 'edit';
@@ -511,11 +518,15 @@ function versionEntryFor(no, changes) {
       ? `Published ${changes.length} change${changes.length === 1 ? '' : 's'}: `
         + LMSUnpublished.groupChanges(changes, CHANGE_GROUPS).map(g => g.label).join(', ')
       : null,
-    snapshot: {
-      title: asm.record().title.trim() || 'Untitled assessment',
-      status: 'published',
-      passingScore: asm.record().passingScore,
-    },
+    snapshot: versionSnapshotOf(),
+  };
+}
+
+function versionSnapshotOf() {
+  return {
+    title: asm.record().title.trim() || 'Untitled assessment',
+    status: 'published',
+    passingScore: asm.record().passingScore,
   };
 }
 
@@ -542,9 +553,9 @@ function reviewing() {
   return !!(window.LMSApproval && record.id && record.status === 'published'
     && LMSApproval.reviewing('assessment', record.id));
 }
-function sendForApproval() {
+function sendForApproval(opts) {
   const rec = save('draft', { keepStatus: true });
-  LMSApproval.submit('assessment', record.id);
+  LMSApproval.submit('assessment', record.id, opts);
   LMSApproval.toast('assessment', record.id, (rec && rec.title) || record.title);
   applyApprovalLock();
 }
@@ -737,7 +748,16 @@ function confirmPublishChanges(opts) {
 
   /* Live state: the escape turns a version upgrade into an in-place publish, so
      it is a flag over ONE renderer rather than a second dialog. */
-  let keepVersion = false;
+  /* 🚩 OFFERED ON EVERY VERSION UPGRADE (owner call 2026-12-29: *"I want this
+     toggle on the popups for courses, assessments where there is a version
+     upgrade … so that user has the control of when to change the version or
+     not"*). It was offered for wording edits alone; a changed pass mark or a
+     deleted question is the publisher's call now too. Not on the approver's
+     landing summary or the reject dialog: neither publishes, so it would do
+     nothing there. */
+  const canKeep = asm.versionMoves() && !(review && (opts.reject || opts.landing));
+  /* A recalled submission reopens on the choice it was sent with. */
+  let keepVersion = canKeep && needsApproval() && LMSApproval.keptVersion('assessment', record.id);
   const moves = () => asm.versionMoves() && !keepVersion;
 
   const esc2 = s => esc(s);
@@ -865,18 +885,6 @@ function confirmPublishChanges(opts) {
     return LMSUnpublished.cardsHtml(changes.filter(c => (c.where || 'main') !== 'questions'), defs);
   }
 
-  /* The escape — see `softMajor` in `DOM-147` for the one condition it is
-     offered under. An `sds-toggle`, because it is a MODE for this publish and the
-     dialog redraws around it; the object dialog settled both the control and the
-     words (owner call 2026-10-28). */
-  const keepBoxHtml = () => ((asm.softMajor() && asm.versionMoves()) ? `
-    <span class="pubimp__keep">
-      <span class="pubimp__keep-k" id="pubimp-keep-k">Publish without version change</span>
-      <button type="button" class="sds-toggle" role="switch" data-pubimp-keep
-              aria-checked="${keepVersion ? 'true' : 'false'}"
-              aria-labelledby="pubimp-keep-k"></button>
-    </span>` : '');
-
   function bodyHtml() {
     const up = moves();
     return `
@@ -885,7 +893,7 @@ function confirmPublishChanges(opts) {
           label: up ? 'Upgraded' : 'No Change',
           from: up ? version : null,
           to: up ? version + 1 : version,
-          trailing: keepBoxHtml(),
+          trailing: canKeep ? LMSUnpublished.keepToggleHtml(keepVersion) : '',
           /* 🚩 THE ONE FACT THAT MAKES THIS SAFE TO PRESS, and the product has
              never stated it anywhere: an attempt is scored against the version it
              was sat on, because `GLB-14` freezes a submitted attempt. Without it
@@ -896,8 +904,8 @@ function confirmPublishChanges(opts) {
              for anybody to be moved onto. */
           /* 🚩 THREE SENTENCES, NOT TWO, AND THE THIRD IS THE ESCAPE'S. *No
              Change* means two different things here and only one of them is
-             *nothing a learner is scored on moved*: with the toggle on, the
-             wording of a question HAS moved and the admin has said it is a typo.
+             *nothing a learner is scored on moved*: with the toggle on, it HAS
+             moved and the admin has chosen to keep the number.
              Printing the no-change sentence over that would be the dialog
              contradicting the control the admin had just pressed — the same
              failure the object dialog's plate was rebuilt to avoid, derived
@@ -906,8 +914,7 @@ function confirmPublishChanges(opts) {
             ? 'Attempts already sat stay scored against the version they were taken on. '
               + 'Anyone who starts an attempt after this publish sits the new one.'
             : (keepVersion
-              ? `Published in place at your call — the wording changes, v${version} does not. `
-                + 'No attempt is re-scored either way.'
+              ? `Your changes go live in v${version}. Attempts already taken are not re-scored.`
               : 'Details and filing only — nothing a learner is scored on has moved.'),
         })}
 
@@ -975,6 +982,9 @@ function confirmPublishChanges(opts) {
     if (!sw) { return; }
     keepVersion = !keepVersion;
     repaint();
+    /* The switch that was pressed was replaced with the body. */
+    const again = document.querySelector('.cf-modal [data-pubimp-keep]');
+    if (again) { again.focus(); }
   };
   document.addEventListener('click', onClick, true);
   const unbind = () => document.removeEventListener('click', onClick, true);
@@ -1023,7 +1033,7 @@ function confirmPublishChanges(opts) {
     over: true,
     onConfirm() {
       unbind();
-      if (needsApproval()) { sendForApproval(); return; }
+      if (needsApproval()) { sendForApproval({ keepVersion }); return; }
       const up = moves();
       finishPublish({ keepVersion, upgraded: up, changes });
     },

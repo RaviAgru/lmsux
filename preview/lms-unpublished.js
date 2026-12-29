@@ -820,6 +820,19 @@ window.LMSUnpublished = (function () {
     return html ? `<div class="pubimp__cards">${html}</div>` : '';
   }
 
+  /** *Publish without version change* — `impactHtml`'s `trailing`, for all three
+      publish dialogs. The host owns the state: flip it on `[data-pubimp-keep]`
+      and redraw the row. */
+  function keepToggleHtml(on) {
+    return `
+      <span class="pubimp__keep">
+        <span class="pubimp__keep-k" id="pubimp-keep-k">Publish without version change</span>
+        <button type="button" class="sds-toggle" role="switch" data-pubimp-keep
+                aria-checked="${on ? 'true' : 'false'}"
+                aria-labelledby="pubimp-keep-k"></button>
+      </span>`;
+  }
+
   /**
    * The version impact line `[Figma qQgKJmYhSgDt0UUZdRoMWW 681-38203 ·
    * 682-39856 · 682-40067]` — *Version Impact : Upgraded* `v1` → `v2`.
@@ -859,9 +872,9 @@ window.LMSUnpublished = (function () {
               ${opt.after || ''}
             </span>
           </p>
-          ${opt.note ? `<p class="pubimp__impact-note">${esc(opt.note)}</p>` : ''}
+          ${opt.trailing || ''}
         </div>
-        ${opt.trailing || ''}
+        ${opt.note ? `<p class="pubimp__impact-note">${esc(opt.note)}</p>` : ''}
       </div>`;
   }
 
@@ -895,10 +908,7 @@ window.LMSUnpublished = (function () {
    *                        scenarios apply — see `bodyHtml`.
    * @param o.version       the record's current version number
    * @param o.versionMoves  does publishing create a new version
-   * @param o.softMajor     major ONLY because of content the admin may consider
-   *                        a typo — authored text, where any edit counts. Earns
-   *                        the *Publish without version change* escape; a swapped FILE
-   *                        never does.
+   * @param o.keepVersion   start with *Publish without version change* on
    * @param o.onConfirm     `({ propagate, keepVersion, pushAll })` — `pushAll`
    *                        is the owner's *Push this version to all existing
    *                        courses*, true only on a real upgrade with at least
@@ -915,7 +925,7 @@ window.LMSUnpublished = (function () {
     /* Live state: `Publish without version change` turns a version upgrade into an
        in-place change, which is the same dialog as scenario A — so it is a flag
        over one renderer rather than a second dialog. */
-    let keepVersion = false;
+    let keepVersion = !!(opts.versionMoves && opts.keepVersion);
     const moves = () => !!opts.versionMoves && !keepVersion;
 
     /* 🚩 *PUSH THIS VERSION TO ALL EXISTING COURSES* (owner call 2026-10-28:
@@ -1026,11 +1036,10 @@ window.LMSUnpublished = (function () {
         </div>`;
     }
 
-    /* 🚩 THE ESCAPE, ONLY WHERE THE SEVERITY IS A JUDGEMENT CALL. For authored
-       text the content IS the object, so the product counts any edit as major —
-       right for a rewrite, wrong for a typo, and only the author knows which. A
-       swapped FILE never gets this: a learner who completed the old one did not
-       complete the new one, and that is not an opinion.
+    /* 🚩 THE ESCAPE, ON EVERY VERSION UPGRADE (owner call 2026-12-29: *"add for
+       all learning objects as well"*). It was offered for authored text alone —
+       a swapped file was a fact and not an opinion — and the publisher decides
+       now, as on `CRS-03` and `ASM-02.C`.
 
        🚩 *PUBLISH WITHOUT VERSION CHANGE*, ON AN `sds-toggle` (owner call
        2026-10-28: *"Name this 'Publish without version change' and make it a
@@ -1061,16 +1070,8 @@ window.LMSUnpublished = (function () {
        a `!` for it; nothing here needs one.
 
        It rides the version row as `trailing` because it is the only thing that
-       changes that row's answer. 🚩 `CRS-03` passes nothing here: every major
-       trigger on a course is a structural fact or the completion rule, and none
-       of them is an opinion to be overruled. */
-    const keepBoxHtml = () => ((opts.softMajor && opts.versionMoves) ? `
-      <span class="pubimp__keep">
-        <span class="pubimp__keep-k" id="pubimp-keep-k">Publish without version change</span>
-        <button type="button" class="sds-toggle" role="switch" data-pubimp-keep
-                aria-checked="${keepVersion ? 'true' : 'false'}"
-                aria-labelledby="pubimp-keep-k"></button>
-      </span>` : '');
+       changes that row's answer. */
+    const keepBoxHtml = () => (opts.versionMoves ? keepToggleHtml(keepVersion) : '');
 
     /* 🚩 DIRECTLY UNDER THE VERSION IMPACT LINE (owner call 2026-10-28,
        moving it up from the bottom of the dialog).
@@ -1363,6 +1364,9 @@ window.LMSUnpublished = (function () {
          under the course list and what actually gets published all move
          together — see its note. */
       repaint();
+      /* The switch that was pressed was replaced with the body. */
+      const again = document.querySelector('.cf-modal [data-pubimp-keep]');
+      if (again) { again.focus(); }
     };
 
     document.addEventListener('change', onChange, true);
@@ -1417,5 +1421,5 @@ window.LMSUnpublished = (function () {
      the host would be two caps that are equal until somebody changes one. */
   return { KEY, snapshot, published, diff, has, discard, isMinor,
            bannerHtml, chipHtml, chipFor, groupChanges, textOf, confirmPublish,
-           cardsHtml, impactHtml, discardBodyHtml, listMax: LIST_MAX };
+           cardsHtml, impactHtml, keepToggleHtml, discardBodyHtml, listMax: LIST_MAX };
 })();

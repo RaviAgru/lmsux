@@ -295,6 +295,8 @@
   /* Set for the one draft save a submission makes, so `onSave` announces the
      submission instead of a draft. */
   let submitting = false;
+  /* This publish keeps its version number — read by `logSave`. */
+  let keeping = false;
 
   /**
    * Has anything moved since the last save?
@@ -372,24 +374,6 @@
           LOAuthoringPanel.trackedFields ? LOAuthoringPanel.trackedFields() : []);
     const versionMoves = changeSet.length > 0 && !LMSUnpublished.isMinor(changeSet);
 
-    /* 🚩 IS THE SEVERITY A JUDGEMENT CALL? (owner call 2026-10-13: *"for some
-       objects like free text, where even a simple spelling change can be
-       considered as major upgrade … user has a option to keep current
-       version"*.)
-       -----------------------------------------------------------------------
-       For an authored type the CONTENT is the object, so the product counts any
-       edit to it as major — correct for a rewrite, wrong for a typo, and only
-       the author can tell them apart. So the dialog offers *Keep the current
-       version* when every major field in the change set is one of those.
-
-       🚩 A SWAPPED FILE NEVER QUALIFIES, even in the same save. A learner who
-       completed the old file did not complete the new one; that is a fact about
-       the record rather than an opinion about the edit, and one such field in
-       the set removes the escape for all of them. */
-    const SOFT_MAJOR = new Set(['contentHtml']);
-    const softMajor = versionMoves
-      && changeSet.filter(c => !c.minor).every(c => SOFT_MAJOR.has(c.key));
-
     /* 🚩 HAS THIS EVER BEEN LIVE — AND THE BASELINE IS NOT THE TEST.
        -----------------------------------------------------------------------
        I used `LMSUnpublished.published(rec)`, which asks *do we have a recorded
@@ -445,7 +429,8 @@
       dirty,
       version: rec.versionNo || 1,
       versionMoves,
-      softMajor,
+      /* A recalled submission reopens on the choice it was sent with. */
+      keepVersion: needsApproval() && LMSApproval.keptVersion('object', objectId),
       changes: changeSet,
       courses,
       title: needsApproval() ? LMSApproval.title('object', objectId) : null,
@@ -456,7 +441,7 @@
            choices above are the approver's to make when they publish — so no
            freeze and no push happen here. */
         if (needsApproval()) {
-          submitting = true;
+          submitting = { keepVersion };
           LOAuthoringPanel.save('draft');
           submitting = false;
           return;
@@ -476,7 +461,9 @@
            baseline makes `freezeInCourses` return early); the dialog no longer
            asks, so the guard says so too. */
         if (!firstPublish && !upgrading && !propagate) { freezeInCourses(rec, courses); }
+        keeping = keepVersion;
         LOAuthoringPanel.save('published', { keepVersion });
+        keeping = false;
         /* 🚩 AFTER PUBLISHING, which is the opposite of the freeze above and for
            the mirror reason: a freeze has to capture what the courses show
            BEFORE the record moves, where a push has to point them at a version
@@ -500,10 +487,11 @@
      the three cards `confirmPublish` draws (Learning Object Details ·
      Resources · Settings), from the same change set — handed to
      `LMSApproval.reviewSummary`, which adds the maker's note and the buttons.
-     🚩 NO VERSION TOGGLE AND NO PUSH BOX: they are the publisher's choices in
-     `confirmPublish` and the review dialog states, it does not ask. Approving
-     takes their defaults — a major change cuts a new version, courses stay on
-     their pins — which is what *Publish* with nothing touched does.
+     🚩 THE VERSION TOGGLE, BUT NO PUSH BOX (toggle: owner call 2026-12-29, *"add
+     for all learning objects as well"*). Approving is publishing, so *Approve
+     and Publish* offers it as the course and assessment reviews do; the landing
+     summary and the reject dialog publish nothing and leave it out. Courses
+     stay on their pins, which is what *Publish* with nothing touched does.
      ======================================================================= */
   const REVIEW_CARDS = [
     { where: 'main',      label: 'Learning Object Details', icon: 'file' },
@@ -519,12 +507,19 @@
           LOAuthoringPanel.trackedFields ? LOAuthoringPanel.trackedFields() : []);
   }
 
-  function reviewBodyHtml(rec) {
-    const changes = reviewChangeSet(rec);
+  function reviewUpgrades(changes) {
+    return changes.length > 0 && !LMSUnpublished.isMinor(changes);
+  }
+
+  function reviewImpactHtml(rec, up, trailing) {
     const version = rec.versionNo || 1;
-    const up = changes.length > 0 && !LMSUnpublished.isMinor(changes);
-    return `<div class="pubimp">${LMSUnpublished.impactHtml({
-        label: up ? 'Upgraded' : 'No Change', from: up ? version : null, to: up ? version + 1 : version })}${
+    return LMSUnpublished.impactHtml({
+      label: up ? 'Upgraded' : 'No Change', from: up ? version : null, to: up ? version + 1 : version, trailing });
+  }
+
+  function reviewBodyHtml(rec, trailing) {
+    const changes = reviewChangeSet(rec);
+    return `<div class="pubimp">${reviewImpactHtml(rec, reviewUpgrades(changes), trailing)}${
       LMSUnpublished.cardsHtml(changes, REVIEW_CARDS)
         || '<p class="pubimp__fields">Nothing differs from the published version</p>'}</div>`;
   }
@@ -540,13 +535,18 @@
     const rec = objectId ? LMSObjectStore.get(objectId) : null;
     if (!rec || !window.LMSUnpublished || !chrome.canSave || !chrome.canPublish) { return; }
     const name = chrome.title || rec.title;
+    const canKeep = !landing && reviewUpgrades(reviewChangeSet(rec));
+    let keepVersion = false;
+    const toggle = () => (canKeep ? LMSUnpublished.keepToggleHtml(keepVersion) : '');
     LMSApproval.reviewSummary({
       kind: 'object', id: objectId, name,
-      bodyHtml: reviewBodyHtml(rec),
+      bodyHtml: reviewBodyHtml(rec, toggle()),
       landing,
       onApprove() {
         approving = true;
-        LOAuthoringPanel.save('published', { keepVersion: false });
+        keeping = keepVersion;
+        LOAuthoringPanel.save('published', { keepVersion });
+        keeping = false;
         approving = false;
         renderNav();
       },
@@ -556,6 +556,16 @@
          is NOT opened for them — it covers the card and the record bar, so
          landing in it would hide the description's chip and *Approve and
          Publish* both. */
+    });
+    const body = canKeep && document.querySelector('.cf-modal .pubimp');
+    if (!body) { return; }
+    /* `GLB-11` builds the modal synchronously and drops it on close, so the
+       listener goes with it. */
+    body.addEventListener('click', e => {
+      if (!e.target.closest('[data-pubimp-keep]')) { return; }
+      keepVersion = !keepVersion;
+      body.querySelector('.pubimp__impact').outerHTML = reviewImpactHtml(rec, !keepVersion, toggle());
+      body.querySelector('[data-pubimp-keep]').focus();
     });
   }
 
@@ -1180,7 +1190,8 @@
       /* SAID OUT LOUD when a change did NOT move the version — it is the one
          thing about this entry an auditor might otherwise read as a mistake,
          and `GLB-45`'s minor rule is invisible from here. */
-      : (status === 'published' ? ' Minor change — version unchanged.' : '');
+      : (keeping ? ` Published without version change, still v${saved.versionNo}.`
+        : (status === 'published' ? ' Minor change — version unchanged.' : ''));
     return `${verb} ${names.length} change${names.length === 1 ? '' : 's'}: ${list}.${version}`;
   }
 
@@ -1248,7 +1259,7 @@
     if (approving) {
       LMSApproval.approvedToast('object', id, saved.title);
     } else if (submitting) {
-      LMSApproval.submit('object', id);
+      LMSApproval.submit('object', id, submitting);
       LMSApproval.toast('object', id, saved.title);
       applyApprovalLock();
     } else if (status === 'published') {

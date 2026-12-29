@@ -996,33 +996,6 @@ function versionMoves(changes) {
   return list.length > 0 && !LMSUnpublished.isMinor(list);
 }
 
-/* =============================================================================
-   MAJOR, BUT ONLY BECAUSE OF WORDS — the escape's condition
-   -----------------------------------------------------------------------------
-   `OBJ-02`'s publish dialog offers *Publish without version change* where the
-   severity is a JUDGEMENT CALL: for authored text the product counts any edit as
-   major, which is right for a rewrite and wrong for a typo, and only the author
-   knows which. An assessment has exactly the same shape in three places — the
-   question's text, its explanation, and the wording of its options.
-
-   🚩 AND NOWHERE ELSE. A pass mark, a time limit, an attempts rule, a deleted
-   question, a swapped resource: none of those is an opinion. A learner who
-   passed at 70% did not pass at 85%, and that is not a matter of degree — so the
-   toggle is not offered and the version moves.
-
-   🚩 THE OPTION TEST IS ON THE WHOLE FIELD, which is the honest simplification:
-   `q:<id>:options` fires for a corrected spelling and for a replaced choice
-   alike, and the product cannot tell them apart any better than it can tell a
-   rewrite from a typo in a stem. That is exactly the case the escape exists for —
-   the author decides, and the default (off) is the safe answer. Deleting or
-   adding an option moves `questions`-level structure too, which is not soft, so
-   the genuinely structural edits do not reach this branch alone. */
-const SOFT_KEY = /:(stem|explanation|options)$/;
-function softMajorOnly(changes) {
-  const majors = (changes || pendingChanges()).filter(c => !c.minor);
-  return majors.length > 0 && majors.every(c => SOFT_KEY.test(c.key));
-}
-
 /** The previous value for one key, or '' when it has not moved. */
 function prevOf(changes, key) {
   const hit = (changes || []).find(c => c.key === key);
@@ -4965,8 +4938,6 @@ function unpubBannerHtml() {
     isPublished: () => hasBaseline(),
     /** Does publishing create a new version? One major field is enough. */
     versionMoves: () => versionMoves(),
-    /** Major ONLY because of authored text — the dialog's escape. */
-    softMajor: () => softMajorOnly(),
     /** The questions the published paper has and this one does not. */
     deletedQuestions: () => deletedQuestions(),
 
